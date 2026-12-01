@@ -74,6 +74,11 @@ for (const asset of ['favicon.ico', 'apple-touch-icon.png']) {
 }
 for (const icon of iconAssets) await copyFile(dist + '/' + icon, dist + '/' + versionedIcon(icon));
 if (analytics) await copyFile('site/analytics.mjs', dist + '/assets/analytics.mjs');
+const guideImages = new Set(editorial.guides.map(guide => guide.image?.file).filter(Boolean));
+if (guideImages.size) {
+  await mkdir(dist + '/assets/guides');
+  for (const file of guideImages) await copyFile('site/guide-images/' + file, dist + '/assets/guides/' + file);
+}
 const headers = await readFile('site/_headers', 'utf8');
 const collection = 'https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com';
 const imageOrigins = new Set(rows.filter(row=>row.affiliate_banner).map(row=>new URL(row.affiliate_banner.src).origin));
@@ -634,8 +639,10 @@ ${related.length ? `<section data-expiry-section><h2>${e(q.browse.related)}</h2>
   }
   for (const entry of guides) {
     const content = entry.copy[lang];
+    const image = entry.image;
     await page(lang,'guides/' + entry.id,content.title,content.description,`<article class="article">
 ${breadcrumbs(lang,'guides',content.title)}<h1>${e(content.title)}</h1><p class="lead">${e(content.description)}</p>
+${image ? `<img class="guide-hero" src="/assets/guides/${e(image.file)}" alt="${e(image.alt[lang])}" width="${image.width}" height="${image.height}">` : ''}
 ${content.sections.map(([heading,body]) => `<section><h2>${e(heading)}</h2><p>${e(body)}</p></section>`).join('')}
 <p class="stamp">${e(t.checked)} · ${time(entry.last_checked_at,lang,false,'Asia/Tokyo')}</p>
 <p><a href="${e(entry.source_url)}" rel="noopener noreferrer">${e(content.source_label)}</a></p>

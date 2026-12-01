@@ -70,11 +70,21 @@ Use `data/editorial.json` for editorial opportunity reviews and site-hosted arti
 
 - Record an unresolved quest with `status: candidate`, its official source and the gaps in the review. Before switching to `approved`, check that the official rules establish current acceptance, eligibility from Japan, no up-front payment or deposit, and how the reward is paid. When the site owner explicitly approves a listing whose official rules omit residency, record `review.japan_eligible: "not-stated"`. The board and detail page label residency eligibility as unconfirmed. Report any prize redemption territory separately. Record the review date, the official listing and evidence URLs, the closing timestamp, and the task, eligibility, reward conditions and payment method in each available language. Use `completion` for completion fees, `selection` for accepted work and `prize` for competition winners. For a date-only cutoff, follow the opportunity convention of recording the last second of the final local date and setting `deadline_date_only` to true.
 - Change a quest to `closed` when the organizer closes it early. The open list excludes candidates, closed listings, expired deadlines and reviews that are 30 days old. Ended listings keep their detail in the archive. An early closure keeps a detail when prior publication is recorded. Previously published listings that need another review keep their detail without a live application link. The build permanently redirects the former /quests/ URLs to their matching directory or details.
-- Use `status: draft` for unpublished articles. Review sources and text before setting `approved`. Give each actual translation its own entry under `copy`. Check original records before publishing an application account and omit personal information. The initial article uses Yamanashi’s published rules as a worked example.
+- Use `status: draft` for unpublished articles. Review sources and text before setting `approved`. An approved guide needs Japanese and English entries under `copy`, one official HTTPS `source_url`, and the date it was checked in `last_checked_at`. Check original records before publishing an application account and omit personal information. The initial article uses Yamanashi’s published rules as a worked example.
+- An optional `image` has `file`, `width`, `height`, and `alt` with nonempty `ja` and `en` text. Put the JPEG or WebP in `site/guide-images/`, use its actual pixel dimensions, and aim for 200 KB or less. Record the source and license of any third-party asset beside the images. The build copies images for approved guides and shows one under the lead in each translation.
 
 - [Saitama Prefecture RSS instructions](https://www.pref.saitama.lg.jp/kense/koho/homepage/rss.html)
 - [Asahi Group RSS terms](https://www.asahigroup-holdings.com/newsroom/rss.html)
 - [GitHub REST Contents API](https://docs.github.com/en/rest/repos/contents#get-repository-content)
+
+### Evidence for the consumer guides
+
+The `source_url` in each guide links to the primary reference shown on the article. Use the listing IDs below to trace the examples in `data/opportunities.json` when reviewing the guides.
+
+- Eligibility, entry steps and claim requirements use `stanley-review-november-2026`, `club-sunstar-november-2026`, `obu-city-quiz-november-2026`, and `saitama-seasonal-produce-2026`. The site conventions for verification and residency are documented here and in [Ranking method](RANKING_METHOD.md).
+- Invalid entry patterns use `pilkul-aginglife-monitor-2026` for duplicate channels, `obu-city-quiz-november-2026` for collection and residency, and `stanley-review-november-2026` for entry limits. The postal deadline advice follows [Japan Post’s postmark FAQ](https://www.post.japanpost.jp/question/707.html).
+- Social entry examples use `saitama-seasonal-produce-2026`, `twinkii-high-score-contest-3`, and `calbee-jagabee-2026`. See also [X post visibility](https://help.x.com/en/safety-and-security/public-and-protected-posts), [X direct messages](https://help.x.com/en/using-x/direct-message-faqs), [X account security](https://help.x.com/en/safety-and-security/account-security-tips), and [Japan’s National Consumer Affairs Center advice on unexpected prize messages](https://www.kokusen.go.jp/t_box/data/t_box-faq_qa2020_16.html).
+- Survey and task examples use `infoq`, `rakuten-insight`, `prolific`, and `freecash`. The guide uses the payout stages from Prolific’s official help and the comparison rules in [Ranking method](RANKING_METHOD.md).
 
 ## Application effort
 

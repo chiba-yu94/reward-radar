@@ -3,6 +3,7 @@ import {languages} from './locales.mjs';
 
 const text = value => typeof value === 'string' && Boolean(value.trim());
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const imageFile = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:jpg|webp)$/;
 const rewardTypes = {
   interview:['completion'],
   'user-test':['completion'],
@@ -93,12 +94,19 @@ export function publicEditorial(input, now, wasPublished = () => false) {
 
   const guides = approved(input.guides, ['draft']).map(guide => {
     const locales = translations(guide,['title','description','source_label']);
+    requireEditorial(locales.length === languages.length, guide.id + ': guide requires Japanese and English copy');
     requireEditorial(https(guide.source_url) && Number.isFinite(timestamp(guide.last_checked_at)) &&
       locales.every(lang => {
         const sections = guide.copy[lang].sections;
         return Array.isArray(sections) && sections.length && sections.every(section =>
           Array.isArray(section) && section.length === 2 && section.every(text));
       }), guide.id + ': source, date or sections');
+    if (guide.image !== undefined) {
+      const image = guide.image;
+      requireEditorial(typeof image?.file === 'string' && imageFile.test(image.file) &&
+        [image.width,image.height].every(size => Number.isSafeInteger(size) && size > 0) &&
+        languages.every(lang => text(image.alt?.[lang])), guide.id + ': guide image requires a local JPEG or WebP, dimensions and Japanese and English alt text');
+    }
     return {...guide, locales};
   });
   return {quests, endedQuests, staleQuests, guides};

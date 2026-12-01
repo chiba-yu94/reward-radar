@@ -150,6 +150,31 @@ test('canonical, hreflang, language switching and internal links', () => {
   assert.ok(!read('sitemap.xml').includes('rakuten-app-draw'));
 });
 
+test('the four consumer guides publish bilingual articles, local hero images and sitemap entries', () => {
+  const {guides} = JSON.parse(readFileSync('data/editorial.json','utf8'));
+  const ids = ['how-to-read-giveaway-terms','invalid-entry-patterns','social-giveaway-checklist','survey-task-rewards-guide'];
+  const sitemap = read('sitemap.xml');
+  for (const lang of ['ja','en']) {
+    const index = read(`${lang}/guides/index.html`);
+    assert.doesNotMatch(index,/before-entering-a-creative-contest|guide-hero/);
+    for (const id of ids) {
+      const guide = guides.find(entry => entry.id === id);
+      const path = `/${lang}/guides/${id}/`;
+      const html = read(path.slice(1) + 'index.html');
+      const image = guide.image;
+      const src = `/assets/guides/${image.file}`;
+      assert.ok(index.includes(`href="${path}"`),path);
+      assert.ok(sitemap.includes(`<loc>${origin}${path}</loc>`),path);
+      assert.equal((html.match(/class="guide-hero"/g) || []).length,1,path);
+      assert.ok(html.includes(`</p>\n<img class="guide-hero" src="${src}" alt="${image.alt[lang]}" width="${image.width}" height="${image.height}">\n<section>`),path);
+      assert.ok(html.includes(`href="${guide.source_url}"`),path);
+      assert.ok(html.includes(`datetime="${guide.last_checked_at}"`),path);
+      assert.deepEqual(readFileSync('dist' + src),readFileSync('site/guide-images/' + image.file));
+    }
+  }
+  assert.doesNotMatch(sitemap,/before-entering-a-creative-contest/);
+});
+
 test('listing controls expose residence outside of advanced options and a collapsed Safari tip', () => {
   for (const lang of ['ja','en']) for (const path of ['opportunities','sweepstakes','rewards']) {
     const page = read(`${lang}/${path}/index.html`);
