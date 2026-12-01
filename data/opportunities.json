@@ -2739,5 +2739,161 @@
       "source_url": "https://hakatawagyudaro.net/",
       "checked_at": "2026-12-01T07:06:00Z"
     }
+  },
+  {
+    "id": "hakata-salt-december-quiz-2026",
+    "source_id": "hakata-salt-december-quiz-2026",
+    "provider": "Hakata Salt",
+    "category": "sweepstakes",
+    "eligible_countries": [
+      "JP"
+    ],
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://www.hakatanoshio.co.jp/topics/12%e6%9c%88%e3%82%af%e3%82%a4%e3%82%bade%e3%83%97%e3%83%ac%e3%82%bc%e3%83%b3%e3%83%88%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%9a%e3%83%bc%e3%83%b3-2/",
+    "eligibility_verified": true,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "応募時に賞品の送り先を入力します。公式要項では、当選後の追加手続きや発送時期は確認できません。",
+      "en": "Enter your delivery address when applying. The organizer does not specify any follow-up steps or a shipping date in the published rules."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": "2026-12-31T14:59:59Z",
+    "deadline_timezone": "Asia/Tokyo",
+    "deadline_date_only": true,
+    "official_url": "https://www.hakatanoshio.co.jp/topics/12%e6%9c%88%e3%82%af%e3%82%a4%e3%82%bade%e3%83%97%e3%83%ac%e3%82%bc%e3%83%b3%e3%83%88%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%9a%e3%83%bc%e3%83%b3-2/",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://www.hakatanoshio.co.jp/topics/12%e6%9c%88%e3%82%af%e3%82%a4%e3%82%bade%e3%83%97%e3%83%ac%e3%82%bc%e3%83%b3%e3%83%88%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%9a%e3%83%bc%e3%83%b3-2/",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-01T07:37:13Z",
+    "last_checked_at": "2026-12-01T07:37:13Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "伯方の塩 12月クイズ：かんきつのバスソルト",
+    "title_en": "Hakata Salt December quiz: citrus bath salts",
+    "description_ja": "塩釜焼きにまつわるクイズに正解した方から抽選で10名に、かんきつの香りのバスソルトが当たります。賞品は食用塩ではありません。",
+    "description_en": "Ten correct entrants win citrus bath salts. The prize is for bathing, not cooking.",
+    "eligibility_ja": "日本在住で、賞品のお届け先も日本国内の方。1人1回。",
+    "eligibility_en": "Open to Japan residents with a delivery address in Japan. One entry per person.",
+    "prize_category": "household",
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "address",
+        "phone",
+        "email"
+      ],
+      "winner": null,
+      "steps": {
+        "ja": "公式ページの「クイズに答える」からWebフォームへ。選択式のクイズに答え、氏名・住所・電話番号・メールアドレスのほか、年代と性別を入力します。",
+        "en": "Choose the quiz link on the official page. Answer the multiple-choice question and enter your name, address, phone, email, age group and gender."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "quiz",
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://www.hakatanoshio.co.jp/topics/12%e6%9c%88%e3%82%af%e3%82%a4%e3%82%bade%e3%83%97%e3%83%ac%e3%82%bc%e3%83%b3%e3%83%88%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%9a%e3%83%bc%e3%83%b3-2/",
+      "checked_at": "2026-12-01T07:37:13Z"
+    }
+  },
+  {
+    "id": "cemedine-c88-draw-2026",
+    "source_id": "cemedine-c88-draw-2026",
+    "provider": "CEMEDINE",
+    "category": "sweepstakes",
+    "eligible_countries": [
+      "JP"
+    ],
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://www.cemedine.co.jp/special/corp/campaign/c88.html",
+    "eligibility_verified": true,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "当選者には2027年2月中旬に発送予定です。賞品の発送が当選発表を兼ねます。",
+      "en": "Prizes are due to ship in mid-February 2027. Shipment serves as the notification."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": "2027-01-18T14:59:00Z",
+    "deadline_timezone": "Asia/Tokyo",
+    "deadline_date_only": false,
+    "official_url": "https://www.cemedine.co.jp/special/corp/campaign/c88.html",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://www.cemedine.co.jp/special/corp/campaign/c88.html",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-01T07:37:13Z",
+    "last_checked_at": "2026-12-01T07:37:13Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "セメダインC 米寿記念セット抽選",
+    "title_en": "Cemedine C 88th anniversary gift set draw",
+    "description_ja": "接着剤など4品入りの記念セットが抽選で500名に当たります。考察を書いて応募する純金キャップの特別賞とは別です。",
+    "description_en": "A four-item anniversary set of adhesives and related products goes to 500 winners. The gold-cap prize is separate and judged on a written submission.",
+    "eligibility_ja": "日本国内に住み、賞品のお届け先も国内の方。未成年は保護者の同意が必要です。主催者の社員・関係者は対象外です。",
+    "eligibility_en": "Open to Japan residents with a domestic delivery address. Minors need guardian consent; organizer staff and campaign associates are excluded.",
+    "prize_category": "household",
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "address",
+        "phone"
+      ],
+      "winner": [],
+      "steps": {
+        "ja": "公式ページの「セメダイン賞」のフォームで、3つの仮説から1つを選択。氏名・年齢・住所・電話番号を入力し、製品についての質問に答えます。通常抽選に作文は不要です。",
+        "en": "Open the Cemedine Prize form and choose one of three explanations. Enter your name, age, address and phone and answer the product question. No written essay is needed for this draw."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "quiz",
+        "survey",
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://www.cemedine.co.jp/special/corp/campaign/c88.html",
+      "checked_at": "2026-12-01T07:37:13Z"
+    }
   }
 ]
