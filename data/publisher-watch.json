@@ -1,0 +1,43 @@
+[
+  {
+    "provider": "Marin Food", "name": "マリンフード",
+    "endpoint": "https://www.marinfood.co.jp/campaign/monthly/",
+    "terms_url": "https://www.marinfood.co.jp/info/", "reviewed_on": "2026-12-01",
+    "mode": "monthly",
+    "prize_pattern": "プレゼント内容 (.{1,150}?) 詳細 応募期間"
+  },
+  {
+    "provider": "Sangaria", "name": "サンガリア",
+    "endpoint": "https://sangaria.co.jp/campaign-top/present/",
+    "terms_url": "https://sangaria.co.jp/privacy/", "reviewed_on": "2026-12-01",
+    "mode": "monthly",
+    "prize_pattern": "賞\\s*品\\s*[：:]\\s*(.{1,130}?)\\s+応募期間"
+  },
+  {
+    "provider": "Ebara Foods", "name": "エバラ食品",
+    "endpoint": "https://www.ebarafoods.com/campaign/",
+    "terms_url": "https://www.ebarafoods.com/guide/", "reviewed_on": "2026-12-01",
+    "mode": "index", "article_path": "/campaign/[a-zA-Z0-9_-]+/"
+  },
+  {
+    "provider": "Asahi Soft Drinks", "name": "アサヒ飲料",
+    "endpoint": "https://www.asahiinryo.co.jp/campaign/index.html",
+    "mode": "review-needed"
+  },
+  {
+    "provider": "Meiji", "name": "明治",
+    "endpoint": "https://www.meiji.co.jp/campaign/", "mode": "review-needed"
+  },
+  {
+    "provider": "Kirin", "name": "キリン",
+    "endpoint": "https://www.kirin.co.jp/campaign/", "mode": "review-needed"
+  },
+  {
+    "provider": "Suntory", "name": "サントリー",
+    "endpoint": "https://www.suntory.co.jp/enjoy/campaign/index.html", "mode": "review-needed"
+  },
+  {
+    "provider": "Ito En", "name": "伊藤園",
+    "endpoint": "https://www.itoen.jp/campaign/", "mode": "review-needed"
+  }
+]
