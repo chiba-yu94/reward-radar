@@ -36,7 +36,8 @@ def main():
     if os.environ.get('FREEBIE_SOURCE_SEARCH_ENABLED') == 'true':
         report['source_leads'] = discover_leads(os.environ.get('OPENAI_API_KEY'),
                                                {https_url(row['endpoint']).hostname for row in watch},
-                                               now.astimezone(ZoneInfo('Asia/Tokyo')).date())
+                                               now.astimezone(ZoneInfo('Asia/Tokyo')).date(),
+                                               jp_focus=os.environ.get('FREEBIE_JP_SEARCH_FOCUS') or None)
     report['search_review'] = review_queue(
         report.get('source_leads', {}).get('links', []),
         known_urls(rows, sources, editorial) | {row['url'] for row in report['candidates']},
