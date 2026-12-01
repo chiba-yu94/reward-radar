@@ -260,7 +260,7 @@ ${freshnessNotice(row,lang)}
 <p class="stamp">${t.checked} · ${time(row.last_checked_at,lang)} · ${elapsed(row,lang)}</p><p class="small card-disclosure">${e(disclosure)}</p></div></article>`;
 }
 
-function card(row, lang, guideSource = '') {
+function card(row, lang, guideSource = '', initiallyHidden = false) {
   const affiliate = sponsoredLink(row);
   if (affiliate && !guideSource && !row.commission) return sponsoredServiceCard(row,lang);
   const t = copy[lang];
@@ -276,7 +276,7 @@ function card(row, lang, guideSource = '') {
   const registration = guideSource ? t.registration : lang === 'ja' ? '登録' : 'Account';
   const entryFact = isDraw ? [registration,e(t.registrations[row.entry.registration])]
     : [t.expense,e(sponsored ? t.freecashCost : t.expenses[row.required_expense.kind])];
-  return `<article class="card${sponsored ? ' sponsored-card' : ''}"${directoryRecord}${affiliate ? ` data-affiliate-expires="${e(row.affiliate_expires_at)}"` : ''}${analytics ? ` data-analytics-entry="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
+  return `<article class="card${sponsored ? ' sponsored-card' : ''}"${directoryRecord}${initiallyHidden ? ' hidden' : ''}${affiliate ? ` data-affiliate-expires="${e(row.affiliate_expires_at)}"` : ''}${analytics ? ` data-analytics-entry="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
 <div class="labels"><span>${e(group)}</span>${affiliate ? `<span class="sponsored-label">${t.sponsoredLabel}</span>` : ''}</div>
 <${heading}><a href="${detail(lang,row)}">${e(title)}</a></${heading}>
 <p class="provider">${e(row.provider)}</p><p class="card-summary">${e(summary)}</p>
@@ -470,6 +470,8 @@ function details(lang, row, calendar) {
   const c = row.commission;
   const terms = c ? `<h2>${t.commission}</h2>${fields([[t.rate,c.percent === null ? t.unknown : e(c.percent + '%')], [t.structure,e(t.structures[c.structure])], [t.duration,e(c.months ?? t.unknown)], [t.threshold,e(format(c.threshold,c.threshold_currency,lang))]])}` : '';
   const links = [...new Set([row.source_url,...row.supporting_urls,app?.source_url].filter(Boolean))];
+  const drawSteps = row.category === 'sweepstakes' && row.entry.steps
+    ? `<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">${e(t.drawEntrySteps)}</h2><p>${e(row.entry.steps[lang])}</p></section>` : '';
   return `<article class="article detail"${analytics ? ` data-analytics-opportunity="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
 ${breadcrumbs(lang,section,title)}
 <header class="detail-heading"><div class="labels"><span>${e(sponsored ? t.taskRewards : t.categories[row.category])}</span>${affiliate ? `<span class="sponsored-label">${t.sponsoredLabel}</span>` : ''}</div>
@@ -481,11 +483,12 @@ ${freshnessNotice(row,lang)}<p class="notice" data-ended hidden></p>
     ...(row.deadline ? [[t.deadline,deadlineText(row,lang)]] : []),
     ...(row.reward_amount !== null ? [[t.amount,e(amount(row,lang))]] : []),
 ])}${calendar}</section>
+${drawSteps}
 <div class="entry-action${affiliate ? ' ad-action' : ''}" data-expiring="${e(expiryValue(row))}"${affiliate ? ` data-affiliate-expires="${e(row.affiliate_expires_at)}"` : ''}>
 ${affiliate ? `<p class="ad-disclosure"><strong>${t.sponsoredLabel}</strong> · ${t.affiliateDisclosure}</p><div class="actions">${external(banner?.href ?? row.affiliate_url,banner ? title : sponsored ? t.sponsoredVisit : t.sponsored,'affiliate_click','',banner)}</div><p class="secondary-official"><a href="${e(row.official_url)}" target="_blank" rel="noopener noreferrer">${t.official}</a></p>` : `<div class="actions">${external(row.official_url,row.category === 'sweepstakes' ? t.officialNewTab : t.visitOfficial,row.commission ? null : 'application_click')}</div>`}
 </div>
 <div class="detail-body"><section><h2>${t.entryRequirements}</h2>
-${row.entry.steps ? `<p>${e(row.entry.steps[lang])}</p>` : ''}${fields(requirements)}
+${row.entry.steps && !drawSteps ? `<p>${e(row.entry.steps[lang])}</p>` : ''}${fields(requirements)}
 ${row.service_countries?.length > 4 ? `<details class="country-details"><summary>${t.serviceCountries}</summary><p>${e(row.service_countries.map(code => name(lang,code)).join(lang === 'ja' ? '、' : ', '))}</p></details>` : ''}
 ${!sponsored && row.risk_flags.some(flag => !['account','variable'].includes(flag)) ? `<p class="small">${row.risk_flags.filter(flag => !['account','variable'].includes(flag)).map(flag => e(t.risks[flag])).join(lang === 'ja' ? '・' : ' · ')}</p>` : ''}
 ${row.entry.registration === 'unknown' || (row.certainty === 'chance' && (row.entry.application === null || row.entry.winner === null)) ? `<p class="small">${t.entryUnknown}</p>` : ''}</section>
@@ -618,13 +621,14 @@ for (const lang of languages) {
 ${external(hapitasUrl,t.hapitas.cta,'affiliate_click')}
 <p><a href="https://hapitas.jp/special/referral202611" rel="noopener noreferrer">${t.hapitas.terms}</a> · ${t.hapitas.deadline} ${time('2026-11-30T14:59:00Z',lang,true)}</p></aside>` : '';
   const giveaways = consumer.filter(row => row.category === 'sweepstakes');
-  const featured = giveaways.filter(row => row.deadline).sort((a,b) => expiration(a) - expiration(b) || a.id.localeCompare(b.id)).slice(0,3);
+  const featured = giveaways.filter(row => row.deadline).sort((a,b) => expiration(a) - expiration(b) || a.id.localeCompare(b.id));
   const rewardsPreview = `<section class="section"><div class="section-heading"><h2><a href="${url(lang,'rewards')}#rewards-comparison">${t.pages.rewards[0]}</a></h2><p>${t.rewardsLead}</p></div><div class="cards">${['freecash','infoq','rakuten-insight','research-panel','prolific'].map(id => rewardRows.find(row => row.id === id)).filter(Boolean).map(row => card(row,lang)).join('')}</div></section>`;
   await page(lang,'',t.tagline,t.lead,`<section class="hero"><div class="hero-copy"><p class="eyebrow">${t.cap}</p><h1>${t.tagline}</h1><p class="lead">${t.lead}</p>
 <form class="home-search" role="search" action="${url(lang,'opportunities')}" method="get"><label class="sr-only" for="home-query">${t.search}</label><input id="home-query" type="search" name="q" maxlength="150" placeholder="${e(t.placeholder)}"><button type="submit">${t.searchSubmit}</button></form>
 <div class="home-shortcuts"><a href="${url(lang,'sweepstakes')}#no-sns-giveaways">${e(t.sweepstakesGuide.shortcut)}</a><a href="${url(lang,'sweepstakes')}?easyApply=yes">${t.application.easyApply}</a><a href="${url(lang,'international')}">${t.pages.international[0]}</a><a href="${url(lang,'opportunities')}">${e(t.allListings)}</a><a href="${url(lang,'recent')}">${e(t.pages.recent[0])}</a>${guideLocales.includes(lang) ? `<a href="${url(lang,'guides')}">${e(t.pages.guides[0])}</a>` : ''}</div></div></section>
 <section class="section featured"><div class="section-heading"><h2>${t.closing}</h2><a href="${url(lang,'sweepstakes')}">${t.browse} →</a></div>
-<div class="cards">${featured.length ? featured.map(row => card(row,lang)).join('') : `<p>${t.empty}</p>`}</div></section>
+<div class="cards" data-home-giveaways${featured.length ? '' : ' hidden'}>${featured.map((row,index) => card(row,lang,'',index >= 3)).join('')}</div>
+<p class="notice" data-home-giveaways-empty${featured.length ? ' hidden' : ''}>${e(t.homeGiveawaysEmpty)} <a href="${url(lang,'sweepstakes')}">${e(t.browse)} →</a></p></section>
 ${genreLinks(lang,consumer)}${rewardsPreview}${hapitasAd}`);
   await page(lang,'recent',...t.pages.recent,`<header class="intro"><h1>${e(t.pages.recent[0])}</h1><p class="lead">${e(t.pages.recent[1])}</p>
 <a class="text-link" href="${feedPath(lang)}">${e(t.rss.subscribe)}</a></header>

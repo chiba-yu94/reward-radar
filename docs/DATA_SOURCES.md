@@ -24,6 +24,26 @@ OpenAI Responses `web_search` looks for original campaigns and rules pages in Ja
 
 For each candidate, verify the organizer, original rules, all redirects, geographic and age restrictions, entry cost and prize claim, personal information at both stages, translations and expiry. Only then add the exact source and destination to an approved registry. Dated campaign deadlines are converted from the provider's time zone. If a Japanese source only states a date, display the date without a time and stop listing it after that date in Japan.
 
+### Search result intake and local page preview
+
+The API request budget is unchanged. The Japan request prioritizes open, purchase-free giveaways with a web form and no social account; the existing fixed-source watch and the UK/US search coverage are retained. Search output never establishes residence, entry cost, an open deadline or authorization to publish. The report retains the raw URLs in `source_leads`, plus a separate `search_review` queue. Supported hints split into giveaway, skill competition and reward program; absent or conflicting hints go to unclassified review. Source links already in a reviewed registry or in the same run's fixed-source candidates do not enter the search queue again. Query parameters remain part of a URL's identity.
+
+To backfill older runs, download their **discovery-candidates** artifacts, then run:
+
+```sh
+python3 -m radar.review_preview queue var/run-a/candidates.json var/run-b/candidates.json --output var/search-review-queue.json
+```
+
+Old reports have no genre hints and remain unclassified for review until an editor checks their original rules. In the queue, a market is a search region, never the entrant's confirmed residence. Aggregators can help find the original organizer, but the candidate for preview must link to genuine organizer evidence. Do not use a search-result snippet as evidence or fetch arbitrary result URLs from the workflow.
+
+For a **separate human-reviewed decision**, create a JSON object with `lead_url`, `genre`, `official_evidence_checked: true`, `approved_for_preview: true`, and the reviewed bilingual `record`. Use the existing schema in `opportunities.json` and also supply a `source` in the existing `sources.json` schema for a giveaway or reward program. For a skill competition, use the editorial quest schema without a separate `source`; require confirmed non-security scope and both translations. The lead must match one of the reviewed first-party URLs. The existing publication and site validators still apply. Example:
+
+```sh
+python3 -m radar.review_preview preview var/run-a/candidates.json --review var/reviewed-decision.json --output var/search-lead-preview
+```
+
+Open the generated `dist` through a local HTTP server. The command builds the full JA/EN directory and the approved detail in an isolated directory; it neither changes the tracked registry nor uploads anything. To propose publication, use only the reviewed registry changes from the preview, and use the usual release approval. The search queue, SQLite and raw API output are not deployment artifacts. Report funnel counts separately: raw URLs, new leads, official-conditions verified and actually added. Do not count leads as publishable listings.
+
 Free sweepstakes need documented organizer, cost and privacy checks. Cash, gift-card, electronics and other exceptional prizes additionally require explicit country eligibility and known data requirements for entry and claim. Check fees, impersonation indicators, official claim channel and prize details before setting the enhanced review flag. A shipping-only restriction never supplies missing evidence about residence.
 
 ## November 5 expansion

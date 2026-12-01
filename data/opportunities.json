@@ -1027,7 +1027,7 @@
     "source_url": "https://www.calbee.co.jp/jagabee/hokkoricampaign/",
     "source_permission_status": "editorial-summary",
     "first_seen_at": "2026-11-05T07:10:00Z",
-    "last_checked_at": "2026-11-05T07:10:00Z",
+    "last_checked_at": "2026-12-01T05:54:58Z",
     "verification_status": "verified",
     "risk_flags": [
       "account"
@@ -1053,8 +1053,8 @@
         "social-account"
       ],
       "steps": {
-        "ja": "公開のXアカウントで @calbee_PR をフォローし、指定のハッシュタグを付けて通常投稿します。",
-        "en": "Follow @calbee_PR on a public X account and create a regular post with the campaign hashtag shown in the rules."
+        "ja": "公開のXアカウントで @calbee_PR をフォローし、指定のハッシュタグを付けて通常投稿します。リポスト・引用投稿は対象外です。賞品受け取り用のアプリは応募時には不要です。",
+        "en": "Follow @calbee_PR on a public X account and create a regular post with the campaign hashtag. Reposts and quote posts do not count. The prize-claim app is not needed to enter."
       }
     },
     "prize_category": "food",
@@ -1070,8 +1070,12 @@
       ],
       "free_registration": null,
       "source_url": "https://www.calbee.co.jp/jagabee/hokkoricampaign/",
-      "checked_at": "2026-11-05T07:10:00Z"
-    }
+      "checked_at": "2026-12-01T05:54:58Z"
+    },
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://www.calbee.co.jp/jagabee/hokkoricampaign/"
   },
   {
     "id": "ja-wakayama-rice-2026-11",

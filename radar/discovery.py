@@ -9,6 +9,7 @@ from .discovery_leads import discover_leads
 from .discovery_watch import collect, load_state
 from .net import https_url
 from .pipeline import ROOT, dump, inputs, read
+from .search_intake import known_urls, review_queue
 
 
 def kaggle_token():
@@ -24,7 +25,7 @@ def main():
     parser.add_argument('--output', type=Path, default=ROOT / 'var/candidates.json')
     parser.add_argument('--state', type=Path, default=ROOT / 'var/discovery-state.json')
     args = parser.parse_args()
-    _, sources = inputs()
+    rows, sources = inputs()
     editorial = read(ROOT / 'data/editorial.json')
     reviewed = {url for source in sources.values() for url in (source['official_url'], source['approved_destination'])}
     reviewed.update(row['official_url'] for row in editorial['quests'] if row['status'] == 'approved')
@@ -36,6 +37,10 @@ def main():
         report['source_leads'] = discover_leads(os.environ.get('OPENAI_API_KEY'),
                                                {https_url(row['endpoint']).hostname for row in watch},
                                                now.astimezone(ZoneInfo('Asia/Tokyo')).date())
+    report['search_review'] = review_queue(
+        report.get('source_leads', {}).get('links', []),
+        known_urls(rows, sources, editorial) | {row['url'] for row in report['candidates']},
+    )
     dump(args.output, report)
     dump(args.state, state)
     for key, result in report['feeds'].items():
