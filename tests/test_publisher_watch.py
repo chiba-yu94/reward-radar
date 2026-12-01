@@ -80,6 +80,19 @@ class PublisherWatchTest(unittest.TestCase):
         self.assertEqual(corrected['candidates'][0]['first_seen_at'], row['first_seen_at'])
         self.assertEqual(calls, [LIVE_CATALOG, 'https://maker.example.org/robots.txt', MARIN])
 
+    def test_distinguishes_robots_from_page_parsing_without_echoing_external_data(self):
+        report, _, calls = self.execute(robots=b'blocked upstream')
+        self.assertEqual(report['checks'][MARIN], {
+            'status': 'failed', 'stage': 'robots', 'error_type': 'ValueError',
+            'reason': 'robots-unverified'})
+        self.assertNotIn(MARIN, calls)
+        report, _, calls = self.execute(text='wrong layout')
+        self.assertIn(MARIN, calls)
+        self.assertEqual(report['checks'][MARIN], {
+            'status': 'failed', 'stage': 'page-parse', 'error_type': 'ValueError',
+            'reason': 'monthly-evidence-ambiguous'})
+        self.assertFalse(report['candidates'])
+
     def test_robots_denial_never_fetches_publisher_page(self):
         report, _, calls = self.execute(robots=b'User-agent: *\nDisallow: /campaign/\n')
         self.assertEqual(report['checks'][MARIN]['status'], 'robots-disallowed')
