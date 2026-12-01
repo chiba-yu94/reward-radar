@@ -2508,5 +2508,236 @@
       "source_url": "https://binkanhada.yuskin.co.jp/common/pdf/enter.pdf",
       "checked_at": "2026-12-01T06:18:12Z"
     }
+  },
+  {
+    "id": "battery-association-quiz-2026",
+    "source_id": "battery-association-quiz-2026",
+    "provider": "The Battery Association of Japan",
+    "category": "sweepstakes",
+    "eligible_countries": [
+      "JP"
+    ],
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://www.baj.or.jp/public_relations/battery-quiz/index.html",
+    "eligibility_verified": true,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "購入・SNS・会員登録は不要です。当選は賞品の発送をもって発表され、発送は2027年2月下旬の予定です。住所不備などで届かない場合は無効です。",
+      "en": "No purchase, social account or membership is needed. Shipment of the prize acts as notification and is planned for late February 2027. A prize that cannot be delivered due to an incorrect address or similar issue is forfeited."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": "2026-12-31T14:59:59Z",
+    "deadline_timezone": "Asia/Tokyo",
+    "deadline_date_only": true,
+    "official_url": "https://www.baj.or.jp/public_relations/battery-quiz/index.html",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://www.baj.or.jp/public_relations/battery-quiz/index.html",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-01T07:06:00Z",
+    "last_checked_at": "2026-12-01T07:06:00Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "電池工業会のクイズ懸賞：JCBギフトカード・QUOカード",
+    "title_en": "Battery Association of Japan quiz: JCB and QUO gift cards",
+    "description_ja": "電池に関するクイズの正解者から、JCBギフトカード5万円分を5名に、QUOカード1,000円分を100名に抽選で進呈。",
+    "description_en": "Five correct entrants win a ¥50,000 JCB gift card and 100 win a ¥1,000 QUO card.",
+    "eligibility_ja": "日本国内にお住まいの方が対象。主催者関係者は対象外です。",
+    "eligibility_en": "Open to residents of Japan; people associated with the organizer are excluded.",
+    "prize_category": "cash-gift",
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "address",
+        "email"
+      ],
+      "winner": [],
+      "steps": {
+        "ja": "公式ページで問題を読み、「応募はこちらから」を選択。フォームにクイズの答え、氏名、住所、メールアドレスを入力します。1人1回で、複数回応募した場合は最後の応募だけが有効です。",
+        "en": "Read the question on the official page, then open the entry form. Enter your answer, name, postal address and email. One entry per person; if you enter more than once, only your last entry counts."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "quiz",
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://www.baj.or.jp/public_relations/battery-quiz/index.html",
+      "checked_at": "2026-12-01T07:06:00Z"
+    },
+    "high_value": true
+  },
+  {
+    "id": "toycard-winter-toys-2026",
+    "source_id": "toycard-winter-toys-2026",
+    "provider": "TOYCARD",
+    "category": "sweepstakes",
+    "eligible_countries": [
+      "JP"
+    ],
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://toycard.net/apply_web/",
+    "eligibility_verified": true,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "通常の抽選に購入やLINE追加は不要です。LINE追加は別枠のWチャンスを希望する場合のみ。通常の賞品発送は2027年2月下旬の予定です。",
+      "en": "No purchase or LINE account is needed for the main draw. Adding the organizer on LINE is only for the optional bonus draw. The main prizes are due to ship in late February 2027."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": "2027-01-31T14:59:59Z",
+    "deadline_timezone": "Asia/Tokyo",
+    "deadline_date_only": true,
+    "official_url": "https://toycard.net/index.html",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://toycard.net/apply_web/",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-01T07:06:00Z",
+    "last_checked_at": "2026-12-01T07:06:00Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "トイカード 冬のおもちゃ懸賞",
+    "title_en": "TOYCARD winter toy giveaway",
+    "description_ja": "10種類のおもちゃから1点を選んで応募。各賞5名、合計50名に当たります。",
+    "description_en": "Choose one of ten toys. Each toy has five winners, for 50 winners overall.",
+    "eligibility_ja": "日本国内にお住まいの方。16歳未満は保護者の同意が必要です。賞品発送は国内のみ。",
+    "eligibility_en": "Open to Japan residents; entrants under 16 need a guardian’s permission. Prizes ship within Japan only.",
+    "prize_category": "collectibles",
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "address",
+        "phone",
+        "email"
+      ],
+      "winner": null,
+      "steps": {
+        "ja": "企画トップの「応募する」から、Wチャンスに参加しない場合は「いいえ」を選ぶと通常のWeb応募フォームに進めます。賞品を1点選び、アンケートと氏名・住所・電話番号・メールアドレスなどを入力。1人1回です。",
+        "en": "On the campaign homepage, choose Apply, then No if you want to skip the bonus draw. Pick one toy and complete the questionnaire and contact fields, including your name, address, phone and email. One entry per person."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "survey",
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://toycard.net/apply_web/",
+      "checked_at": "2026-12-01T07:06:00Z"
+    }
+  },
+  {
+    "id": "hakata-wagyu-steak-quiz-2026",
+    "source_id": "hakata-wagyu-steak-quiz-2026",
+    "provider": "Hakata Wagyu Promotion Council",
+    "category": "sweepstakes",
+    "eligible_countries": null,
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://hakatawagyudaro.net/",
+    "eligibility_verified": false,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "当選者には2027年1月下旬以降にメールで連絡する予定です。通知に記載の期限までに連絡先と届け先を伝える必要があります。",
+      "en": "Winners should receive an email from late January 2027 onward and must provide contact and delivery details by the deadline in that email."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": "2026-12-31T14:59:59Z",
+    "deadline_timezone": "Asia/Tokyo",
+    "deadline_date_only": true,
+    "official_url": "https://hakatawagyudaro.net/",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://hakatawagyudaro.net/",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-01T07:06:00Z",
+    "last_checked_at": "2026-12-01T07:06:00Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "博多和牛 ステーキが当たるクイズ懸賞",
+    "title_en": "Hakata Wagyu steak quiz giveaway",
+    "description_ja": "博多和牛のクイズに答えると、ステーキが当たる抽選に参加できます。",
+    "description_en": "Answer a quiz about Hakata Wagyu to enter a draw for steak.",
+    "eligibility_ja": "賞品の発送先は日本国内のみ。公式要項では、発送先とは別の居住地条件は明記されていません。",
+    "eligibility_en": "Prizes ship only within Japan. The organizer’s rules do not state a separate country-of-residence rule.",
+    "prize_category": "food",
+    "entry": {
+      "registration": "none",
+      "application": [
+        "email"
+      ],
+      "winner": [
+        "address"
+      ],
+      "steps": {
+        "ja": "公式の応募ボタンからフォームに進み、クイズの答え、メールアドレス、都道府県を入力。1人1回です。",
+        "en": "Open the entry form from the campaign page. Enter the quiz answer, your email and prefecture. One entry per person."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "quiz",
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://hakatawagyudaro.net/",
+      "checked_at": "2026-12-01T07:06:00Z"
+    }
   }
 ]

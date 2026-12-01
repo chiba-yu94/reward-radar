@@ -260,6 +260,13 @@ ${freshnessNotice(row,lang)}
 <p class="stamp">${t.checked} · ${time(row.last_checked_at,lang)} · ${elapsed(row,lang)}</p><p class="small card-disclosure">${e(disclosure)}</p></div></article>`;
 }
 
+function personalFields(values, lang) {
+  const t = copy[lang];
+  return e(values === null ? t.unknown
+    : values.length ? values.map(value => t.personal[value]).join(lang === 'ja' ? '、' : ', ')
+    : t.noPersonal);
+}
+
 function card(row, lang, guideSource = '', initiallyHidden = false) {
   const affiliate = sponsoredLink(row);
   if (affiliate && !guideSource && !row.commission) return sponsoredServiceCard(row,lang);
@@ -284,6 +291,10 @@ ${fields([
   ...geography(row,lang),
   [t.deadline,deadlineText(row,lang)],
   ...(!isDraw || guideSource || row.entry.registration !== 'unknown' ? [entryFact] : []),
+  ...(isDraw && guideSource ? [
+    [t.applicationData,personalFields(row.entry.application,lang)],
+    [t.winnerData,personalFields(row.entry.winner,lang)],
+  ] : []),
 ])}
 ${isDraw && row.application?.sns_required === false ? `<p class="small">${t.application.noSns}${row.application.difficulty === 'easy' ? ' · ' + t.application.easyApply : ''}</p>` : ''}
 ${freshnessNotice(row,lang)}
@@ -400,7 +411,7 @@ function sweepstakesGuide(lang, available) {
   const japan = matches.filter(row => verifiedJapanGiveaway(row, now));
   const others = matches.filter(row => !japan.includes(row));
   return `<section class="section" id="no-sns-giveaways" aria-labelledby="no-sns-heading" data-unfiltered-guide>
-<div class="section-heading"><h2 id="no-sns-heading">${e(guide.title)}</h2><p>${e(guide.excerpt)}</p></div>
+<div class="section-heading"><h2 id="no-sns-heading">${e(guide.title)}</h2><p>${e(guide.excerpt)}</p><p class="small">${e(guide.compareEntry)}</p></div>
 <section aria-labelledby="japan-giveaways"><h3 id="japan-giveaways">${e(guide.japan)}</h3>
 ${list(japan, true)}<p data-expiry-empty${japan.length ? ' hidden' : ''}>${e(guide.japanEmpty)}</p></section>
 ${others.length ? `<section aria-labelledby="other-giveaways"><h3 id="other-giveaways">${e(guide.other)}</h3>
@@ -454,14 +465,13 @@ function details(lang, row, calendar) {
   const affiliate = sponsoredLink(row);
   const banner = row.affiliate_banner;
   const title = row['title_' + lang];
-  const personal = values => e(values.length ? values.map(value => t.personal[value]).join(lang === 'ja' ? '、' : ', ') : t.noPersonal);
   const requirements = [
     ...geography(row,lang),
     ...(!row.deadline ? [[t.deadline,deadlineText(row,lang)]] : []),
     ...(row.entry.registration !== 'unknown' ? [[lang === 'ja' ? '登録' : 'Account',e(t.registrations[row.entry.registration])]] : []),
     [t.sourceLanguage,e(t.languages[row.language])],
-    ...(row.entry.application !== null ? [[t.applicationData,personal(row.entry.application)]] : []),
-    ...(row.certainty === 'chance' && row.entry.winner !== null ? [[t.winnerData,personal(row.entry.winner)]] : []),
+    ...(row.entry.application !== null ? [[t.applicationData,personalFields(row.entry.application,lang)]] : []),
+    ...(row.certainty === 'chance' && row.entry.winner !== null ? [[t.winnerData,personalFields(row.entry.winner,lang)]] : []),
     ...(row.estimated_effort_minutes !== null ? [[t.effort,e(row.estimated_effort_minutes + t.minutes)]] : []),
   ];
   const app = row.application;
