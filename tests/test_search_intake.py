@@ -56,6 +56,9 @@ class SearchIntakeTest(unittest.TestCase):
         self.assertIn('クイズに答えて', req['input'])
         self.assertIn('お試しセット', req['input'])
         self.assertNotIn('Skip these already monitored domains', req['input'])
+        self.assertIn('atari-ba.com', req['tools'][0]['filters']['blocked_domains'])
+        self.assertNotIn('filters', json.loads(request_body('JP', NOW.date(), set(), 'named'))['tools'][0])
+        self.assertNotIn('filters', json.loads(request_body('GB', NOW.date(), set()))['tools'][0])
         for name in ('マリンフード', 'ユースキン', 'エバラ'):
             self.assertNotIn(name, req['input'])
 
@@ -88,6 +91,9 @@ class SearchIntakeTest(unittest.TestCase):
         hints = dict.fromkeys(raw, 'giveaway')
         picked = shortlist_japan(raw, hints, ())
         self.assertEqual(list(picked), [*crowded[:2], separate])
+        blocked = 'https://www.atari-ba.com/list/open'
+        self.assertEqual(list(shortlist_japan({blocked: 'citation', separate: 'search-result'},
+                                             {blocked: 'giveaway'}, ())), [separate])
 
     def test_genre_hints_require_a_supported_url_and_no_conflict(self):
         two = 'https://example.org/conflict'
