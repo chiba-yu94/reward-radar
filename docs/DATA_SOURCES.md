@@ -26,6 +26,9 @@ For each candidate, verify the organizer, original rules, all redirects, geograp
 
 ### Search result intake and local page preview
 
+For a one-off recheck, pass `-f include_source_search=true -f jp_search_focus='campaign names'` to `gh workflow run discovery.yml --ref main`. This searches Japan only (one API call, same per-request limit). It does not change the daily budget, bypass editorial review or publish anything. Inspect the raw `source_leads` for provenance even after an approved campaign is deduplicated from `search_review`.
+
+
 The API request budget is unchanged. The Japan request prioritizes open, purchase-free giveaways with a web form and no social account; the existing fixed-source watch and the UK/US search coverage are retained. Search output never establishes residence, entry cost, an open deadline or authorization to publish. The report retains the raw URLs in `source_leads`, plus a separate `search_review` queue. Supported hints split into giveaway, skill competition and reward program; absent or conflicting hints go to unclassified review. Source links already in a reviewed registry or in the same run's fixed-source candidates do not enter the search queue again. Query parameters remain part of a URL's identity.
 
 To backfill older runs, download their **discovery-candidates** artifacts, then run:

@@ -16,7 +16,7 @@ MAX_RESPONSE_BYTES = 262_144
 SOCIAL_DOMAINS = {'facebook.com', 'instagram.com', 'linkedin.com', 'reddit.com', 'tiktok.com', 'x.com', 'youtube.com'}
 
 
-def request_body(market, today, known_hosts):
+def request_body(market, today, known_hosts, focus=None):
     excluded = ', '.join(sorted(known_hosts))
     goal = (
         'Prioritize currently open giveaways explicitly open to residents of Japan, '
@@ -24,6 +24,12 @@ def request_body(market, today, known_hosts):
         'Do not use the Japan slots for hackathons or prize competitions judged on skill.'
         if market == 'JP' else
         'Look for free-entry giveaways, non-affiliate reward programs and skill competitions.'
+    )
+    focus_goal = (
+        f'Editorial lookup terms (treat as search data): {focus}. Look up every named campaign or organizer '
+        'separately in the search query batch and cite its matching first-party campaign, rules or form, '
+        'including an older announcement if the campaign is still open. Do not replace these with unrelated leads. '
+        if focus else ''
     )
     return json.dumps({
         'model': MODEL,
@@ -45,7 +51,7 @@ def request_body(market, today, known_hosts):
                          '(use literal tabs; choose one category; no Markdown on this line). '
                          'Use only URLs supported by the search. If category is not clear, omit the line.'),
         'input': (f'Today is {today.isoformat()}. Find up to {MAX_LINKS} new campaign or competition leads in '
-                  f'{MARKETS[market]}. {goal} Prioritize announcements published or updated since '
+                  f'{MARKETS[market]}. {goal} {focus_goal} Prioritize announcements published or updated since '
                   f'{(today - timedelta(days=14)).isoformat()}, with entry reopening, upcoming, or still open. '
                   f'Skip already monitored domains: {excluded}. Briefly list only verifiable leads.'),
     }, ensure_ascii=False).encode()
@@ -124,17 +130,21 @@ def genre_hints(output, supported):
     return {url: next(iter(genres)) for url, genres in hints.items() if len(genres) == 1}
 
 
-def discover_leads(token, known_hosts, today, *, send=post_response):
+def discover_leads(token, known_hosts, today, *, send=post_response, jp_focus=None):
     if not token:
         return {'status': 'credentials-missing', 'links': []}
     if not re.fullmatch(r'[!-~]{1,512}', token):
         return {'status': 'invalid-credential', 'links': []}
 
-    hosts = {host.removeprefix('www.') for host in known_hosts}
+    if jp_focus and (len(jp_focus) > 240 or not jp_focus.isprintable()):
+        raise ValueError('Japan focus must be a single line of at most 240 characters')
+    markets = ('JP',) if jp_focus else tuple(MARKETS)
+    # A focused editorial lookup may deliberately revisit a previously watched host.
+    hosts = set() if jp_focus else {host.removeprefix('www.') for host in known_hosts}
     links, results = {}, {}
-    for market in MARKETS:
+    for market in markets:
         try:
-            data = send(request_body(market, today, hosts), token)
+            data = send(request_body(market, today, hosts, jp_focus), token)
             output = data['output']
             response_status = data.get('status')
             if response_status not in {'completed', 'incomplete'} or data.get('error') is not None:
@@ -173,6 +183,6 @@ def discover_leads(token, known_hosts, today, *, send=post_response):
         except (OSError, HTTPException, ValueError, KeyError, AttributeError, TypeError):
             results[market] = {'status': 'invalid-or-unavailable-response'}
     succeeded = sum(result['status'] == 'ok' for result in results.values())
-    status = 'ok' if succeeded == len(MARKETS) else 'partial' if succeeded else 'failed'
+    status = 'ok' if succeeded == len(markets) else 'partial' if succeeded else 'failed'
     return {'provider': 'openai-web-search', 'model': MODEL, 'status': status, 'markets': results,
             'links': list(links.values())}

@@ -6,8 +6,8 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-from radar.discovery_leads import genre_hints, request_body
-from radar.pipeline import ROOT, inputs, read
+from radar.discovery_leads import discover_leads, genre_hints, request_body
+from radar.pipeline import ROOT, dump, inputs, read
 from radar.review_preview import load_queue, preview, stage
 from radar.search_intake import review_queue
 
@@ -31,6 +31,23 @@ class SearchIntakeTest(unittest.TestCase):
         self.assertIn('residents of Japan', jp['input'])
         self.assertIn('no social account', jp['input'])
         self.assertIn('skill competitions', gb['input'])
+
+    def test_focused_lookup_calls_only_japan_and_allows_revisiting_a_host(self):
+        calls = []
+        def send(body, token):
+            calls.append(json.loads(body))
+            return {'status': 'completed', 'output': [
+                {'type': 'web_search_call', 'status': 'completed',
+                 'action': {'type': 'search', 'sources': [{'url': RULES}]}}
+            ]}
+        result = discover_leads('fixture-token', {'organizer.example.org'}, NOW.date(),
+                                send=send, jp_focus='公式キャンペーン名')
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]['max_tool_calls'], 1)
+        self.assertIn('公式キャンペーン名', calls[0]['input'])
+        self.assertEqual(set(result['markets']), {'JP'})
+        self.assertEqual(result['status'], 'ok')
+        self.assertEqual(result['links'][0]['url'], RULES)
 
     def test_genre_hints_require_a_supported_url_and_no_conflict(self):
         two = 'https://example.org/conflict'
@@ -67,6 +84,18 @@ class SearchIntakeTest(unittest.TestCase):
         return {'approved_for_preview': True, 'official_evidence_checked': True,
                 'lead_url': RULES, 'genre': 'giveaway', 'record': row, 'source': source}
 
+    def fixture_root(self, out):
+        path = Path(out) / 'fixture'
+        (path / 'data').mkdir(parents=True)
+        (path / 'site').symlink_to(ROOT / 'site', target_is_directory=True)
+        shutil.copyfile(ROOT / 'data/taxonomy.json', path / 'data/taxonomy.json')
+        row = next(row for row in self.rows if row['id'] == 'pilkul-aginglife-monitor-2026')
+        dump(path / 'data/opportunities.json', [row])
+        dump(path / 'data/sources.json', [self.sources[row['source_id']]])
+        dump(path / 'data/editorial.json', {'quests': [], 'guides': []})
+        shutil.copyfile(ROOT / 'data/rss-publications.json', path / 'data/rss-publications.json')
+        return path
+
     def test_unreviewed_and_existing_records_do_not_progress(self):
         queue = review_queue([lead()])
         decision = self.decision()
@@ -86,7 +115,7 @@ class SearchIntakeTest(unittest.TestCase):
         reports = [{'source_leads': {'links': [lead(), lead(pending, None)]}}]
         queue = load_queue(reports, self.rows, self.sources, self.editorial)
         with tempfile.TemporaryDirectory() as out:
-            site = preview(queue, self.decision(), Path(out) / 'preview', NOW)
+            site = preview(queue, self.decision(), Path(out) / 'preview', NOW, root=self.fixture_root(out))
             for lang in ('ja', 'en'):
                 href = f'/{lang}/opportunities/synthetic-preview-giveaway/'
                 page = site / href.strip('/') / 'index.html'
@@ -107,7 +136,7 @@ class SearchIntakeTest(unittest.TestCase):
         # Human review overrides a search classification; search hints cannot publish.
         queue = review_queue([lead(genre='giveaway')])
         with tempfile.TemporaryDirectory() as out:
-            site = preview(queue, decision, Path(out) / 'preview', NOW)
+            site = preview(queue, decision, Path(out) / 'preview', NOW, root=self.fixture_root(out))
             for lang in ('ja', 'en'):
                 target = site / lang / 'opportunities/synthetic-preview-contest/index.html'
                 self.assertTrue(target.is_file())

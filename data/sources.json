@@ -648,5 +648,47 @@
       "https://x.com/twinkii_project/status/2125968067079663653",
       "https://prtimes.jp/main/html/rd/p/000000004.000191834.html"
     ]
+  },
+  {
+    "id": "marin-food-fromage-brulee-2026-12",
+    "provider": "Marin Food",
+    "official_url": "https://www.marinfood.co.jp/campaign/monthly/",
+    "approved_destination": "https://www.marinfood.co.jp/present_m/",
+    "country": "JP",
+    "language": "ja",
+    "method": "manual",
+    "permission": "editorial-summary",
+    "terms_status": "Organizer terms and blank form reviewed for this round. Original editorial facts only.",
+    "last_verification_date": "2026-12-01T06:18:12Z",
+    "last_successful_collection": null,
+    "error_status": null,
+    "collection_frequency": "manual; recheck before publishing changes",
+    "active": true,
+    "organizer_verified": true,
+    "free_entry_reviewed": true,
+    "privacy_reviewed": true,
+    "supporting_urls": []
+  },
+  {
+    "id": "yuskin-sisora-trial-2026",
+    "provider": "Yuskin Pharmaceutical",
+    "official_url": "https://binkanhada.yuskin.co.jp/common/pdf/enter.pdf",
+    "approved_destination": "https://binkanhada.yuskin.co.jp/",
+    "country": "JP",
+    "language": "ja",
+    "method": "manual",
+    "permission": "editorial-summary",
+    "terms_status": "Organizer terms and blank form reviewed for this round. Original editorial facts only.",
+    "last_verification_date": "2026-12-01T06:18:12Z",
+    "last_successful_collection": null,
+    "error_status": null,
+    "collection_frequency": "manual; recheck before publishing changes",
+    "active": true,
+    "organizer_verified": true,
+    "free_entry_reviewed": true,
+    "privacy_reviewed": true,
+    "supporting_urls": [
+      "https://survey.zohopublic.com/zs/bHC5kJ"
+    ]
   }
 ]

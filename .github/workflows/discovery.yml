@@ -8,6 +8,10 @@ on:
         description: Run OpenAI web search as well as the usual source checks
         type: boolean
         default: false
+      jp_search_focus:
+        description: Optional campaign names for a Japan-only editorial lookup (requires include_source_search)
+        type: string
+        default: ''
 permissions:
   contents: read
   actions: read
@@ -45,6 +49,7 @@ jobs:
           KAGGLE_DISCOVERY_TOKEN: ${{ secrets.KAGGLE_DISCOVERY_TOKEN }}
           FREEBIE_SOURCE_SEARCH_ENABLED: ${{ vars.FREEBIE_SOURCE_SEARCH_ENABLED == 'true' && github.run_attempt == 1 && (github.event_name == 'schedule' || inputs.include_source_search == true) }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FREEBIE_JP_SEARCH_FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.jp_search_focus || '' }}
         run: '"$RUNNER_TEMP/freebietrail-discovery/bin/python" -m radar.discovery'
       - name: Summarize sources and candidate counts
         if: always()

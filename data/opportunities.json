@@ -2358,5 +2358,155 @@
       "source_url": "https://x.com/twinkii_project/status/2125968067079663653",
       "checked_at": "2026-11-27T00:45:11Z"
     }
+  },
+  {
+    "id": "marin-food-fromage-brulee-2026-12",
+    "source_id": "marin-food-fromage-brulee-2026-12",
+    "provider": "Marin Food",
+    "category": "sweepstakes",
+    "eligible_countries": [
+      "JP"
+    ],
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://www.marinfood.co.jp/campaign/monthly/",
+    "eligibility_verified": true,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "当選発表は賞品の発送をもって代えます。主催者サイトに当選者の都道府県とイニシャルが掲載されます。",
+      "en": "Winners are notified by shipment. Marin Food publishes the winners’ prefectures and initials on its website."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": "2026-12-24T14:59:59Z",
+    "deadline_timezone": "Asia/Tokyo",
+    "deadline_date_only": true,
+    "official_url": "https://www.marinfood.co.jp/present_m/",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://www.marinfood.co.jp/campaign/monthly/",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-01T06:18:12Z",
+    "last_checked_at": "2026-12-01T06:18:12Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "マリンフード フロマージュブリュレ抽選",
+    "title_en": "Marin Food fromage brûlée cake giveaway",
+    "description_ja": "北海道 The プレミアムケーキ（フロマージュブリュレ）1箱が抽選で300名に当たります。",
+    "description_en": "Marin Food is giving away one box of its Hokkaido fromage brûlée cake to each of 300 winners.",
+    "eligibility_ja": "日本国内に住んでいる方。応募は1人1回まで。",
+    "eligibility_en": "Open to residents of Japan, with one entry per person.",
+    "prize_category": "food",
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "address",
+        "phone",
+        "email"
+      ],
+      "winner": [],
+      "steps": {
+        "ja": "公式フォームに氏名・ふりがな・郵便番号・住所・電話番号・メールアドレスを入力します。購入、会員登録、SNSは不要です。メルマガの希望は別項目です。",
+        "en": "Enter your name (including its phonetic reading), postal code, address, phone number and email in the official form. No purchase, member account or social media is required. The newsletter is a separate choice."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://www.marinfood.co.jp/campaign/monthly/",
+      "checked_at": "2026-12-01T06:18:12Z"
+    }
+  },
+  {
+    "id": "yuskin-sisora-trial-2026",
+    "source_id": "yuskin-sisora-trial-2026",
+    "provider": "Yuskin Pharmaceutical",
+    "category": "sweepstakes",
+    "eligible_countries": [
+      "JP"
+    ],
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://binkanhada.yuskin.co.jp/common/pdf/enter.pdf",
+    "eligibility_verified": true,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "第3弾の賞品は2027年1月中旬から順次発送予定です。発送をもって当選発表とし、住所不備による再発送はありません。",
+      "en": "Round-three prizes are due to ship from mid-January 2027. Shipment is the notification; prizes cannot be resent if the address is incorrect."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": "2026-12-15T14:59:59Z",
+    "deadline_timezone": "Asia/Tokyo",
+    "deadline_date_only": true,
+    "official_url": "https://binkanhada.yuskin.co.jp/",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://binkanhada.yuskin.co.jp/common/pdf/enter.pdf",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-01T06:18:12Z",
+    "last_checked_at": "2026-12-01T06:18:12Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "ユースキン シソラ お試しセット抽選",
+    "title_en": "Yuskin Sisora skincare trial set giveaway",
+    "description_ja": "ローション・クリーム・UVミルクの試供品セットが当たります。3,000名はキャンペーン全3回の合計です。",
+    "description_en": "Enter to win a trial set with lotion, cream and UV milk. The 3,000 winners are spread across all three rounds.",
+    "eligibility_ja": "日本国内に住み、賞品の届け先が日本国内の方。15歳未満は保護者の同意が必要です。主催者関係者は対象外です。",
+    "eligibility_en": "Open to Japan residents with a delivery address in Japan. Entrants under 15 need guardian consent. Organizer staff and related parties are excluded.",
+    "prize_category": "household",
+    "entry": {
+      "registration": "none",
+      "application": null,
+      "winner": [],
+      "steps": {
+        "ja": "公式ページの「プロジェクトに応募」からWebフォームへ進み、アンケートと必要事項を入力します。隣のXシェアボタンは任意です。期間中は複数回応募できますが、当選は1回までです。",
+        "en": "Choose the project entry button on the official page and complete the online questionnaire and required fields. The separate X share button is optional. Repeat entries are allowed, but each person can win only once."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "survey",
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://binkanhada.yuskin.co.jp/common/pdf/enter.pdf",
+      "checked_at": "2026-12-01T06:18:12Z"
+    }
   }
 ]
