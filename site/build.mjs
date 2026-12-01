@@ -124,6 +124,7 @@ const fields = pairs => {
     `<div><dt>${e(label)}</dt><dd>${value}</dd></div>`);
   return items.length ? `<dl class="facts">${items.join('')}</dl>` : '';
 };
+const knownLabel = (labels,key) => key !== 'unknown' && labels[key] ? e(labels[key]) : '';
 
 function external(destination, label, event = null, context = '', banner = null) {
   const sponsored = event === 'affiliate_click';
@@ -221,9 +222,9 @@ const expiryValue = row => Number.isFinite(expiration(row)) ? new Date(expiratio
 const listingExpiry = row => `data-expiring="${e(expiryValue(row))}"${sponsoredLink(row) ? ` data-affiliate-expires="${e(row.affiliate_expires_at)}"` : ''}`;
 const freshnessNotice = (row, lang) => `<p class="notice" data-stale="${e(row.stale_at)}" data-last-checked="${e(row.last_checked_at)}"${stale(row,now) ? '' : ' hidden'}>${stale(row,now) ? copy[lang].stale : ''}</p>`;
 const elapsed = (row, lang) => `<span data-age data-last-checked="${e(row.last_checked_at)}">${freshness(row,now).days === null ? '' : dateCopy[lang].age(freshness(row,now).days)}</span>`;
-const deadlineText = (row, lang) => row.deadline
+const deadlineText = (row, lang, fallback = '') => row.deadline
   ? time(row.deadline,lang,!row.deadline_date_only, row.deadline_timezone ||
-    (row.language === 'ja' ? 'Asia/Tokyo' : undefined)) : row.availability === 'ongoing' ? copy[lang].ongoing : copy[lang].noDeadline;
+    (row.language === 'ja' ? 'Asia/Tokyo' : undefined)) : row.availability === 'ongoing' ? copy[lang].ongoing : fallback;
 async function calendarLink(scope,row,lang,title,zone,uidScope = scope) {
   const path = url(lang,scope + '/' + row.id);
   const body = calendarEvent(row,{scope:uidScope,lang,title,zone,detailUrl:origin.origin + path,now});
@@ -243,7 +244,7 @@ function geoText(countries, lang) {
 }
 const compactCountries = (row, lang) => row.eligibility_verified && Array.isArray(row.eligible_countries)
   ? geoText(row.eligible_countries,lang) : countryText(row,lang);
-function geography(row, lang, fallback = copy[lang].unknown) {
+function geography(row, lang, fallback) {
   const t = copy[lang];
   const isDraw = row.category === 'sweepstakes';
   return [
@@ -259,8 +260,11 @@ function sponsoredServiceCard(row, lang) {
   const freecash = row.id === 'freecash';
   const title = freecash ? 'Freecash' : row['title_' + lang];
   const summary = freecash ? t.freecashCardSummary : row['description_' + lang];
-  const cost = freecash ? t.freecashCardCost : t.expenses[row.required_expense.kind];
-  const conditions = freecash ? t.freecashCardConditions : row['eligibility_' + lang];
+  const conditions = [
+    freecash ? e(t.freecashCardCost) : knownLabel(t.expenses,row.required_expense.kind),
+    e(freecash ? t.freecashCardConditions : row['eligibility_' + lang]),
+    deadlineText(row,lang),
+  ].filter(Boolean).join('<br>');
   const details = freecash ? t.freecashCardDetails : t.details;
   const disclosure = freecash ? t.freecashCardDisclosure : t.affiliateDisclosure;
   const visit = freecash ? t.sponsoredVisit : t.visitOfficial;
@@ -268,7 +272,7 @@ function sponsoredServiceCard(row, lang) {
   return `<article class="card sponsored-card task-card" data-record="${e(row.id)}" data-deadline="${e(expiryValue(row))}" data-affiliate-expires="${e(row.affiliate_expires_at)}"${analytics ? ` data-analytics-entry="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
 <div class="labels"><span>${e(taskService(row) ? t.taskRewards : t.categories[row.category])}</span><span class="sponsored-label">${t.sponsoredLabel}</span></div>
 <h3>${e(title)}</h3><p class="card-summary">${e(summary)}</p>
-<p class="small card-conditions">${e(cost)}<br>${e(conditions)}</p>
+<p class="small card-conditions">${conditions}</p>
 ${freshnessNotice(row,lang)}
 <div class="card-footer"><div class="actions">${external(banner?.href ?? row.affiliate_url,visit,'affiliate_click',title,banner)}<a class="card-details" href="${detail(lang,row)}" aria-label="${e(details + ' · ' + title)}">${e(details)}</a></div>
 <p class="stamp">${t.checked} · ${time(row.last_checked_at,lang)} · ${elapsed(row,lang)}</p><p class="small card-disclosure">${e(disclosure)}</p></div></article>`;
@@ -296,14 +300,14 @@ function card(row, lang, guideSource = '', initiallyHidden = false) {
   const directoryRecord = guideSource ? '' : ` data-record="${e(row.id)}" data-deadline="${e(expiryValue(row))}"`;
   const registration = guideSource ? t.registration : lang === 'ja' ? '登録' : 'Account';
   const entryFact = isDraw ? [registration,e(t.registrations[row.entry.registration])]
-    : [t.expense,e(sponsored ? t.freecashCost : t.expenses[row.required_expense.kind])];
+    : [t.expense,sponsored ? e(t.freecashCost) : knownLabel(t.expenses,row.required_expense.kind)];
   return `<article class="card${sponsored ? ' sponsored-card' : ''}"${directoryRecord}${initiallyHidden ? ' hidden' : ''}${affiliate ? ` data-affiliate-expires="${e(row.affiliate_expires_at)}"` : ''}${analytics ? ` data-analytics-entry="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
 <div class="labels"><span>${e(group)}</span>${affiliate ? `<span class="sponsored-label">${t.sponsoredLabel}</span>` : ''}</div>
 <${heading}><a href="${detail(lang,row)}">${e(title)}</a></${heading}>
 <p class="provider">${e(row.provider)}</p><p class="card-summary">${e(summary)}</p>
 ${fields([
-  ...geography(row,lang),
-  [t.deadline,deadlineText(row,lang)],
+  ...geography(row,lang,guideSource ? t.unknown : ''),
+  [t.deadline,deadlineText(row,lang,guideSource ? t.noDeadline : '')],
   ...(!isDraw || guideSource || row.entry.registration !== 'unknown' ? [entryFact] : []),
   ...(isDraw && guideSource ? [
     [t.applicationData,personalFields(row.entry.application,lang)],
@@ -479,7 +483,6 @@ function details(lang, row, calendar) {
   const affiliate = sponsoredLink(row);
   const banner = row.affiliate_banner;
   const title = row['title_' + lang];
-  const knownLabel = (labels,key) => key !== 'unknown' && labels[key] ? e(labels[key]) : '';
   const requirements = [
     ...geography(row,lang,''),
     [t.deadline,!row.deadline && row.availability === 'ongoing' ? deadlineText(row,lang) : ''],

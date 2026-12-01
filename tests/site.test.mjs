@@ -266,6 +266,23 @@ test('details omit unverified fact rows and retain confirmed terms', () => {
   }
 });
 
+test('listing cards omit unverified fact rows and retain confirmed terms', () => {
+  for (const lang of ['ja','en']) {
+    const t = copy[lang];
+    const card = (page,id) => read(`${lang}/${page}/index.html`).match(
+      new RegExp(`<article [^>]*data-record="${id}"[^>]*>[\\s\\S]*?</article>`))[0];
+    const infoq = card('opportunities','infoq');
+    assert.ok(!infoq.includes(`<dt>${t.deadline}</dt>`));
+    assert.ok(!infoq.includes(`<dt>${t.serviceCountries}</dt>`));
+    assert.ok(infoq.includes(`<dt>${t.residency}</dt>`));
+    const obucity = card('opportunities','obu-city-quiz-november-2026');
+    assert.ok(!obucity.includes(`<dt>${t.residency}</dt>`));
+    assert.ok(!obucity.includes(`<dt>${t.shipping}</dt>`));
+    assert.ok(obucity.includes(`<dt>${t.deadline}</dt>`));
+    assert.ok(!card('affiliates','kit-affiliate').includes(`<dt>${t.expense}</dt>`));
+  }
+});
+
 test('Japan guide requires explicit, current residence eligibility and open free web entry', () => {
   const checked = Date.parse('2026-11-08T12:00:00Z');
   const valid = rows.find(row => row.id === 'club-sunstar-november-2026');
@@ -289,6 +306,7 @@ test('Japan guide requires explicit, current residence eligibility and open free
     const page = read(`${lang}/sweepstakes/index.html`);
     const japan = page.match(/<section aria-labelledby="japan-giveaways">.*?<\/section>/s)[0];
     const other = page.match(/<section aria-labelledby="other-giveaways">.*?<\/section>/s)[0];
+    assert.ok(page.includes(copy[lang].sweepstakesGuide.compareEntry));
     assert.match(japan,/club-sunstar/);
     assert.doesNotMatch(japan,/penguin|stanley|obu-city/);
     assert.match(other,/obu-city/);
@@ -296,6 +314,7 @@ test('Japan guide requires explicit, current residence eligibility and open free
     assert.doesNotMatch(other,/club-sunstar/);
     assert.ok(japan.includes(copy[lang].checked));
     assert.ok(japan.includes(copy[lang].registration));
+    assert.ok(japan.includes(`<dt>${copy[lang].shipping}</dt><dd>${copy[lang].unknown}</dd>`));
     for (const key of ['application','winner']) {
       const data = valid.entry[key];
       const value = data === null ? copy[lang].unknown : data.length
@@ -520,7 +539,7 @@ test('Freecash comparison cards lead with tasks, disclose costs and link through
     const html = read(`${lang}/${path}`);
     const card = html.match(/<article class="card sponsored-card task-card" data-record="freecash"[^>]*>[\s\S]*?<\/article>/)?.[0].replaceAll('&amp;','&');
     assert.ok(card,path);
-    for (const key of ['freecashCardSummary','freecashCardCost','freecashCardConditions','freecashCardDetails','freecashCardDisclosure','sponsoredLabel']) assert.ok(card.includes(copy[lang][key]),key);
+    for (const key of ['freecashCardSummary','freecashCardCost','freecashCardConditions','freecashCardDetails','freecashCardDisclosure','sponsoredLabel','ongoing']) assert.ok(card.includes(copy[lang][key]),key);
     assert.ok(card.indexOf(copy[lang].freecashCardSummary) < card.indexOf(copy[lang].freecashCardDisclosure));
     assert.equal((card.match(/class="button /g) || []).length,1);
     assert.ok(card.includes(`href="${row.affiliate_url}"`));
@@ -538,6 +557,7 @@ test('approved service cards use one sponsored link and disclose it on home and 
   try {
     for (const id of ids) {
       const row = dataset.records.find(record => record.id === id);
+      if (id === 'infoq') row.required_expense = {kind:'unknown',amount:null,currency:null};
       row.affiliate_approval_status = 'approved';
       row.affiliate_expires_at = '2026-12-01T00:00:00Z';
       row.affiliate_url ??= 'https://example.com/' + id;
@@ -562,6 +582,10 @@ test('approved service cards use one sponsored link and disclose it on home and 
         assert.ok(card.includes(copy[lang].sponsoredLabel));
         assert.match(card,/class="small card-disclosure"/);
         assert.match(card,/data-affiliate-expires="2026-12-01T00:00:00Z"/);
+        if (id === 'infoq') {
+          assert.ok(!card.includes(copy[lang].expenses.unknown));
+          assert.ok(!card.includes('class="small card-conditions"><br>'));
+        }
       }
     }
   } finally {
