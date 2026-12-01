@@ -245,6 +245,27 @@ test('detail links include the closest listed peer and omit the section without 
   }
 });
 
+test('details omit unverified fact rows and retain confirmed terms', () => {
+  for (const lang of ['ja','en']) {
+    const t = copy[lang];
+    const detail = id => read(`${lang}/opportunities/${id}/index.html`);
+    const infoq = detail('infoq');
+    assert.ok(!infoq.includes(`<dt>${t.deadline}</dt>`));
+    assert.ok(!infoq.includes(`<dt>${t.serviceCountries}</dt>`));
+    assert.ok(infoq.includes(`<dt>${t.residency}</dt>`));
+    assert.ok(detail('freecash').includes(`<dt>${t.deadline}</dt><dd>${t.ongoing}</dd>`));
+    const unverified = detail('obu-city-quiz-november-2026');
+    assert.ok(!unverified.includes(`<dt>${t.residency}</dt>`));
+    assert.ok(!unverified.includes(`<dt>${t.shipping}</dt>`));
+    assert.ok(!unverified.includes(t.entryUnknown));
+    const commission = detail('kit-affiliate');
+    assert.ok(!commission.includes(`<dt>${t.expense}</dt>`));
+    assert.ok(!commission.includes(`<dt>${t.threshold}</dt>`));
+    assert.ok(commission.includes(`<dt>${t.rate}</dt><dd>50%</dd>`));
+    assert.ok(commission.includes(`<dt>${t.duration}</dt><dd>12</dd>`));
+  }
+});
+
 test('Japan guide requires explicit, current residence eligibility and open free web entry', () => {
   const checked = Date.parse('2026-11-08T12:00:00Z');
   const valid = rows.find(row => row.id === 'club-sunstar-november-2026');

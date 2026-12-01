@@ -115,12 +115,15 @@ try {
         card.dataset.record,Array.from(card.querySelectorAll('dl.facts > div')).map(div=>[div.querySelector('dt').textContent,div.querySelector('dd').textContent])
       ]))));
     }
-    // Every public card and detail use exactly the same geographic facts.
+    // Details keep verified geographic facts and omit missing fields.
     for (const row of data.records.filter(row=>row.id!=='freecash')) {
       await page.goto(`${origin}/${lang}/opportunities/${row.id}/`);
       const facts=await page.locator('.detail .facts > div').evaluateAll(divs=>Object.fromEntries(divs.map(div=>[div.querySelector('dt').textContent,div.querySelector('dd').textContent])));
-      for(const key of [copy[lang].residency,row.category==='sweepstakes'?copy[lang].shipping:copy[lang].serviceCountries]) {
-        assert.equal(new Map(listFacts[row.id]).get(key),facts[key],`${lang} ${row.id} ${key}`);
+      const draw = row.category === 'sweepstakes';
+      const cardFacts = new Map(listFacts[row.id]);
+      for(const [key,known] of [[copy[lang].residency,row.eligibility_verified],
+        draw ? [copy[lang].shipping,row.shipping_countries?.length] : [copy[lang].serviceCountries,row.service_countries?.length]]) {
+        assert.equal(facts[key],known ? cardFacts.get(key) : undefined,`${lang} ${row.id} ${key}`);
       }
       assert.equal(await page.locator('.sources time').getAttribute('datetime'),row.last_checked_at);
       checks++;

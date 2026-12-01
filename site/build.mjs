@@ -110,9 +110,8 @@ const localeFor = lang => lang === 'ja' ? 'ja-JP' : 'en';
 const name = (lang, country) => new Intl.DisplayNames(localeFor(lang), {type:'region'}).of(country);
 const format = (value, currency, lang) => money(value, currency, lang, copy[lang].varies);
 const countryText = (row, lang) => {
-  const t = copy[lang];
-  if (!row.eligibility_verified) return t.unknown;
-  if (row.eligible_countries === 'worldwide') return t.worldwide;
+  if (!row.eligibility_verified) return '';
+  if (row.eligible_countries === 'worldwide') return copy[lang].worldwide;
   return row.eligible_countries.map(country => name(lang, country)).join(lang === 'ja' ? '、' : ', ');
 };
 const amount = (row, lang) => {
@@ -120,8 +119,11 @@ const amount = (row, lang) => {
   return row.reward_amount !== null && row.reward_type === 'points' && !row.reward_currency
     ? value + ' ' + copy[lang].rewards.points : value;
 };
-const fields = pairs => '<dl class="facts">' + pairs.map(([label, value]) =>
-  `<div><dt>${e(label)}</dt><dd>${value}</dd></div>`).join('') + '</dl>';
+const fields = pairs => {
+  const items = pairs.filter(([,value]) => value).map(([label,value]) =>
+    `<div><dt>${e(label)}</dt><dd>${value}</dd></div>`);
+  return items.length ? `<dl class="facts">${items.join('')}</dl>` : '';
+};
 
 function external(destination, label, event = null, context = '', banner = null) {
   const sponsored = event === 'affiliate_click';
@@ -233,10 +235,22 @@ async function calendarLink(scope,row,lang,title,zone,uidScope = scope) {
   return `<p class="small" data-expiring="${expiryValue(row)}" data-expire-when-stale="${e(row.last_checked_at)}">${jst ? copy[lang].calendarJst + jst + '<br>' : ''}<a href="${path}deadline.ics" download>${copy[lang].calendarAdd}</a></p>`;
 }
 const promotionText = (row, lang) => (row.promotion_countries || []).map(code => name(lang,code)).join(lang === 'ja' ? '、' : ', ');
-const geoText = (countries, lang) => countries?.length > 4 ? (lang === 'ja' ? countries.length + 'の国・地域（詳細を確認）' : countries.length + ' countries / regions — see details') : countries?.length ? countries.map(code => name(lang,code)).join(lang === 'ja' ? '、' : ', ') : copy[lang].unknown;
-const geography = (row, lang) => [[copy[lang].residency,e(compactCountries(row,lang))], ...(row.category === 'sweepstakes' ? [[copy[lang].shipping,e(geoText(row.shipping_countries,lang))]] : [[copy[lang].serviceCountries,e(geoText(row.service_countries,lang))]])];
-const compactCountries = (row, lang) => row.eligibility_verified && Array.isArray(row.eligible_countries) && row.eligible_countries.length > 4
-  ? (lang === 'ja' ? row.eligible_countries.length + 'の国・地域（詳細を確認）' : row.eligible_countries.length + ' countries / regions — see details') : countryText(row,lang);
+function geoText(countries, lang) {
+  if (!countries?.length) return '';
+  if (countries.length > 4) return lang === 'ja'
+    ? countries.length + 'の国・地域（詳細を確認）' : countries.length + ' countries / regions — see details';
+  return countries.map(code => name(lang,code)).join(lang === 'ja' ? '、' : ', ');
+}
+const compactCountries = (row, lang) => row.eligibility_verified && Array.isArray(row.eligible_countries)
+  ? geoText(row.eligible_countries,lang) : countryText(row,lang);
+function geography(row, lang, fallback = copy[lang].unknown) {
+  const t = copy[lang];
+  const isDraw = row.category === 'sweepstakes';
+  return [
+    [t.residency,e(compactCountries(row,lang) || fallback)],
+    [isDraw ? t.shipping : t.serviceCountries,e(geoText(isDraw ? row.shipping_countries : row.service_countries,lang) || fallback)],
+  ];
+}
 const sourceLabel = (link, row, t) => /withdrawal|cash.?out/.test(link) ? t.sourcePayout : /privacy/.test(link) ? t.sourcePrivacy : /partner-advertiser/.test(link) ? t.sourcePolicy : /terms|rules|kiyaku|about-site|iframeView/.test(link) ? t.sourceTerms : link === row.source_url ? row.provider + (row.category === 'sweepstakes' ? ' · ' + t.sourceTerms : '') : t.sourceGuide + ' · ' + new URL(link).hostname;
 
 
@@ -465,11 +479,12 @@ function details(lang, row, calendar) {
   const affiliate = sponsoredLink(row);
   const banner = row.affiliate_banner;
   const title = row['title_' + lang];
+  const knownLabel = (labels,key) => key !== 'unknown' && labels[key] ? e(labels[key]) : '';
   const requirements = [
-    ...geography(row,lang),
-    ...(!row.deadline ? [[t.deadline,deadlineText(row,lang)]] : []),
-    ...(row.entry.registration !== 'unknown' ? [[lang === 'ja' ? '登録' : 'Account',e(t.registrations[row.entry.registration])]] : []),
-    [t.sourceLanguage,e(t.languages[row.language])],
+    ...geography(row,lang,''),
+    [t.deadline,!row.deadline && row.availability === 'ongoing' ? deadlineText(row,lang) : ''],
+    [lang === 'ja' ? '登録' : 'Account',knownLabel(t.registrations,row.entry.registration)],
+    [t.sourceLanguage,knownLabel(t.languages,row.language)],
     ...(row.entry.application !== null ? [[t.applicationData,personalFields(row.entry.application,lang)]] : []),
     ...(row.certainty === 'chance' && row.entry.winner !== null ? [[t.winnerData,personalFields(row.entry.winner,lang)]] : []),
     ...(row.estimated_effort_minutes !== null ? [[t.effort,e(row.estimated_effort_minutes + t.minutes)]] : []),
@@ -478,7 +493,12 @@ function details(lang, row, calendar) {
   if (typeof app?.sns_required === 'boolean') requirements.push([t.application.sns,e(app.sns_required ? t.application.yes : t.application.no)]);
   if (app?.operations.length && !row.entry.steps) requirements.push([t.application.operations,e(app.operations.map(item => t.application.names[item]).join(' → '))]);
   const c = row.commission;
-  const terms = c ? `<h2>${t.commission}</h2>${fields([[t.rate,c.percent === null ? t.unknown : e(c.percent + '%')], [t.structure,e(t.structures[c.structure])], [t.duration,e(c.months ?? t.unknown)], [t.threshold,e(format(c.threshold,c.threshold_currency,lang))]])}` : '';
+  const terms = c ? fields([
+    [t.rate,c.percent != null ? e(c.percent + '%') : ''],
+    [t.structure,knownLabel(t.structures,c.structure)],
+    [t.duration,c.months != null ? e(c.months) : ''],
+    [t.threshold,c.threshold != null ? e(format(c.threshold,c.threshold_currency,lang)) : ''],
+  ]) : '';
   const links = [...new Set([row.source_url,...row.supporting_urls,app?.source_url].filter(Boolean))];
   const drawSteps = row.category === 'sweepstakes' && row.entry.steps
     ? `<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">${e(t.drawEntrySteps)}</h2><p>${e(row.entry.steps[lang])}</p></section>` : '';
@@ -488,7 +508,7 @@ ${breadcrumbs(lang,section,title)}
 <h1>${e(title)}</h1><p class="provider">${e(row.provider)}</p><p class="lead">${e(row['description_' + lang])}</p></header>
 ${freshnessNotice(row,lang)}<p class="notice" data-ended hidden></p>
 <section class="detail-overview" aria-label="${t.rewardSummary}">${fields([
-    [t.expense,e(sponsored ? t.freecashCost : t.expenses[row.required_expense.kind])],
+    [t.expense,sponsored ? e(t.freecashCost) : knownLabel(t.expenses,row.required_expense.kind)],
     [t.eligibility,e(row['eligibility_' + lang])],
     ...(row.deadline ? [[t.deadline,deadlineText(row,lang)]] : []),
     ...(row.reward_amount !== null ? [[t.amount,e(amount(row,lang))]] : []),
@@ -501,10 +521,10 @@ ${affiliate ? `<p class="ad-disclosure"><strong>${t.sponsoredLabel}</strong> · 
 ${row.entry.steps && !drawSteps ? `<p>${e(row.entry.steps[lang])}</p>` : ''}${fields(requirements)}
 ${row.service_countries?.length > 4 ? `<details class="country-details"><summary>${t.serviceCountries}</summary><p>${e(row.service_countries.map(code => name(lang,code)).join(lang === 'ja' ? '、' : ', '))}</p></details>` : ''}
 ${!sponsored && row.risk_flags.some(flag => !['account','variable'].includes(flag)) ? `<p class="small">${row.risk_flags.filter(flag => !['account','variable'].includes(flag)).map(flag => e(t.risks[flag])).join(lang === 'ja' ? '・' : ' · ')}</p>` : ''}
-${row.entry.registration === 'unknown' || (row.certainty === 'chance' && (row.entry.application === null || row.entry.winner === null)) ? `<p class="small">${t.entryUnknown}</p>` : ''}</section>
+</section>
 <section><h2>${t.conditions}</h2><p>${e(row.reward_conditions[lang])}</p>
 ${sponsored ? `<p>${t.freecashPayout}</p><details class="country-details"><summary>${t.markets}</summary><p>${e(promotionText(row,lang))}</p><p>${t.freecashRestrictions}</p></details>` : Array.isArray(row.eligible_countries) && row.eligible_countries.length > 4 ? `<details class="country-details"><summary>${t.countries}</summary><p>${e(countryText(row,lang))}</p></details>` : ''}
-${terms}</section></div>
+${terms ? `<h2>${t.commission}</h2>${terms}` : ''}</section></div>
 <section class="sources" id="official-sources"><h2>${t.officialSources}</h2><p class="stamp">${t.checked} · ${time(row.last_checked_at,lang,true)} · ${elapsed(row,lang)}</p>
 <ul class="source-links">${links.map(link => `<li><a href="${e(link)}" target="_blank" rel="noopener noreferrer">${e(sourceLabel(link,row,t))}</a></li>`).join('')}</ul></section>
 ${related.length ? `<section class="sources" aria-labelledby="related-listings"><h2 id="related-listings">${e(t.relatedListings)}</h2>
