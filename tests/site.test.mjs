@@ -266,6 +266,23 @@ test('details omit unverified fact rows and retain confirmed terms', () => {
   }
 });
 
+test('details give non-giveaway steps their own section and list risks under reward conditions', () => {
+  const freecash = rows.find(row => row.id === 'freecash');
+  const usertesting = rows.find(row => row.id === 'usertesting');
+  for (const lang of ['ja','en']) {
+    const t = copy[lang];
+    const detail = id => read(`${lang}/opportunities/${id}/index.html`);
+    const steps = freecash.entry.steps[lang];
+    const stepsPage = detail(freecash.id);
+    assert.ok(stepsPage.includes(`<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">${t.drawEntrySteps}</h2><p>${steps}</p></section>`));
+    assert.equal(stepsPage.split(steps).length,2);
+    const flagsPage = detail(usertesting.id);
+    const conditions = `<section><h2>${t.conditions}</h2><p>${usertesting.reward_conditions[lang]}</p>`;
+    assert.ok(flagsPage.includes(`${conditions}\n<ul><li>${t.risks.approval}</li><li>${t.risks.capacity}</li></ul>`));
+    assert.ok(!flagsPage.includes(t.risks.variable));
+  }
+});
+
 test('listing cards omit unverified fact rows and retain confirmed terms', () => {
   for (const lang of ['ja','en']) {
     const t = copy[lang];

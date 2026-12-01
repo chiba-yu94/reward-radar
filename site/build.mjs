@@ -503,8 +503,9 @@ function details(lang, row, calendar) {
     [t.threshold,c.threshold != null ? e(format(c.threshold,c.threshold_currency,lang)) : ''],
   ]) : '';
   const links = [...new Set([row.source_url,...row.supporting_urls,app?.source_url].filter(Boolean))];
-  const drawSteps = row.category === 'sweepstakes' && row.entry.steps
+  const entrySteps = row.entry.steps
     ? `<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">${e(t.drawEntrySteps)}</h2><p>${e(row.entry.steps[lang])}</p></section>` : '';
+  const risks = sponsored ? [] : row.risk_flags.filter(flag => !['account','variable'].includes(flag));
   return `<article class="article detail"${analytics ? ` data-analytics-opportunity="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
 ${breadcrumbs(lang,section,title)}
 <header class="detail-heading"><div class="labels"><span>${e(sponsored ? t.taskRewards : t.categories[row.category])}</span>${affiliate ? `<span class="sponsored-label">${t.sponsoredLabel}</span>` : ''}</div>
@@ -516,16 +517,16 @@ ${freshnessNotice(row,lang)}<p class="notice" data-ended hidden></p>
     ...(row.deadline ? [[t.deadline,deadlineText(row,lang)]] : []),
     ...(row.reward_amount !== null ? [[t.amount,e(amount(row,lang))]] : []),
 ])}${calendar}</section>
-${drawSteps}
+${entrySteps}
 <div class="entry-action${affiliate ? ' ad-action' : ''}" data-expiring="${e(expiryValue(row))}"${affiliate ? ` data-affiliate-expires="${e(row.affiliate_expires_at)}"` : ''}>
 ${affiliate ? `<p class="ad-disclosure"><strong>${t.sponsoredLabel}</strong> · ${t.affiliateDisclosure}</p><div class="actions">${external(banner?.href ?? row.affiliate_url,banner ? title : sponsored ? t.sponsoredVisit : t.sponsored,'affiliate_click','',banner)}</div><p class="secondary-official"><a href="${e(row.official_url)}" target="_blank" rel="noopener noreferrer">${t.official}</a></p>` : `<div class="actions">${external(row.official_url,row.category === 'sweepstakes' ? t.officialNewTab : t.visitOfficial,row.commission ? null : 'application_click')}</div>`}
 </div>
 <div class="detail-body"><section><h2>${t.entryRequirements}</h2>
-${row.entry.steps && !drawSteps ? `<p>${e(row.entry.steps[lang])}</p>` : ''}${fields(requirements)}
+${fields(requirements)}
 ${row.service_countries?.length > 4 ? `<details class="country-details"><summary>${t.serviceCountries}</summary><p>${e(row.service_countries.map(code => name(lang,code)).join(lang === 'ja' ? '、' : ', '))}</p></details>` : ''}
-${!sponsored && row.risk_flags.some(flag => !['account','variable'].includes(flag)) ? `<p class="small">${row.risk_flags.filter(flag => !['account','variable'].includes(flag)).map(flag => e(t.risks[flag])).join(lang === 'ja' ? '・' : ' · ')}</p>` : ''}
 </section>
 <section><h2>${t.conditions}</h2><p>${e(row.reward_conditions[lang])}</p>
+${risks.length ? `<ul>${risks.map(flag => `<li>${e(t.risks[flag])}</li>`).join('')}</ul>` : ''}
 ${sponsored ? `<p>${t.freecashPayout}</p><details class="country-details"><summary>${t.markets}</summary><p>${e(promotionText(row,lang))}</p><p>${t.freecashRestrictions}</p></details>` : Array.isArray(row.eligible_countries) && row.eligible_countries.length > 4 ? `<details class="country-details"><summary>${t.countries}</summary><p>${e(countryText(row,lang))}</p></details>` : ''}
 ${terms ? `<h2>${t.commission}</h2>${terms}` : ''}</section></div>
 <section class="sources" id="official-sources"><h2>${t.officialSources}</h2><p class="stamp">${t.checked} · ${time(row.last_checked_at,lang,true)} · ${elapsed(row,lang)}</p>
