@@ -69,6 +69,14 @@ jobs:
               print('| Source | Status | Candidates | Bounded scan |\n|---|---|---|---|')
               for key, row in data['feeds'].items():
                   print(f"| {key} | {row['status']} | {row.get('matches', '—')} | {'More items available' if row.get('truncated') else '—'} |")
+              publishers = data.get('publisher_watch')
+              if publishers is not None:
+                  seen = sum(bool(x['published_listings']) for x in publishers['organizers'])
+                  print(f"\n### Publisher watch · {seen} previously published organizers · {len(publishers['checks'])} checked pages")
+                  print(f"Public catalog: {publishers['catalog_status']}. Candidates: {len(publishers['candidates'])}.")
+                  for url, result in publishers['checks'].items():
+                      print(f"- {url}: {result['status']} / {result.get('disposition', result.get('error_type', '—'))}")
+                  print("See discovery-candidates → publisher_watch. Organizer data stays private.")
               if 'source_leads' in data:
                   search = data['source_leads']
                   print(f"\n### OpenAI web search · {search['status']} · {len(search['links'])} links")

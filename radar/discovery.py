@@ -9,6 +9,7 @@ from .discovery_leads import discover_leads
 from .discovery_watch import collect, load_state
 from .net import https_url
 from .pipeline import ROOT, dump, inputs, read
+from .publisher_watch import build_publisher_report
 from .search_intake import known_urls, review_queue
 
 
@@ -31,8 +32,13 @@ def main():
     reviewed.update(row['official_url'] for row in editorial['quests'] if row['status'] == 'approved')
     now = datetime.now(timezone.utc)
     watch = read(ROOT / 'data/discovery-sources.json')
-    report, state = collect(watch, reviewed, load_state(args.state), now,
+    previous = load_state(args.state)
+    report, state = collect(watch, reviewed, previous, now,
                             kaggle_token=kaggle_token())
+    report['publisher_watch'], state['publisher_watch'] = build_publisher_report(
+        read(ROOT / 'data/publisher-watch.json'), rows, sources, editorial,
+        read(ROOT / 'data/rss-publications.json'), previous.get('publisher_watch', {}), now,
+    )
     review_urls = known_urls(rows, sources, editorial)
     if os.environ.get('FREEBIE_SOURCE_SEARCH_ENABLED') == 'true':
         report['source_leads'] = discover_leads(os.environ.get('OPENAI_API_KEY'),
@@ -43,7 +49,8 @@ def main():
                                                reviewed_urls=review_urls)
     report['search_review'] = review_queue(
         report.get('source_leads', {}).get('links', []),
-        review_urls | {row['url'] for row in report['candidates']},
+        review_urls | {row['url'] for row in report['candidates']}
+        | {row['url'] for row in report['publisher_watch']['candidates']},
     )
     dump(args.output, report)
     dump(args.state, state)
