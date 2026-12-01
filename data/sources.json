@@ -690,5 +690,116 @@
     "supporting_urls": [
       "https://survey.zohopublic.com/zs/bHC5kJ"
     ]
+  },
+  {
+    "id": "battery-association-quiz-2026",
+    "provider": "The Battery Association of Japan",
+    "official_url": "https://www.baj.or.jp/public_relations/battery-quiz/index.html",
+    "approved_destination": "https://www.baj.or.jp/public_relations/battery-quiz/index.html",
+    "country": "JP",
+    "language": "ja",
+    "method": "manual",
+    "permission": "editorial-summary",
+    "terms_status": "Official campaign rules and entry instructions reviewed for this round; original editorial facts only.",
+    "last_verification_date": "2026-12-01T07:06:00Z",
+    "last_successful_collection": null,
+    "error_status": null,
+    "collection_frequency": "manual; recheck before publishing changes",
+    "active": true,
+    "organizer_verified": true,
+    "free_entry_reviewed": true,
+    "privacy_reviewed": true,
+    "supporting_urls": [
+      "https://www.baj.or.jp/public_relations/battery-quiz/index.php"
+    ],
+    "enhanced_review": true
+  },
+  {
+    "id": "toycard-winter-toys-2026",
+    "provider": "TOYCARD",
+    "official_url": "https://toycard.net/apply_web/",
+    "approved_destination": "https://toycard.net/index.html",
+    "country": "JP",
+    "language": "ja",
+    "method": "manual",
+    "permission": "editorial-summary",
+    "terms_status": "Official campaign rules and entry instructions reviewed for this round; original editorial facts only.",
+    "last_verification_date": "2026-12-01T07:06:00Z",
+    "last_successful_collection": null,
+    "error_status": null,
+    "collection_frequency": "manual; recheck before publishing changes",
+    "active": true,
+    "organizer_verified": true,
+    "free_entry_reviewed": true,
+    "privacy_reviewed": true,
+    "supporting_urls": [
+      "https://www.toycard.net/form_apply/"
+    ]
+  },
+  {
+    "id": "hakata-wagyu-steak-quiz-2026",
+    "provider": "Hakata Wagyu Promotion Council",
+    "official_url": "https://hakatawagyudaro.net/",
+    "approved_destination": "https://hakatawagyudaro.net/",
+    "country": "JP",
+    "language": "ja",
+    "method": "manual",
+    "permission": "editorial-summary",
+    "terms_status": "Official campaign rules and entry instructions reviewed for this round; original editorial facts only.",
+    "last_verification_date": "2026-12-01T07:06:00Z",
+    "last_successful_collection": null,
+    "error_status": null,
+    "collection_frequency": "manual; recheck before publishing changes",
+    "active": true,
+    "organizer_verified": true,
+    "free_entry_reviewed": true,
+    "privacy_reviewed": true,
+    "supporting_urls": [
+      "https://i-moni.jp/enquete/1000800104/"
+    ]
+  },
+  {
+    "id": "hakata-salt-december-quiz-2026",
+    "provider": "Hakata Salt",
+    "official_url": "https://www.hakatanoshio.co.jp/topics/12%e6%9c%88%e3%82%af%e3%82%a4%e3%82%bade%e3%83%97%e3%83%ac%e3%82%bc%e3%83%b3%e3%83%88%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%9a%e3%83%bc%e3%83%b3-2/",
+    "approved_destination": "https://www.hakatanoshio.co.jp/topics/12%e6%9c%88%e3%82%af%e3%82%a4%e3%82%bade%e3%83%97%e3%83%ac%e3%82%bc%e3%83%b3%e3%83%88%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%9a%e3%83%bc%e3%83%b3-2/",
+    "country": "JP",
+    "language": "ja",
+    "method": "manual",
+    "permission": "editorial-summary",
+    "terms_status": "Official campaign rules and entry instructions reviewed for this round; original editorial facts only.",
+    "last_verification_date": "2026-12-01T07:37:13Z",
+    "last_successful_collection": null,
+    "error_status": null,
+    "collection_frequency": "manual; recheck before publishing changes",
+    "active": true,
+    "organizer_verified": true,
+    "free_entry_reviewed": true,
+    "privacy_reviewed": true,
+    "supporting_urls": [
+      "https://docs.google.com/forms/d/e/1FAIpQLSc5LLer7kij0bUrv84_3KP5ngXLzWxOITkMAinhWREskHMOmA/viewform?usp=header"
+    ]
+  },
+  {
+    "id": "cemedine-c88-draw-2026",
+    "provider": "CEMEDINE",
+    "official_url": "https://www.cemedine.co.jp/special/corp/campaign/c88.html",
+    "approved_destination": "https://www.cemedine.co.jp/special/corp/campaign/c88.html",
+    "country": "JP",
+    "language": "ja",
+    "method": "manual",
+    "permission": "editorial-summary",
+    "terms_status": "Official campaign rules and entry instructions reviewed for this round; original editorial facts only.",
+    "last_verification_date": "2026-12-01T07:37:13Z",
+    "last_successful_collection": null,
+    "error_status": null,
+    "collection_frequency": "manual; recheck before publishing changes",
+    "active": true,
+    "organizer_verified": true,
+    "free_entry_reviewed": true,
+    "privacy_reviewed": true,
+    "supporting_urls": [
+      "https://form.run/@cemedine-QPg5oslboL0gKRLyKtLY"
+    ]
   }
 ]

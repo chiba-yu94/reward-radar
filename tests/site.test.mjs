@@ -149,7 +149,7 @@ test('listing controls expose residence outside of advanced options and a collap
       assert.ok(page.includes(`<a class="text-link" href="/${lang}/opportunities/">${copy[lang].sweepstakesGuide.allListings}</a>`));
       assert.ok(page.indexOf('id="listing-results"') < page.indexOf('id="no-sns-giveaways"'));
       assert.match(page, /id="no-sns-giveaways"[^>]*data-unfiltered-guide/);
-      assert.match(page, /<h2 id="no-sns-heading">[^<]+<\/h2><p>[^<]+<\/p><\/div>/);
+      assert.match(page, /<h2 id="no-sns-heading">[^<]+<\/h2><p>[^<]+<\/p><p class="small">[^<]+<\/p><\/div>/);
     }
     assert.doesNotMatch(page.match(/<details class="filter-options">[\s\S]*?<\/details>/)[0], /name="country"/);
     assert.match(page, /<\/form>\s*<details class="home-screen-help"><summary>[^<]+<\/summary><p>Safari|<\/form>\s*<details class="home-screen-help"><summary>[^<]+<\/summary><p>In Safari/);
@@ -250,6 +250,14 @@ test('Japan guide requires explicit, current residence eligibility and open free
     assert.doesNotMatch(other,/club-sunstar/);
     assert.ok(japan.includes(copy[lang].checked));
     assert.ok(japan.includes(copy[lang].registration));
+    for (const key of ['application','winner']) {
+      const data = valid.entry[key];
+      const value = data === null ? copy[lang].unknown : data.length
+        ? data.map(item => copy[lang].personal[item]).join(lang === 'ja' ? '、' : ', ')
+        : copy[lang].noPersonal;
+      const label = copy[lang][key + 'Data'];
+      assert.ok(japan.includes(`<dt>${label}</dt><dd>${value}</dd>`), `${lang}: ${key}`);
+    }
     const escapedSource = valid.source_url.replaceAll('&','&amp;');
     const detailPath = `/${lang}/opportunities/${valid.id}/`;
     if (valid.source_url === valid.official_url) {

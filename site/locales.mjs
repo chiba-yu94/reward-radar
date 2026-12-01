@@ -33,6 +33,7 @@ export const copy = {
     sweepstakesGuide: {
       title:'SNS不要・無料でWeb応募できる懸賞', shortcut:'SNS不要・無料で応募できる懸賞',
       excerpt:'上の懸賞一覧から、この条件に合う掲載を抜粋しています。', allListings:'すべての掲載（公募・ポイ活など）',
+      compareEntry:'応募時に求められる情報と、当選してから追加で求められる情報を分けて表示しています。「未確認」は、情報の入力が不要という意味ではありません。',
       residence:'居住国', anyResidence:'居住国',
       japan:'日本在住者が応募できる懸賞', japanEmpty:'現在、日本在住者の応募条件と受付中であることを確認できる掲載はありません。',
       other:'そのほかの懸賞（応募条件を確認）', source:'公式の確認元',
@@ -186,6 +187,7 @@ export const copy = {
     sweepstakesGuide: {
       title:'Free online giveaways with no social media required', shortcut:'Online giveaways without social media',
       excerpt:'These listings from the directory above match those entry requirements.', allListings:'All listings, including competitions, surveys and rewards',
+      compareEntry:'Compare what you need to provide when entering and what may be requested if you win. Unconfirmed does not mean nothing is required.',
       residence:'Country of residence', anyResidence:'Residence',
       japan:'Giveaways open to Japan residents', japanEmpty:'No listings currently have both Japan residency eligibility and open entry confirmed.',
       other:'Other giveaways: check the entry rules', source:'Official source',
