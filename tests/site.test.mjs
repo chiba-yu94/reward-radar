@@ -69,6 +69,31 @@ test('new listings live on their own page in first-seen order', () => {
   }
 });
 
+test('featured giveaways start at 72 hours and fill remaining slots with ongoing giveaways', () => {
+  const dataset = JSON.parse(readFileSync('var/published.json','utf8'));
+  const giveaway = dataset.records.find(row => row.category === 'sweepstakes');
+  const sample = (id, deadline, availability = 'unknown') => ({...giveaway,id,deadline,availability,deadline_date_only:false});
+  dataset.records = [
+    sample('featured-later','2026-11-12T12:00:00Z'),
+    sample('featured-sooner','2026-11-11T11:59:59Z'),
+    sample('featured-ongoing',null,'ongoing'),
+    sample('featured-boundary','2026-11-11T12:00:00Z'),
+    sample('featured-unknown',null,'unknown'),
+  ];
+  try {
+    writeFileSync('var/published.json',JSON.stringify(dataset));
+    execFileSync(process.execPath,['site/build.mjs'],{env:{...process.env,SITE_ORIGIN:origin,QA_NOW:'2026-11-08T12:00:00Z'}});
+    for (const lang of ['ja','en']) {
+      const featured = read(`${lang}/index.html`).match(/<section class="section featured">.*?<\/section>/s)[0];
+      const ids = [...featured.matchAll(/data-record="([^"]+)"/g)].map(([,id]) => id);
+      assert.deepEqual(ids,['featured-boundary','featured-later','featured-ongoing']);
+      assert.match(featured,/<p class="notice" data-expiry-empty hidden>/);
+    }
+  } finally {
+    build();
+  }
+});
+
 test('only main directory footers offer a localized organizer email draft', () => {
   const expected = {
     ja:{
@@ -280,7 +305,7 @@ test('cached Japan guide hides stale items and restores its empty message before
   };
   const empty = {hidden:true};
   const list = {
-    hidden:false, parentElement:{querySelector:()=>empty},
+    hidden:false, dataset:{}, parentElement:{querySelector:()=>empty},
     querySelector:()=>item.hidden ? null : item,
   };
   const root = {

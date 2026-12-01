@@ -623,6 +623,14 @@ const consumer = rows.filter(row => row.category !== 'affiliate' || taskService(
 const rewardRows = consumer.filter(row => row.category !== 'sweepstakes');
 const recent = consumer.filter(row => Date.parse(row.first_seen_at) >= now - 30 * 86_400_000)
   .sort((a,b) => b.first_seen_at.localeCompare(a.first_seen_at) || a.id.localeCompare(b.id));
+const giveaways = consumer.filter(row => row.category === 'sweepstakes');
+const featuredLimit = 3;
+const featuredCutoff = now + 72 * 60 * 60 * 1000;
+const featured = [
+  ...giveaways.filter(row => row.deadline && expiration(row) >= featuredCutoff)
+    .sort((a,b) => expiration(a) - expiration(b) || a.id.localeCompare(b.id)),
+  ...giveaways.filter(row => !row.deadline && row.availability === 'ongoing'),
+];
 for (const lang of languages) {
   const t = copy[lang];
   const hapitasAd = hapitasUrl && now < Date.parse(hapitasDeadline)
@@ -630,15 +638,13 @@ for (const lang of languages) {
 <p class="tag">${t.hapitas.label}</p><h2>${t.hapitas.title}</h2><p>${t.hapitas.body}</p>
 ${external(hapitasUrl,t.hapitas.cta,'affiliate_click')}
 <p><a href="https://hapitas.jp/special/referral202611" rel="noopener noreferrer">${t.hapitas.terms}</a> · ${t.hapitas.deadline} ${time('2026-11-30T14:59:00Z',lang,true)}</p></aside>` : '';
-  const giveaways = consumer.filter(row => row.category === 'sweepstakes');
-  const featured = giveaways.filter(row => row.deadline).sort((a,b) => expiration(a) - expiration(b) || a.id.localeCompare(b.id));
   const rewardsPreview = `<section class="section"><div class="section-heading"><h2><a href="${url(lang,'rewards')}#rewards-comparison">${t.pages.rewards[0]}</a></h2><p>${t.rewardsLead}</p></div><div class="cards">${['freecash','infoq','rakuten-insight','research-panel','prolific'].map(id => rewardRows.find(row => row.id === id)).filter(Boolean).map(row => card(row,lang)).join('')}</div></section>`;
   await page(lang,'',t.tagline,t.lead,`<section class="hero"><div class="hero-copy"><p class="eyebrow">${t.cap}</p><h1>${t.tagline}</h1><p class="lead">${t.lead}</p>
 <form class="home-search" role="search" action="${url(lang,'opportunities')}" method="get"><label class="sr-only" for="home-query">${t.search}</label><input id="home-query" type="search" name="q" maxlength="150" placeholder="${e(t.placeholder)}"><button type="submit">${t.searchSubmit}</button></form>
 <div class="home-shortcuts"><a href="${url(lang,'sweepstakes')}#no-sns-giveaways">${e(t.sweepstakesGuide.shortcut)}</a><a href="${url(lang,'sweepstakes')}?easyApply=yes">${t.application.easyApply}</a><a href="${url(lang,'international')}">${t.pages.international[0]}</a><a href="${url(lang,'opportunities')}">${e(t.allListings)}</a><a href="${url(lang,'recent')}">${e(t.pages.recent[0])}</a>${guideLocales.includes(lang) ? `<a href="${url(lang,'guides')}">${e(t.pages.guides[0])}</a>` : ''}</div></div></section>
 <section class="section featured"><div class="section-heading"><h2>${t.closing}</h2><a href="${url(lang,'sweepstakes')}">${t.browse} →</a></div>
-<div class="cards" data-home-giveaways${featured.length ? '' : ' hidden'}>${featured.map((row,index) => card(row,lang,'',index >= 3)).join('')}</div>
-<p class="notice" data-home-giveaways-empty${featured.length ? ' hidden' : ''}>${e(t.homeGiveawaysEmpty)} <a href="${url(lang,'sweepstakes')}">${e(t.browse)} →</a></p></section>
+<div class="cards" data-expiry-list data-expiry-limit="${featuredLimit}"${featured.length ? '' : ' hidden'}>${featured.map((row,index) => card(row,lang,'',index >= featuredLimit)).join('')}</div>
+<p class="notice" data-expiry-empty${featured.length ? ' hidden' : ''}>${e(t.homeGiveawaysEmpty)} <a href="${url(lang,'sweepstakes')}">${e(t.browse)} →</a></p></section>
 ${genreLinks(lang,consumer)}${rewardsPreview}${hapitasAd}`);
   await page(lang,'recent',...t.pages.recent,`<header class="intro"><h1>${e(t.pages.recent[0])}</h1><p class="lead">${e(t.pages.recent[1])}</p>
 <a class="text-link" href="${feedPath(lang)}">${e(t.rss.subscribe)}</a></header>
