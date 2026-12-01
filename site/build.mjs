@@ -510,6 +510,7 @@ function details(lang, row, calendar) {
   const links = [...new Set([row.source_url,...row.supporting_urls,app?.source_url].filter(Boolean))];
   const entrySteps = row.entry.steps
     ? `<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">${e(t.drawEntrySteps)}</h2><p>${e(row.entry.steps[lang])}</p></section>` : '';
+  const stepsBeforeAction = row.category === 'sweepstakes';
   const risks = sponsored ? [] : row.risk_flags.filter(flag => !['account','variable'].includes(flag));
   return `<article class="article detail"${analytics ? ` data-analytics-opportunity="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
 ${breadcrumbs(lang,section,title)}
@@ -522,10 +523,11 @@ ${freshnessNotice(row,lang)}<p class="notice" data-ended hidden></p>
     ...(row.deadline ? [[t.deadline,deadlineText(row,lang)]] : []),
     ...(row.reward_amount !== null ? [[t.amount,e(amount(row,lang))]] : []),
 ])}${calendar}</section>
-${entrySteps}
+${stepsBeforeAction ? entrySteps : ''}
 <div class="entry-action${affiliate ? ' ad-action' : ''}" data-expiring="${e(expiryValue(row))}"${affiliate ? ` data-affiliate-expires="${e(row.affiliate_expires_at)}"` : ''}>
 ${affiliate ? `<p class="ad-disclosure"><strong>${t.sponsoredLabel}</strong> · ${t.affiliateDisclosure}</p><div class="actions">${external(banner?.href ?? row.affiliate_url,banner ? title : sponsored ? t.sponsoredVisit : t.sponsored,'affiliate_click','',banner)}</div><p class="secondary-official"><a href="${e(row.official_url)}" target="_blank" rel="noopener noreferrer">${t.official}</a></p>` : `<div class="actions">${external(row.official_url,row.category === 'sweepstakes' ? t.officialNewTab : t.visitOfficial,row.commission ? null : 'application_click')}</div>`}
 </div>
+${stepsBeforeAction ? '' : entrySteps}
 <div class="detail-body"><section><h2>${t.entryRequirements}</h2>
 ${fields(requirements)}
 ${row.service_countries?.length > 4 ? `<details class="country-details"><summary>${t.serviceCountries}</summary><p>${e(row.service_countries.map(code => name(lang,code)).join(lang === 'ja' ? '、' : ', '))}</p></details>` : ''}

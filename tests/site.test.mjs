@@ -301,6 +301,7 @@ test('details give non-giveaway steps their own section and list risks under rew
     const stepsPage = detail(freecash.id);
     assert.ok(stepsPage.includes(`<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">${t.drawEntrySteps}</h2><p>${steps}</p></section>`));
     assert.equal(stepsPage.split(steps).length,2);
+    assert.ok(stepsPage.indexOf('class="entry-action') < stepsPage.indexOf('class="detail-entry-steps"'));
     const flagsPage = detail(usertesting.id);
     const conditions = `<section><h2>${t.conditions}</h2><p>${usertesting.reward_conditions[lang]}</p>`;
     assert.ok(flagsPage.includes(`${conditions}\n<ul><li>${t.risks.approval}</li><li>${t.risks.capacity}</li></ul>`));
