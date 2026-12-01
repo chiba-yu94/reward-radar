@@ -73,12 +73,12 @@ test('cached quest pages hide official actions at the cutoff', () => {
   assert.deepEqual([quest.hidden,notice.hidden,ended.hidden],[true,true,false]);
 });
 
-test('build keeps closed details but suppresses applications, sitemap and new listings', () => {
+test('build applies the closed listing and guide publication rules', () => {
   const folder = mkdtempSync(join(tmpdir(),'reward-radar-editorial-'));
   const canon = 'https://freebietrail.com';
   const read = path => readFileSync(join(folder,'dist',path),'utf8');
   const exists = path => existsSync(join(folder,'dist',path));
-  const build = at => execFileSync(process.execPath,[resolve('site/build.mjs')],{cwd:folder,
+  const build = at => execFileSync(process.execPath,[resolve('site/build.mjs')],{cwd:folder,stdio:'pipe',
     env:{...process.env,SITE_ORIGIN:canon,QA_NOW:new Date(at).toISOString()}});
   try {
     mkdirSync(join(folder,'data'));
@@ -96,6 +96,7 @@ publish(rows, sources, {}, folder / 'published.json', folder / 'operations.sqlit
 `,folder]);
     const content = JSON.parse(readFileSync('data/editorial.json','utf8'));
     content.quests.push(quest);
+    content.guides = content.guides.filter(entry => entry.status === 'draft');
     content.guides.push({id:'private-draft',status:'draft'});
     writeFileSync(join(folder,'data/editorial.json'),JSON.stringify(content));
     build(cutoff - 1);
@@ -247,6 +248,19 @@ publish(rows, sources, {}, folder / 'published.json', folder / 'operations.sqlit
       assert.ok(!main.split('data-archive')[0].includes(timeePath));
       assert.match(read(lang + '/' + timeePath + 'index.html'),/<p class="notice">(募集終了|Entries closed)<\/p>/);
       assert.doesNotMatch(read(lang + '/' + timeePath + 'index.html'),/data-quest-listing|deadline\.ics/);
+    }
+
+    const sampleGuide = {...guideEntry,id:'invalid-guide'};
+    const image = {file:'sample.jpg',width:1200,height:720,alt:{ja:'応募用紙',en:'An entry form'}};
+    for (const [changes, message] of [
+      [{image:{...image,alt:{ja:image.alt.ja}}}, /Japanese and English alt text/],
+      [{image:{...image,alt:{en:image.alt.en}}}, /Japanese and English alt text/],
+      [{source_url:undefined}, /source, date or sections/],
+    ]) {
+      const invalid = {...content,guides:[...content.guides,{...sampleGuide,...changes}]};
+      writeFileSync(join(folder,'data/editorial.json'),JSON.stringify(invalid));
+      assert.throws(() => build(Date.parse('2026-11-27T01:05:00Z')), error =>
+        error.status !== 0 && /Invalid editorial data: invalid-guide/.test(error.stderr) && message.test(error.stderr));
     }
   } finally {
     rmSync(folder,{recursive:true,force:true});

@@ -131,6 +131,170 @@
   ],
   "guides": [
     {
+      "id": "how-to-read-giveaway-terms",
+      "status": "approved",
+      "source_url": "https://www.caa.go.jp/policies/policy/representation/fair_labeling/premium_regulation/",
+      "last_checked_at": "2026-12-01T11:11:47Z",
+      "image": {
+        "file": "how-to-read-giveaway-terms.jpg",
+        "width": 1200,
+        "height": 720,
+        "alt": {
+          "ja": "応募規約の用紙に置いた虫眼鏡と、対象地域を示すピン、二つの時計",
+          "en": "A magnifying glass over a rule sheet, beside a location pin and two clock faces"
+        }
+      },
+      "copy": {
+        "ja": {
+          "title": "懸賞の応募条件の読み方",
+          "description": "応募できる地域、賞品の届け先、参加に必要な登録や購入、締切の時刻を、主催者の規約から順に確認します。",
+          "source_label": "消費者庁「景品規制の概要」",
+          "sections": [
+            ["応募できる地域と賞品が届く地域を分けて読む", "「応募資格」は誰が応募できるかを示し、「賞品の発送」は当選後にどこへ届けられるかを示します。規約に「国内への発送に限る」とだけ書かれていたら、確かめられるのは発送先の範囲です。住んでいる国や地域の条件は応募資格の欄で確認します。反対に、居住地の条件を満たしていても、配送方法によっては届け先が限られたり、指定店舗での引き換えが必要だったりします。配送について記載がなければ、受け取り方も別に確認します。海外の懸賞では、国名に加えて対象の州や地域、年齢条件にも目を通します。掲載例には米国の指定地域への居住と、当選後に米国内の実住所を提示できることをそれぞれ求めるものがあります。自分の状況を照らし合わせるときは、応募資格と受け取り条件を別々に控えておくと確認しやすくなります。"],
+            ["登録・SNS・購入の条件を別々に確かめる", "「購入不要」の案内を見つけたら、参加に必要な手続きも読みます。フォームだけで完結する案件もあれば、主催者の無料会員登録、指定のSNSアカウント、公式アカウントのフォローや投稿が必要な案件もあります。同じ主催者でも応募経路が違えば、使うフォームや求められる操作が変わることがあります。既に対象商品の所有が条件になっている案件では、購入し直す必要があるかも規約で確認します。消費者庁の「景品規制の概要」では、商品やサービスの取引に付随する景品と、取引に付随しないオープン懸賞の考え方が説明されています。個別の応募では、購入・来店の条件、使える応募方法、送信前に済ませる操作を、企画の規約から一つずつ拾います。受付フォームが開いていても、登録や投稿が必要なら、締切前にそこまで済ませる時間を見込んでおきます。"],
+            ["締切は日付・時刻・タイムゾーンをセットで控える", "締切を見るときは、日付に続く時刻とタイムゾーンまで読みます。「現地時間」の表示がある海外の懸賞は、主催者が示す地域の時刻から自分の時刻に換算します。換算後に日付が前後することがあるので、カレンダーには元の表示も控えると照合できます。日付だけが掲載されている場合は、主催者が示した日までを把握し、終了時刻は規約や応募ページで探します。時刻の記載が見つからなければ、深夜まで受付が続くと見込まず、余裕を持って送信します。ウェブ、SNS、郵送の締切が分かれている案件では、自分の経路に該当するものを使います。応募期間とは別に当選後の返信や賞品の引き換えにも期限がある場合は、そちらも別の予定として控えます。公式の受付ページが更新されていたら、新しい案内に合わせて予定を見直します。"],
+            ["応募時の入力と、当選後に求められる情報を確認する", "フォームで入力する項目と、当選後に届け先を登録する手続きは、規約の別の箇所に書かれていることがあります。応募にはメールアドレスやSNSアカウントを使い、当選後に氏名、住所、電話番号などの発送情報を求める企画があります。引換券を受け取って店舗へ行く企画なら、提示するものと受け取り場所も確認します。掲載に応募時や当選後の情報が書かれていない場合は、公式の応募画面と当選案内の項目を見ます。送信した後に確認メールが届く仕組みなら、届いた案内に記載された応募先や内容を保存しておくと、後から照合できます。当選通知の方法と回答期限も一緒に控えておきます。発送先などを提出する前には、通知元のアカウントや手続き先を主催者の規約で確かめ、指定された方法を使います。"],
+            ["掲載の確認日から公式規約に戻る", "Freebie Trailの確認日は、掲載時に公式情報を確認した日です。応募の締切や掲載内容の更新予定日は、別の情報として扱います。掲載後に主催者が受付を終了したり、案内を改めたりすることもあるので、送信前に公式リンクを開いて、企画名、応募経路、対象地域、締切をもう一度見ます。似た名前の企画が複数あるときは、告知に書かれた開催期間とリンク先の企画が対応しているか確認します。公式ページ内でも告知と規約が分かれている場合は、規約の該当箇所までたどります。掲載の対象地域や必要情報が空欄なら、確認できた条件だけを手がかりにして、空欄の内容は公式案内で調べます。それでも自分の条件に当てはまるか判断しにくければ、送信前に主催者の問い合わせ先で確かめます。"]
+          ]
+        },
+        "en": {
+          "title": "How to read giveaway terms",
+          "description": "Read an organizer’s rules in order, from who can enter and where prizes go to the required steps and the exact closing time.",
+          "source_label": "Japan Consumer Affairs Agency overview of premium regulations (Japanese)",
+          "sections": [
+            ["Check who can enter and where a prize can go", "Start with eligibility for entrants, then look for shipping or collection terms. If a rule only says that prizes ship domestically, it tells you the delivery area. Look elsewhere in the rules for a residency requirement. Even when you are eligible to enter, a carrier may serve a narrower area, or the organizer may require you to claim the prize at a shop. Check the method of delivery if the listing leaves it open. For overseas giveaways, read any restrictions on states, territories or age as well as the country name. One pattern we have reviewed requires both residence in specified parts of the US and a physical US address to claim the prize. Keep the entry and claim conditions on separate lines in your notes."],
+            ["Read registration, social and purchase rules separately", "A no-purchase offer can still require a free organizer account, a specific social account, a follow or a post. Other campaigns only ask you to fill in a form. Even within one campaign, different entry routes may ask you to use different forms or take different steps. Some contests require you to own an eligible product already. Check what the organizer says about that condition and whether any new purchase is involved. Japan’s Consumer Affairs Agency explains the distinction between promotions tied to a transaction and open giveaways conducted independently of one. For a particular entry, use the organizer’s terms to check purchase or store-visit requirements, the route you can use and the steps you must finish before submitting."],
+            ["Record the date, time and time zone together", "Read past the closing date to find a time and time zone. For an overseas campaign that uses local time, convert from the organizer’s stated zone to your own. The date may change in the process, so keep the original deadline alongside any calendar reminder. If the organizer only gives a date, check the terms and entry page for a closing time. Submit early if you cannot establish one. Web, social and postal entries can also close at different times. Use the deadline for your route and make a separate note of any time limit for replying to a winning notice or claiming a prize. Check the official page again before submitting in case its instructions have changed."],
+            ["Find out what is needed before and after a win", "Look at the entry form and the prize claim instructions as two separate steps. You may enter with an email address or social account and only provide your name, delivery address or phone number if selected. A voucher that must be redeemed in person adds another check. Find out what you need to show and where you need to go. When the listing has no detail on what you will be asked for, look at the official form and the winner instructions. If you receive a confirmation after submitting, keep it for reference along with the notification method and reply deadline. Before sending shipping details, check that the sender and submission route match the organizer’s rules."],
+            ["Use the verification date to decide what to recheck", "The date on a Freebie Trail listing records when its official information was checked. The closing date and any publication update are separate. Open the official link before you submit to confirm the campaign name, entry route, eligibility and deadline. Organizers can close an entry form or revise their instructions after a listing was reviewed. If a brand runs campaigns with similar names, match the dates in the announcement to the rules you have opened. Find the full terms when they are separate from the campaign announcement. When a listing omits a location or information requirement, check the corresponding official instructions. If your situation still does not fit clearly, ask the organizer before sending an entry."]
+          ]
+        }
+      }
+    },
+    {
+      "id": "invalid-entry-patterns",
+      "status": "approved",
+      "source_url": "https://www.vap.co.jp/company/campaign_guidelines/",
+      "last_checked_at": "2026-12-01T11:11:47Z",
+      "image": {
+        "file": "invalid-entry-patterns.jpg",
+        "width": 1200,
+        "height": 720,
+        "alt": {
+          "ja": "はがきとウェブ応募フォームが並び、その間にある注意マーク",
+          "en": "A warning symbol between a postcard and a web entry form"
+        }
+      },
+      "copy": {
+        "ja": {
+          "title": "応募が無効になるパターン",
+          "description": "二重応募、SNSの公開範囲、居住地、郵送の締切など、送る前に気づける条件を掲載例から整理します。",
+          "source_label": "VAP「キャンペーンガイドライン」",
+          "sections": [
+            ["ウェブと郵送を併用できるか確認する", "応募ページにウェブフォームとはがきの案内が並んでいたら、送信前に両方から参加できるか確認します。掲載したモニター募集には、ウェブとはがきで重複して応募した場合に無効となるものがありました。経路を選べる企画では、使う方法を一つ決めてから準備すると二重送信を防げます。フォームの反応が遅いときは、再送する前に完了画面や確認メールなど、主催者が案内する受付の目印を探します。入力を訂正したい場合も、同じ内容を送り直す前に、規約に訂正の方法があるか見ます。家族と同じ企画に応募するなら、それぞれの受付が有効か、同一住所の扱いも確認します。案内を見返せるように、企画名と選んだ応募経路、完了画面などを自分の控えに残しておくと、再応募を迷ったときに役立ちます。"],
+            ["非公開設定と当選連絡の受け取りを確認する", "SNSを使う企画では、投稿を主催者が見られることと、当選通知を受け取れることを個別に確認します。掲載例には、非公開アカウントだと当選連絡や発送に進めないおそれがある企画や、主催者からDMを受け取れることを応募資格に含む企画があります。フォローが必要なら、どの時点まで維持するかも規約を読みます。応募時に公開でも、抽選時に非公開へ戻していたり、応募投稿を消していたりすると対象外になる場合があります。DMが届く設定でも、普段開かないリクエスト欄に届く可能性があるので、通知期間中はそちらも確認します。アカウントを公開できる期間や連絡方法が自分の使い方に合うかは、投稿の前に判断しておきます。公開が必要な時点が規約から分からなければ、主催者に確認します。"],
+            ["応募エリアと、届け先や受取場所を照合する", "応募資格に居住地の指定がある企画では、対象国や対象地域に自分が住んでいるか確かめます。「市外からも応募可」であっても、海外在住者を含めているかは個別の案内次第です。国内配送と書いてある場合は、荷物の届け先だけが分かります。国内でも発送できる地域が配送方法によって限られる掲載例があります。現物が自宅へ届くとは限らず、当選者に郵送された引換券を持参し、指定の店で受け取る企画もあります。応募できるか、発送先を用意できるか、引き換えに行けるかを順に分けて確認します。住所を登録する段階では、番地や部屋番号の入力を見直します。応募者本人の住所に限ると書かれている場合は、その指定を守り、発送前に住所が変わったら規約にある連絡先と変更手続きを調べます。"],
+            ["郵送の「必着」と「消印有効」を読み分ける", "「必着」は、指定された期日までに応募先に届く必要がある締切です。配達にかかる日数を見込み、宛先や郵便番号を確認して早めに差し出します。「当日消印有効」は、その日付までの消印が条件です。日本郵便の案内では、郵便ポストの最終取集時刻を過ぎると翌日の引受消印になるとされています。当日の消印が必要なら、取集時刻を確かめるか、郵便局の窓口で当日の引受消印が必要なことを伝えます。案内に到着期限と消印の両方が書かれている場合は、両方を読みます。ウェブの受付日が郵送と同じに見える企画でも、時刻や締切の数え方は経路ごとに確認します。案内が日付だけの場合は宛先側の受付条件まで読み、消印や到着のどちらで判断するかは主催者の記載に従います。"],
+            ["「何回」の単位と複数アカウントの扱いを見る", "応募回数の上限は、人、アカウント、世帯、商品など、規約が何を単位としているかで変わります。掲載例には、応募者ごとに回数の上限があり、同じ商品への重複レビューも認めない企画があります。VAPのガイドラインにも、同じ人が複数のSNSアカウントから応募すると無効になる例があります。何口か応募できる場合も、一口ごとに使える応募手段や条件を確かめます。家族で使う住所が同じ場合は「一世帯」と「一人」の両方を読み、複数のアカウントを持っていても応募に使うアカウントは規約に合わせます。確認する箇所の見当がつきにくいときは、「重複」「同一」「無効」「当選取消」などの語で規約をたどります。複数の項目が当てはまるなら、関係する条件をすべて満たしているか確認してから送ります。"]
+          ]
+        },
+        "en": {
+          "title": "Common reasons giveaway entries are invalid",
+          "description": "Catch the details that can disqualify an entry, including duplicate submissions, social account settings, eligibility and postal deadlines.",
+          "source_label": "VAP’s official campaign guidelines (Japanese)",
+          "sections": [
+            ["Check whether the web and postal routes can be used together", "When a campaign offers a web form and a postcard, check whether the rules let you use both. One product trial we listed invalidated entries submitted through both routes. Where entrants have a choice, pick one before preparing the entry. If a web form seems slow, look for the organizer’s confirmation screen or email before trying again. When you need to correct a mistake, check whether there is a way to amend the entry. Housemates who want to enter should also read any rules about sharing an address. Keep the campaign name, chosen route and confirmation in your notes so you can check what was sent."],
+            ["Make sure the organizer can see and contact you", "An organizer has to be able to see the relevant post and, for some campaigns, send a direct message to the entrant. We have reviewed rules that warn about private accounts preventing a prize claim, as well as campaigns that require entrants to be able to receive the organizer’s DMs. Check how long you must keep following the account or leave the entry public. Going private before the draw or deleting the entry post can affect eligibility under some rules. During the notification window, check message requests as well as your regular inbox. If you cannot tell how long an organizer needs access to the post, ask before entering, especially if you prefer to keep your account private."],
+            ["Check both residency and the place you can claim a prize", "Read the entry area in the eligibility section. A notice that accepts entries from outside a particular city may leave overseas eligibility open. A domestic shipping rule tells you about delivery, and specific transport routes may cover only part of a country. The prize may also be collected from a named shop with a voucher sent to the winner. Check whether you can enter, where the prize can be delivered and whether you can get to the pickup location if one is specified. When you register an address, check the unit or apartment number. Follow any requirement to use your own address and check how to report an address change before dispatch."],
+            ["Read a postal deadline as either a receipt or a postmark requirement", "In Japanese rules, 必着 means the entry has to arrive by the stated date. Allow transit time and check the address and postcode. 当日消印有効 means a postmark dated by the specified day qualifies under that rule. Japan Post says mail deposited after a box’s final collection receives the following day’s acceptance postmark. If you need a same-day postmark, check the collection time or ask at the post office counter. Read both limits if the terms give both a postmark and a receipt date. Web deadlines can work differently even when they fall on the same date. Follow the instructions for the route you actually use."],
+            ["Find what the entry cap applies to", "A cap might apply to a person, an account, a household or a product. We have reviewed a giveaway with a per-person limit that also excluded repeat reviews of the same product. VAP’s guidelines give an example of entries being invalidated when one person uses several social accounts. If the rules allow several entries, check which method and conditions apply to each one. Households sharing an address should look for both household and individual limits. In a long set of terms, search for words such as duplicate, same address, invalid or disqualified. When several limits apply, check your entry against each one before you send it."]
+          ]
+        }
+      }
+    },
+    {
+      "id": "social-giveaway-checklist",
+      "status": "approved",
+      "source_url": "https://help.x.com/ja/rules-and-policies/x-contest-rules",
+      "last_checked_at": "2026-12-01T11:11:47Z",
+      "image": {
+        "file": "social-giveaway-checklist.jpg",
+        "width": 1200,
+        "height": 720,
+        "alt": {
+          "ja": "チェックマークが表示されたスマートフォンと、メッセージを表す封筒",
+          "en": "A phone displaying a check mark next to a message envelope"
+        }
+      },
+      "copy": {
+        "ja": {
+          "title": "SNS懸賞の応募チェックリスト",
+          "description": "公開設定と投稿内容、当選DMの受け取り方を確認し、主催者を装うアカウントへの対処まで整理します。",
+          "source_label": "Xヘルプセンター「キャンペーン実施についてのガイドライン」",
+          "sections": [
+            ["公式の告知と、応募に使うアカウントを控える", "まず、企業や団体の公式サイトから企画の案内を開きます。SNSで企画を見つけた場合も、公式サイトや主催者が案内する規約に同じ企画があるか確かめます。企画名、対象投稿のURL、フォローするアカウントのユーザー名、締切を控えておくと、後から自分の投稿や当選連絡を照合できます。表示名や画像の似たアカウントと区別するには、規約からたどれるプロフィールの「@」以降を確認します。応募と当選連絡で異なるアカウントが指定されていたら、用途ごとに分けて控えます。自分が応募に使うアカウントも決め、複数のアカウントからの参加や繰り返し投稿に関する規約を読みます。複数のアカウントを持っているときは、投稿する前にログイン先とプロフィールを確認します。"],
+            ["公開範囲を、必要な期間に合わせる", "規約に公開アカウントとある場合は、応募するアカウントの公開範囲を確認します。主催者が応募投稿を見られる状態を保つ期間も読みます。掲載例では、非公開設定のために当選連絡や発送ができない場合があると案内されていました。抽選まで投稿の公開が必要な企画なら、送信の直後に非公開へ戻すと確認してもらえないことがあります。フォローの継続期間が書かれている場合は、その時点までフォローを残し、応募を取り消すつもりがなければ投稿も残します。アカウントを公開すると、投稿によっては過去の内容も見えるため、公開して差し支えないかを先に考えます。公開の条件に同意しづらければ、同じ企画にウェブ応募の経路があるか、別の企画を選べるかを公式案内で見ます。"],
+            ["フォロー、投稿、リポスト、タグを一つずつ照合する", "対象の投稿を開き、「フォロー」「リポスト」「引用して投稿」「指定の画像や文を添えて投稿」など、規約が求める操作を順に済ませます。通常のリポストと、コメントを添える引用投稿の両方が案内に出てくる場合は、どちらが応募条件か読みます。指定の画像があるなら、必要な画面や情報が写っているかも確認します。ハッシュタグは、主催者の告知にある文字列を使い、投稿画面で表記に抜けがないか確認します。主催者のユーザー名を本文に含める指定があれば、そこまで入力します。Xのガイドラインは、主催者に対して同じ投稿を繰り返すよう促さないことや、企画に関連するタグの使用を推奨しています。応募後は自分の投稿を開き、対象の投稿、タグ、添付した内容が案内と合っているか見直します。"],
+            ["DMを受け取れる状態にして、返信期限を控える", "規約で通知先として指定されたアカウントから、応募に使うアカウントへDMが届くか確認します。受信できる相手の範囲はSNSの設定やアカウント同士の関係で変わります。Xでは、普段の受信箱とは別にメッセージリクエストを確認する場面があります。誰からでも受信できる設定が必要かは、主催者が指定した連絡経路を読んだうえで判断します。抽選結果の通知期間と、連絡を受け取った後の返信期限は別に把握します。賞品の発送先を登録する、ギフトコードをDMで受け取るなど、当選後の手続きも企画ごとに異なります。応募時のアカウントを見失わないようにし、通知期間に入ったらそのアカウントで受信箱とリクエストを確認します。"],
+            ["当選の連絡を受けたら、差出人を公式情報で確かめる", "DMに返信したりリンクを開いたりする前に、応募時に控えた公式規約を自分で開き直します。差出人のユーザー名を一文字ずつ照らし合わせ、連絡時期、要求された情報、提出先が規約と合うか確認します。公式の画像や表示名は似せられるので、プロフィールにそれらが載っていることだけで本人と判断しません。応募した覚えがない、個人情報やカード番号を急いで入力するよう求められる、規約にない手数料を請求されるといった場合は、DMに反応せず、主催者が公式サイトに載せている窓口へ確認します。パスワードやログインの認証コードは知らせません。なりすましが疑われる場合は、SNSの通報機能を使えます。正式な通知と確認できたら、規約にある受け取り手続きだけを期限内に済ませます。"]
+          ]
+        },
+        "en": {
+          "title": "A checklist for entering social media giveaways",
+          "description": "Check your profile, complete the right actions, and verify any winning message before you share information or claim a prize.",
+          "source_label": "X Help Center guidelines for promotions (Japanese)",
+          "sections": [
+            ["Save the official announcement and the handles it names", "Start from the brand or organization’s own site. If you discover a giveaway in your feed, check that the same campaign appears in the organizer’s terms or on an official page. Save the campaign name, original post, closing date and exact handle. A display name or profile picture can look like the organizer’s, so match the handle to the account linked from its terms. The account you must follow and the one that contacts winners may differ. Save both if the organizer names them. Check any restrictions on using more than one account or posting more than once, then switch to the account you intend to enter with."],
+            ["Keep the post viewable for as long as the rules require", "Check the profile’s visibility settings before entering a campaign that requires a public account. Then find out how long the organizer needs to be able to see the entry. Rules we have reviewed warn that a private profile can impede winner notification or delivery. If the organizer checks entries at the draw, switching back to private immediately after entering could prevent that check. Keep the required follow and post in place through any period the terms specify. Think about what else on your profile may become visible if you make it public. If that is more than you want to share, look for another authorized entry route or choose a different giveaway."],
+            ["Match each requested action, tag and attachment", "Open the original post and check which actions count. Following, reposting, quoting the original with a comment and writing a new post are different steps. A contest may also specify an image or require you to show a particular screen in a screenshot. Use the exact hashtag and include a mention of the organizer if the terms request one. X’s promotion guidelines ask organizers to avoid encouraging duplicate posts and to use tags relevant to the giveaway. Once you have posted, open your submission and compare the original post, hashtag, mention and attachment against the announcement. You can then refer back to that post if there is a question about the entry."],
+            ["Check how the organizer can reach you and when to reply", "Use the account that entered to check whether it can receive a direct message from the handle named in the rules. Who can send you a message depends on the platform, your settings and the relationship between the accounts. On X, look in message requests as well as your main inbox. Use the stated contact method to decide which receipt settings to enable. Note both when winners are expected to hear and how long they have to respond. Some organizers use the DM to send a digital code, while others direct winners to a separate form for their delivery address. Keep access to the entry account through the notification window."],
+            ["Verify a winning message before responding", "Open the official rules yourself before following a link in the DM. Compare the sender’s handle character by character, and check what the organizer says about the timing, claim route and information needed. Look-alike accounts can copy a name and picture. If you do not remember entering, the sender rushes you to submit card details, or the message asks for a fee absent from the rules, leave it unanswered and use the contact information on the organizer’s website to check. Keep passwords and sign-in codes to yourself. You can report a suspected impersonator through the platform. Once you recognize a genuine notice, follow the claim process and reply by the stated deadline."]
+          ]
+        }
+      }
+    },
+    {
+      "id": "survey-task-rewards-guide",
+      "status": "approved",
+      "source_url": "https://participant-help.prolific.com/en/articles/445062-how-do-i-cash-out-on-prolific",
+      "last_checked_at": "2026-12-01T11:11:47Z",
+      "image": {
+        "file": "survey-task-rewards-guide.jpg",
+        "width": 1200,
+        "height": 720,
+        "alt": {
+          "ja": "アンケート用紙、ポイントを表すトークン、財布",
+          "en": "A survey form, point tokens and a wallet"
+        }
+      },
+      "copy": {
+        "ja": {
+          "title": "アンケート・タスク報酬の換金と注意点",
+          "description": "ポイントと出金できる残高を区別し、承認、最低交換額、参加費用、居住地の条件を始める前に確認します。",
+          "source_label": "Prolific参加者向けヘルプ「出金方法」（英語）",
+          "sections": [
+            ["ポイントが付く条件と、何に交換できるかを見る", "アンケートやタスクの報酬には、サービス内のポイントや、通貨で表示される謝礼があります。まず、案件の説明で何を完了すると付与されるかを確認します。回答の対象者を選ぶための事前質問と、本調査への参加で付く報酬が分かれている場合は、それぞれの扱いを読みます。登録の特典が案内されている場合も、対象になる人や、回答回数など追加の条件があるかを確かめます。ポイントを受け取る案件なら、残高の単位、交換に使う窓口、選べる交換先を見ます。現金、電子ギフト、別のサービスのポイントでは、使える場所や手続きが異なります。比較するときはポイント数に加えて、どの単位で何に交換できるかを控えます。換算や付与の条件が分からなければ、案件の表示と提供元の公式案内を照合します。"],
+            ["最低残高、出金先、通貨を確認する", "報酬を受け取るまでの流れは、案件の完了と、残高を出金・交換する手続きに分かれます。公式の出金案内で、最低残高がどの通貨・単位で決まるか、使える受取先、アカウント連携や本人確認の条件を読みます。例えばProlificでは、承認済みの残高を確認し、所定の最低残高を満たしてから、連携したPayPalアカウントへ出金します。画面に複数の通貨がある場合は、サービス上の表示通貨と実際に出金される通貨、換算を行う事業者を確認します。ポイント交換の場合も、交換先で必要な最低単位や手数料、手続きにかかる時間が示されているか見ます。案件を選ぶ前に出金先を用意できるか確認しておくと、残高が貯まってから本人確認や受取先の条件に気づく手間を減らせます。"],
+            ["承認待ちと出金可能な残高を分ける", "提出を終えた段階では、報酬が承認待ちになるサービスがあります。Prolificの案内では、研究者が承認すると報酬が利用可能な残高になり、否認された提出の報酬は承認待ちの残高から取り除かれます。表示された見込み額を合計する前に、案件ごとに提出済み、確認中、承認済みなどの状態を確認します。タスクでは、指定の手順を終えることに加え、達成がサービス側で記録されてから承認される場合があります。作業を始める前に達成条件と期限を読み、完了後は提供元の履歴で記録を見ます。反映されないときは公式ヘルプで確認時間と問い合わせ手順を調べます。連絡が必要になったときに備え、案件名、完了日時、受付画面を控えておくと、どの提出について問い合わせているかを伝えやすくなります。"],
+            ["参加費用は案件ごとの達成条件から拾う", "無料でアカウントを作れるサービスにも、商品購入やアプリ内課金が達成条件になっているタスクがあります。案件を開いたら、何を買う必要があるか、購入せずに完了できるか、支払いと承認の順序を確認します。費用が発生する案件では、条件を満たせなかった場合や達成が承認されなかった場合に、支出がどう扱われるかも読んでおきます。比較には、必要な支出と作業時間を分けて控えます。報酬と費用で単位や通貨が違う場合は、数字だけを引き算して手取りを見積もらず、換算や交換の条件が分かってから整理します。費用をかけずに参加したいときは、登録の条件に加え、自分が選んだ案件の規約まで見てから始めます。"],
+            ["居住国によって参加できる案件と出金条件が変わる", "提供元のサービスを開けること、アカウントを作れること、特定の案件に参加できることは、確認する場所がそれぞれ異なります。登録条件では居住国を、案件の説明ではその募集の対象者を見ます。掲載例には、日本国内居住者向けのアンケートと、複数の国・地域で参加者を受け付けながら研究ごとに条件があるサービスがあります。出金先にも地域条件があり、ProlificはPayPalに登録している国について案内しています。転居したときは、居住地や本人確認、受取口座の更新方法を提供元のヘルプで確かめます。掲載に広いサービス提供地域が書かれている場合でも、始める前に、自分の居住国で募集の対象になり、案内された方法で報酬を受け取れるかを一続きで確認します。"]
+          ]
+        },
+        "en": {
+          "title": "How survey and task rewards turn into payouts",
+          "description": "Understand how points are earned and exchanged, what makes a balance withdrawable, and which costs or country rules to check before starting.",
+          "source_label": "Prolific participant help on cashing out",
+          "sections": [
+            ["Find out what earns points and what you can redeem", "Survey and task services may award their own points or show the reward in a currency. Read the offer to find out what counts as completion. If screening questions and the full survey are separate, check whether either is paid. A registration bonus may have its own eligibility and activity requirements. For a points-based program, look up the balance unit, where redemptions take place and the options you can choose. Cash, an electronic gift card and points transferred to another service each work differently. When you compare offers, record what the points can buy or convert to. Use the provider’s official guide to check any conversion or crediting rule you cannot establish from the offer."],
+            ["Check the minimum balance, payment method and currency", "Completing an offer and withdrawing its balance are separate steps. Find the required minimum and its unit, the supported payment methods, and any account linking or identity checks. For instance, Prolific lets participants cash out approved balances once they meet its minimum and have linked PayPal. If you see balances in several currencies, check the currency shown in the account, the currency forwarded to the payment provider and who handles conversion. For points, look for any minimum exchange increments, fees or processing times that apply to your redemption option. It is worth confirming that you can use the payment method before accumulating a balance."],
+            ["Separate pending rewards from money available to withdraw", "A completed submission can move into review before it is credited. Prolific explains that a researcher’s approval makes the reward available and a rejection removes it from the pending balance. Before adding up rewards, check the status of each submission. On some task services, the provider must record the qualifying action before it can be approved. Read the completion requirements and deadline before you start, then check the history after you finish. When an action does not appear, use the official help to find out when it should be recorded and how to raise a query. Keeping the task name, completion time and confirmation screen makes it easier to point the provider to the right submission."],
+            ["Read task requirements for any spending", "A free account can have offers that require a purchase or an in-app payment. Open the offer and check what, if anything, must be bought, whether there is a way to complete it without spending, and when approval happens. If the offer involves spending, read how that expense is treated if the task is incomplete or the reward is declined. Record the cost and time separately when you compare tasks. If the reward and the expense use different points, units or currencies, establish the exchange terms before estimating what you would receive. If you want a no-cost task, check the requirements of that specific offer as well as the general signup terms."],
+            ["Check your country at signup, on the offer and at payout", "Review the residence requirement for an account and the eligibility rules of the particular survey or task. We have listed panels for people living in Japan and services that recruit in several countries but set separate criteria for individual studies. Payment accounts can have their own country rules, too. Prolific’s cash-out guide explains which country can be on a linked PayPal account. If you move, use the provider’s instructions for updating your residence, identity information and payment account. Before starting, check that the offer is open where you live and that you can receive the reward by one of the stated methods."]
+          ]
+        }
+      }
+    },
+    {
       "id": "before-entering-a-creative-contest",
       "status": "draft",
       "source_url": "https://korezo.pref.yamanashi.jp/assets/pdf/korezo_requirements.pdf",

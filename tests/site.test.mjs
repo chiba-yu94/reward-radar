@@ -69,6 +69,31 @@ test('new listings live on their own page in first-seen order', () => {
   }
 });
 
+test('featured giveaways start at 72 hours and fill remaining slots with ongoing giveaways', () => {
+  const dataset = JSON.parse(readFileSync('var/published.json','utf8'));
+  const giveaway = dataset.records.find(row => row.category === 'sweepstakes');
+  const sample = (id, deadline, availability = 'unknown') => ({...giveaway,id,deadline,availability,deadline_date_only:false});
+  dataset.records = [
+    sample('featured-later','2026-11-12T12:00:00Z'),
+    sample('featured-sooner','2026-11-11T11:59:59Z'),
+    sample('featured-ongoing',null,'ongoing'),
+    sample('featured-boundary','2026-11-11T12:00:00Z'),
+    sample('featured-unknown',null,'unknown'),
+  ];
+  try {
+    writeFileSync('var/published.json',JSON.stringify(dataset));
+    execFileSync(process.execPath,['site/build.mjs'],{env:{...process.env,SITE_ORIGIN:origin,QA_NOW:'2026-11-08T12:00:00Z'}});
+    for (const lang of ['ja','en']) {
+      const featured = read(`${lang}/index.html`).match(/<section class="section featured">.*?<\/section>/s)[0];
+      const ids = [...featured.matchAll(/data-record="([^"]+)"/g)].map(([,id]) => id);
+      assert.deepEqual(ids,['featured-boundary','featured-later','featured-ongoing']);
+      assert.match(featured,/<p class="notice" data-expiry-empty hidden>/);
+    }
+  } finally {
+    build();
+  }
+});
+
 test('only main directory footers offer a localized organizer email draft', () => {
   const expected = {
     ja:{
@@ -123,6 +148,31 @@ test('canonical, hreflang, language switching and internal links', () => {
   }
   assert.match(read('sitemap.xml'), /xhtml:link rel="alternate" hreflang="ja"/);
   assert.ok(!read('sitemap.xml').includes('rakuten-app-draw'));
+});
+
+test('the four consumer guides publish bilingual articles, local hero images and sitemap entries', () => {
+  const {guides} = JSON.parse(readFileSync('data/editorial.json','utf8'));
+  const ids = ['how-to-read-giveaway-terms','invalid-entry-patterns','social-giveaway-checklist','survey-task-rewards-guide'];
+  const sitemap = read('sitemap.xml');
+  for (const lang of ['ja','en']) {
+    const index = read(`${lang}/guides/index.html`);
+    assert.doesNotMatch(index,/before-entering-a-creative-contest|guide-hero/);
+    for (const id of ids) {
+      const guide = guides.find(entry => entry.id === id);
+      const path = `/${lang}/guides/${id}/`;
+      const html = read(path.slice(1) + 'index.html');
+      const image = guide.image;
+      const src = `/assets/guides/${image.file}`;
+      assert.ok(index.includes(`href="${path}"`),path);
+      assert.ok(sitemap.includes(`<loc>${origin}${path}</loc>`),path);
+      assert.equal((html.match(/class="guide-hero"/g) || []).length,1,path);
+      assert.ok(html.includes(`</p>\n<img class="guide-hero" src="${src}" alt="${image.alt[lang]}" width="${image.width}" height="${image.height}">\n<section>`),path);
+      assert.ok(html.includes(`href="${guide.source_url}"`),path);
+      assert.ok(html.includes(`datetime="${guide.last_checked_at}"`),path);
+      assert.deepEqual(readFileSync('dist' + src),readFileSync('site/guide-images/' + image.file));
+    }
+  }
+  assert.doesNotMatch(sitemap,/before-entering-a-creative-contest/);
 });
 
 test('listing controls expose residence outside of advanced options and a collapsed Safari tip', () => {
@@ -220,6 +270,61 @@ test('detail links include the closest listed peer and omit the section without 
   }
 });
 
+test('details omit unverified fact rows and retain confirmed terms', () => {
+  for (const lang of ['ja','en']) {
+    const t = copy[lang];
+    const detail = id => read(`${lang}/opportunities/${id}/index.html`);
+    const infoq = detail('infoq');
+    assert.ok(!infoq.includes(`<dt>${t.deadline}</dt>`));
+    assert.ok(!infoq.includes(`<dt>${t.serviceCountries}</dt>`));
+    assert.ok(infoq.includes(`<dt>${t.residency}</dt>`));
+    assert.ok(detail('freecash').includes(`<dt>${t.deadline}</dt><dd>${t.ongoing}</dd>`));
+    const unverified = detail('obu-city-quiz-november-2026');
+    assert.ok(!unverified.includes(`<dt>${t.residency}</dt>`));
+    assert.ok(!unverified.includes(`<dt>${t.shipping}</dt>`));
+    assert.ok(!unverified.includes(t.entryUnknown));
+    const commission = detail('kit-affiliate');
+    assert.ok(!commission.includes(`<dt>${t.expense}</dt>`));
+    assert.ok(!commission.includes(`<dt>${t.threshold}</dt>`));
+    assert.ok(commission.includes(`<dt>${t.rate}</dt><dd>50%</dd>`));
+    assert.ok(commission.includes(`<dt>${t.duration}</dt><dd>12</dd>`));
+  }
+});
+
+test('details give non-giveaway steps their own section and list risks under reward conditions', () => {
+  const freecash = rows.find(row => row.id === 'freecash');
+  const usertesting = rows.find(row => row.id === 'usertesting');
+  for (const lang of ['ja','en']) {
+    const t = copy[lang];
+    const detail = id => read(`${lang}/opportunities/${id}/index.html`);
+    const steps = freecash.entry.steps[lang];
+    const stepsPage = detail(freecash.id);
+    assert.ok(stepsPage.includes(`<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">${t.drawEntrySteps}</h2><p>${steps}</p></section>`));
+    assert.equal(stepsPage.split(steps).length,2);
+    const flagsPage = detail(usertesting.id);
+    const conditions = `<section><h2>${t.conditions}</h2><p>${usertesting.reward_conditions[lang]}</p>`;
+    assert.ok(flagsPage.includes(`${conditions}\n<ul><li>${t.risks.approval}</li><li>${t.risks.capacity}</li></ul>`));
+    assert.ok(!flagsPage.includes(t.risks.variable));
+  }
+});
+
+test('listing cards omit unverified fact rows and retain confirmed terms', () => {
+  for (const lang of ['ja','en']) {
+    const t = copy[lang];
+    const card = (page,id) => read(`${lang}/${page}/index.html`).match(
+      new RegExp(`<article [^>]*data-record="${id}"[^>]*>[\\s\\S]*?</article>`))[0];
+    const infoq = card('opportunities','infoq');
+    assert.ok(!infoq.includes(`<dt>${t.deadline}</dt>`));
+    assert.ok(!infoq.includes(`<dt>${t.serviceCountries}</dt>`));
+    assert.ok(infoq.includes(`<dt>${t.residency}</dt>`));
+    const obucity = card('opportunities','obu-city-quiz-november-2026');
+    assert.ok(!obucity.includes(`<dt>${t.residency}</dt>`));
+    assert.ok(!obucity.includes(`<dt>${t.shipping}</dt>`));
+    assert.ok(obucity.includes(`<dt>${t.deadline}</dt>`));
+    assert.ok(!card('affiliates','kit-affiliate').includes(`<dt>${t.expense}</dt>`));
+  }
+});
+
 test('Japan guide requires explicit, current residence eligibility and open free web entry', () => {
   const checked = Date.parse('2026-11-08T12:00:00Z');
   const valid = rows.find(row => row.id === 'club-sunstar-november-2026');
@@ -243,6 +348,7 @@ test('Japan guide requires explicit, current residence eligibility and open free
     const page = read(`${lang}/sweepstakes/index.html`);
     const japan = page.match(/<section aria-labelledby="japan-giveaways">.*?<\/section>/s)[0];
     const other = page.match(/<section aria-labelledby="other-giveaways">.*?<\/section>/s)[0];
+    assert.ok(page.includes(copy[lang].sweepstakesGuide.compareEntry));
     assert.match(japan,/club-sunstar/);
     assert.doesNotMatch(japan,/penguin|stanley|obu-city/);
     assert.match(other,/obu-city/);
@@ -250,6 +356,7 @@ test('Japan guide requires explicit, current residence eligibility and open free
     assert.doesNotMatch(other,/club-sunstar/);
     assert.ok(japan.includes(copy[lang].checked));
     assert.ok(japan.includes(copy[lang].registration));
+    assert.ok(japan.includes(`<dt>${copy[lang].shipping}</dt><dd>${copy[lang].unknown}</dd>`));
     for (const key of ['application','winner']) {
       const data = valid.entry[key];
       const value = data === null ? copy[lang].unknown : data.length
@@ -280,7 +387,7 @@ test('cached Japan guide hides stale items and restores its empty message before
   };
   const empty = {hidden:true};
   const list = {
-    hidden:false, parentElement:{querySelector:()=>empty},
+    hidden:false, dataset:{}, parentElement:{querySelector:()=>empty},
     querySelector:()=>item.hidden ? null : item,
   };
   const root = {
@@ -474,7 +581,7 @@ test('Freecash comparison cards lead with tasks, disclose costs and link through
     const html = read(`${lang}/${path}`);
     const card = html.match(/<article class="card sponsored-card task-card" data-record="freecash"[^>]*>[\s\S]*?<\/article>/)?.[0].replaceAll('&amp;','&');
     assert.ok(card,path);
-    for (const key of ['freecashCardSummary','freecashCardCost','freecashCardConditions','freecashCardDetails','freecashCardDisclosure','sponsoredLabel']) assert.ok(card.includes(copy[lang][key]),key);
+    for (const key of ['freecashCardSummary','freecashCardCost','freecashCardConditions','freecashCardDetails','freecashCardDisclosure','sponsoredLabel','ongoing']) assert.ok(card.includes(copy[lang][key]),key);
     assert.ok(card.indexOf(copy[lang].freecashCardSummary) < card.indexOf(copy[lang].freecashCardDisclosure));
     assert.equal((card.match(/class="button /g) || []).length,1);
     assert.ok(card.includes(`href="${row.affiliate_url}"`));
@@ -492,6 +599,7 @@ test('approved service cards use one sponsored link and disclose it on home and 
   try {
     for (const id of ids) {
       const row = dataset.records.find(record => record.id === id);
+      if (id === 'infoq') row.required_expense = {kind:'unknown',amount:null,currency:null};
       row.affiliate_approval_status = 'approved';
       row.affiliate_expires_at = '2026-12-01T00:00:00Z';
       row.affiliate_url ??= 'https://example.com/' + id;
@@ -516,6 +624,10 @@ test('approved service cards use one sponsored link and disclose it on home and 
         assert.ok(card.includes(copy[lang].sponsoredLabel));
         assert.match(card,/class="small card-disclosure"/);
         assert.match(card,/data-affiliate-expires="2026-12-01T00:00:00Z"/);
+        if (id === 'infoq') {
+          assert.ok(!card.includes(copy[lang].expenses.unknown));
+          assert.ok(!card.includes('class="small card-conditions"><br>'));
+        }
       }
     }
   } finally {

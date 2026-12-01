@@ -104,6 +104,7 @@ button:disabled { color:var(--muted); background:var(--surface); cursor:default;
 .article h2 { margin-top:1.6rem; }
 .article p { overflow-wrap:anywhere; }
 .article>h1 { margin-top:.5rem; }
+.guide-hero { display:block; width:100%; height:auto; margin:1.25rem 0; border-radius:var(--radius); }
 .breadcrumbs ol { display:flex; flex-wrap:wrap; gap:.25rem .5rem; padding:0; margin:0; list-style:none; font-size:.79rem; }
 .breadcrumbs li+li::before { content:'/'; color:var(--muted); margin-right:.5rem; }
 .breadcrumbs a { padding-block:.2rem; }

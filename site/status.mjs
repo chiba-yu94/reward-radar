@@ -26,19 +26,15 @@ export function updateDates(root, now, lang) {
     element.hidden = element.hasAttribute('data-unavailable') || end <= now || guideStale || timestamp(element.dataset.affiliateExpires) <= now;
     if (element.hasAttribute('data-quest-listing')) element.nextElementSibling.hidden = !element.hidden || end <= now;
   }
-  const home = root.querySelector('[data-home-giveaways]');
-  if (home) {
-    let visible = 0;
-    for (const card of home.querySelectorAll('[data-record]')) {
-      // Eligibility was recalculated above; refill in existing deadline order.
-      if (!card.hidden) card.hidden = ++visible > 3;
-    }
-    home.hidden = visible === 0;
-    const empty = root.querySelector('[data-home-giveaways-empty]');
-    if (empty) empty.hidden = visible !== 0;
-  }
   for (const list of root.querySelectorAll('[data-expiry-list]')) {
-    list.hidden = !list.querySelector('li:not([hidden])');
+    const visibleItem = ':scope > :not([hidden])';
+    const limit = Number(list.dataset.expiryLimit);
+    if (limit > 0) {
+      // The expiry pass above frees slots for the next available items.
+      const items = Array.from(list.querySelectorAll(visibleItem));
+      for (const item of items.slice(limit)) item.hidden = true;
+    }
+    list.hidden = !list.querySelector(visibleItem);
     const empty = list.parentElement.querySelector('[data-expiry-empty]');
     if (empty) empty.hidden = !list.hidden;
     else list.parentElement.hidden = list.hidden;

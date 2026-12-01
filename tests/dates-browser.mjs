@@ -53,9 +53,10 @@ try {
     }
     await page.clock.setFixedTime(now);
     await page.goto(`${origin}/${lang}/`);
-    const home = page.locator('[data-home-giveaways]');
+    const featured = page.locator('.featured');
+    const home = featured.locator('[data-expiry-list]');
     const homeCards = home.locator('[data-record]');
-    const homeEmpty = page.locator('[data-home-giveaways-empty]');
+    const homeEmpty = featured.locator('[data-expiry-empty]');
     assert.ok(await homeCards.count() > 3, 'Fixture needs a fourth giveaway');
     assert.equal(await home.locator('[data-record]:visible').count(),3);
     assert.equal(await homeEmpty.isVisible(),false);
@@ -68,8 +69,9 @@ try {
     await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
     assert.equal(await home.isVisible(),false);
     assert.equal(await homeEmpty.isVisible(),true);
+    assert.ok((await homeEmpty.innerText()).includes(copy[lang].homeGiveawaysEmpty));
     assert.equal(await homeEmpty.locator('a').getAttribute('href'),`/${lang}/sweepstakes/`);
-    checks += 7;
+    checks += 8;
 
     await page.clock.setFixedTime(now);
     await page.goto(`${origin}/${lang}/opportunities/calbee-jagabee-2026/`);
@@ -113,12 +115,17 @@ try {
         card.dataset.record,Array.from(card.querySelectorAll('dl.facts > div')).map(div=>[div.querySelector('dt').textContent,div.querySelector('dd').textContent])
       ]))));
     }
-    // Every public card and detail use exactly the same geographic facts.
+    // Cards and details agree on the geography displayed and omit missing fields.
     for (const row of data.records.filter(row=>row.id!=='freecash')) {
       await page.goto(`${origin}/${lang}/opportunities/${row.id}/`);
       const facts=await page.locator('.detail .facts > div').evaluateAll(divs=>Object.fromEntries(divs.map(div=>[div.querySelector('dt').textContent,div.querySelector('dd').textContent])));
-      for(const key of [copy[lang].residency,row.category==='sweepstakes'?copy[lang].shipping:copy[lang].serviceCountries]) {
-        assert.equal(new Map(listFacts[row.id]).get(key),facts[key],`${lang} ${row.id} ${key}`);
+      const draw = row.category === 'sweepstakes';
+      const cardFacts = new Map(listFacts[row.id]);
+      for(const [key,known] of [[copy[lang].residency,row.eligibility_verified],
+        draw ? [copy[lang].shipping,row.shipping_countries?.length] : [copy[lang].serviceCountries,row.service_countries?.length]]) {
+        const context = `${lang} ${row.id} ${key}`;
+        assert.equal(cardFacts.has(key),Boolean(known),context);
+        assert.equal(facts[key],cardFacts.get(key),context);
       }
       assert.equal(await page.locator('.sources time').getAttribute('datetime'),row.last_checked_at);
       checks++;
