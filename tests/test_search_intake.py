@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-from radar.discovery_leads import discover_leads, genre_hints, request_body
+from radar.discovery_leads import discover_leads, genre_hints, request_body, shortlist_japan
 from radar.pipeline import ROOT, dump, inputs, read
 from radar.review_preview import load_queue, preview, stage
 from radar.search_intake import review_queue
@@ -48,6 +48,46 @@ class SearchIntakeTest(unittest.TestCase):
         self.assertEqual(set(result['markets']), {'JP'})
         self.assertEqual(result['status'], 'ok')
         self.assertEqual(result['links'][0]['url'], RULES)
+
+    def test_generic_jp_uses_varied_queries_without_seeding_the_benchmark(self):
+        req = json.loads(request_body('JP', NOW.date(), {'maker.example.org'}))
+        self.assertEqual(req['max_tool_calls'], 1)
+        self.assertIn('今月のプレゼント', req['input'])
+        self.assertIn('クイズに答えて', req['input'])
+        self.assertIn('お試しセット', req['input'])
+        self.assertNotIn('Skip these already monitored domains', req['input'])
+        for name in ('マリンフード', 'ユースキン', 'エバラ'):
+            self.assertNotIn(name, req['input'])
+
+    def test_jp_prefers_specific_giveaway_beyond_first_six_without_excluding_its_host(self):
+        old = 'https://www.maker.example.org/campaign/old/'
+        next_month = 'https://maker.example.org/campaign/new/'
+        directory = [f'https://roundup{i}.org/' for i in range(8)]
+        promo = 'https://merchant.example.org/present/referral/'
+        def send(body, token):
+            return {'status': 'completed', 'output': [
+                {'type': 'web_search_call', 'status': 'completed',
+                 'action': {'type': 'search', 'sources': [{'url': url} for url in
+                           [*directory, old, promo, next_month]]}},
+                {'type': 'message', 'role': 'assistant', 'content': [
+                    {'type': 'output_text', 'text':
+                     f'LEAD\tgiveaway\t{old}\nLEAD\treward-program\t{promo}\nLEAD\tgiveaway\t{next_month}'}]},
+            ]}
+        result = discover_leads('fixture-token', {'maker.example.org'}, NOW.date(), send=send,
+                                jp_only=True, reviewed_urls={old})
+        self.assertEqual(len(result['acquisition']['JP']), 11)
+        self.assertEqual(result['links'][0]['url'], next_month)
+        self.assertNotIn(old, [row['url'] for row in result['links']])
+        self.assertNotIn(promo, [row['url'] for row in result['links']])
+        self.assertEqual(result['markets']['JP']['search_calls'], 1)
+
+    def test_domain_diversity_preserves_distinct_official_results(self):
+        crowded = [f'https://maker.example.org/campaign/{i}' for i in range(7)]
+        separate = 'https://other.example.org/present/december'
+        raw = {url: 'search-result' for url in [*crowded, separate]}
+        hints = dict.fromkeys(raw, 'giveaway')
+        picked = shortlist_japan(raw, hints, ())
+        self.assertEqual(list(picked), [*crowded[:2], separate])
 
     def test_genre_hints_require_a_supported_url_and_no_conflict(self):
         two = 'https://example.org/conflict'

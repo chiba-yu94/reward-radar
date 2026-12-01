@@ -12,6 +12,10 @@ on:
         description: Optional campaign names for a Japan-only editorial lookup (requires include_source_search)
         type: string
         default: ''
+      jp_only:
+        description: Benchmark normal Japan search only (requires include_source_search; no campaign names)
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -49,6 +53,7 @@ jobs:
           KAGGLE_DISCOVERY_TOKEN: ${{ secrets.KAGGLE_DISCOVERY_TOKEN }}
           FREEBIE_SOURCE_SEARCH_ENABLED: ${{ vars.FREEBIE_SOURCE_SEARCH_ENABLED == 'true' && github.run_attempt == 1 && (github.event_name == 'schedule' || inputs.include_source_search == true) }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FREEBIE_JP_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.jp_only == true }}
           FREEBIE_JP_SEARCH_FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.jp_search_focus || '' }}
         run: '"$RUNNER_TEMP/freebietrail-discovery/bin/python" -m radar.discovery'
       - name: Summarize sources and candidate counts
@@ -69,6 +74,8 @@ jobs:
                   print(f"\n### OpenAI web search · {search['status']} · {len(search['links'])} links")
                   for market, result in search.get('markets', {}).items():
                       print(f"- {market}: {result['status']} ({result.get('http_status', result.get('links', '—'))})")
+                  for market, urls in search.get('acquisition', {}).items():
+                      print(f"- {market}: {len(urls)} retrieved URLs before shortlist")
                   queue = data['search_review']
                   counts = ', '.join(f"{key}: {value}" for key, value in sorted(queue['by_genre'].items())) or 'none'
                   print(f"\n### Search leads pending editorial review · {len(queue['items'])}")

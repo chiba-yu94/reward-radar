@@ -33,14 +33,17 @@ def main():
     watch = read(ROOT / 'data/discovery-sources.json')
     report, state = collect(watch, reviewed, load_state(args.state), now,
                             kaggle_token=kaggle_token())
+    review_urls = known_urls(rows, sources, editorial)
     if os.environ.get('FREEBIE_SOURCE_SEARCH_ENABLED') == 'true':
         report['source_leads'] = discover_leads(os.environ.get('OPENAI_API_KEY'),
                                                {https_url(row['endpoint']).hostname for row in watch},
                                                now.astimezone(ZoneInfo('Asia/Tokyo')).date(),
-                                               jp_focus=os.environ.get('FREEBIE_JP_SEARCH_FOCUS') or None)
+                                               jp_focus=os.environ.get('FREEBIE_JP_SEARCH_FOCUS') or None,
+                                               jp_only=os.environ.get('FREEBIE_JP_ONLY') == 'true',
+                                               reviewed_urls=review_urls)
     report['search_review'] = review_queue(
         report.get('source_leads', {}).get('links', []),
-        known_urls(rows, sources, editorial) | {row['url'] for row in report['candidates']},
+        review_urls | {row['url'] for row in report['candidates']},
     )
     dump(args.output, report)
     dump(args.state, state)

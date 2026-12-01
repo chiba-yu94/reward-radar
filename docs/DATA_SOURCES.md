@@ -26,6 +26,9 @@ For each candidate, verify the organizer, original rules, all redirects, geograp
 
 ### Search result intake and local page preview
 
+The standard Japan search requests distinct monthly, quiz and trial-sample query families, then ranks source-backed giveaway hints ahead of general results. It compares exact URLs against the reviewed registry rather than banning an entire organizer domain. The private `source_leads.acquisition.JP` records up to 36 retrieved URLs before the six-item shortlist, along with whether each made the shortlist. An offline or live comparison can distinguish retrieval misses, shortlist misses and official-condition failures. Use `-f include_source_search=true -f jp_only=true` for just the normal Japan search without inserting known campaign names or touching the UK/US budgets. Neither the shortlist nor acquisition trace is a public data feed.
+
+
 For a one-off recheck, pass `-f include_source_search=true -f jp_search_focus='campaign names'` to `gh workflow run discovery.yml --ref main`. This searches Japan only (one API call, same per-request limit). It does not change the daily budget, bypass editorial review or publish anything. Inspect the raw `source_leads` for provenance even after an approved campaign is deduplicated from `search_review`.
 
 
