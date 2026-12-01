@@ -64,6 +64,11 @@ jobs:
                   print(f"\n### OpenAI web search · {search['status']} · {len(search['links'])} links")
                   for market, result in search.get('markets', {}).items():
                       print(f"- {market}: {result['status']} ({result.get('http_status', result.get('links', '—'))})")
+                  queue = data['search_review']
+                  counts = ', '.join(f"{key}: {value}" for key, value in sorted(queue['by_genre'].items())) or 'none'
+                  print(f"\n### Search leads pending editorial review · {len(queue['items'])}")
+                  print(f"Genre hints: {counts}. Known/overlapping: {queue['known']}. Duplicates: {queue['duplicates']}.")
+                  print("See discovery-candidates → search_review. Search output is not published.")
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

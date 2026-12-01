@@ -18,6 +18,13 @@ SOCIAL_DOMAINS = {'facebook.com', 'instagram.com', 'linkedin.com', 'reddit.com',
 
 def request_body(market, today, known_hosts):
     excluded = ', '.join(sorted(known_hosts))
+    goal = (
+        'Prioritize currently open giveaways explicitly open to residents of Japan, '
+        'with free entry, no purchase, no social account and a web form. '
+        'Do not use the Japan slots for hackathons or prize competitions judged on skill.'
+        if market == 'JP' else
+        'Look for free-entry giveaways, non-affiliate reward programs and skill competitions.'
+    )
     return json.dumps({
         'model': MODEL,
         'store': False,
@@ -32,10 +39,13 @@ def request_body(market, today, known_hosts):
                          'Use inline source citations for each candidate. Cite the announcement or rules page itself. '
                          'Prefer regional and little-covered organizers, and organizations hosting their own prize '
                          'competitions. Skip aggregators, social media, and contests without a clear entry or prize. '
-                         'Do not infer entrant eligibility from the organizer\'s country.'),
+                         'Do not infer entrant eligibility from the organizer\'s country. '
+                         'For each lead include a separate machine-readable line: '
+                         'LEAD<TAB>giveaway|skill-competition|reward-program<TAB>exact https URL '
+                         '(use literal tabs; choose one category; no Markdown on this line). '
+                         'Use only URLs supported by the search. If category is not clear, omit the line.'),
         'input': (f'Today is {today.isoformat()}. Find up to {MAX_LINKS} new campaign or competition leads in '
-                  f'{MARKETS[market]}. Look for free-entry sweepstakes, surveys with prizes, paid or prize-bearing '
-                  'AI and data competitions, and hackathons. Prioritize announcements published or updated since '
+                  f'{MARKETS[market]}. {goal} Prioritize announcements published or updated since '
                   f'{(today - timedelta(days=14)).isoformat()}, with entry reopening, upcoming, or still open. '
                   f'Skip already monitored domains: {excluded}. Briefly list only verifiable leads.'),
     }, ensure_ascii=False).encode()
@@ -90,6 +100,30 @@ def ranked_urls(output, searches, hosts):
     return urls
 
 
+def genre_hints(output, supported):
+    hints = {}
+    for item in output:
+        if item.get('type') != 'message' or item.get('role') != 'assistant':
+            continue
+        for part in item.get('content', []):
+            if part.get('type') != 'output_text':
+                continue
+            for line in part.get('text', '').splitlines():
+                fields = line.strip().split('\t')
+                if len(fields) != 3 or fields[0] != 'LEAD':
+                    continue
+                _, genre, raw = fields
+                if genre not in {'giveaway', 'skill-competition', 'reward-program'}:
+                    continue
+                try:
+                    url = https_url(raw)._replace(fragment='').geturl()
+                except ValueError:
+                    continue
+                if url in supported:
+                    hints.setdefault(url, set()).add(genre)
+    return {url: next(iter(genres)) for url, genres in hints.items() if len(genres) == 1}
+
+
 def discover_leads(token, known_hosts, today, *, send=post_response):
     if not token:
         return {'status': 'credentials-missing', 'links': []}
@@ -114,6 +148,7 @@ def discover_leads(token, known_hosts, today, *, send=post_response):
                                    'response_status': response_status}
                 continue
             market_urls = ranked_urls(output, searches, hosts)
+            hints = genre_hints(output, market_urls)
             usage = data.get('usage') or {}
             status = 'ok' if response_status == 'completed' or market_urls else 'incomplete'
             results[market] = {'status': status, 'links': len(market_urls), 'search_calls': len(searches),
@@ -121,7 +156,16 @@ def discover_leads(token, known_hosts, today, *, send=post_response):
                                **{key: usage[key] for key in ('input_tokens', 'output_tokens')
                                   if type(usage.get(key)) is int and usage[key] >= 0}}
             for url, basis in market_urls.items():
-                links.setdefault(url, {'url': url, 'market': market, 'status': 'review-source', 'basis': basis})
+                lead = {'url': url, 'market': market, 'status': 'review-source', 'basis': basis}
+                if url in hints:
+                    lead['genre'] = hints[url]
+                if url not in links:
+                    links[url] = lead
+                elif url in hints and links[url].get('genre') != hints[url]:
+                    if 'genre' not in links[url]:
+                        links[url]['genre'] = hints[url]
+                    else:
+                        links[url]['genre'] = 'unclassified'
         except UpstreamHTTPError as error:
             results[market] = {'status': 'http-error', 'http_status': error.status}
             if error.status in {400, 401, 402, 403, 404, 429}:

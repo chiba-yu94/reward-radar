@@ -52,7 +52,28 @@ try {
       }
     }
     await page.clock.setFixedTime(now);
+    await page.goto(`${origin}/${lang}/`);
+    const home = page.locator('[data-home-giveaways]');
+    const homeCards = home.locator('[data-record]');
+    const homeEmpty = page.locator('[data-home-giveaways-empty]');
+    assert.ok(await homeCards.count() > 3, 'Fixture needs a fourth giveaway');
+    assert.equal(await home.locator('[data-record]:visible').count(),3);
+    assert.equal(await homeEmpty.isVisible(),false);
+    const firstEnd = await homeCards.first().getAttribute('data-deadline');
+    await page.clock.setFixedTime(new Date(Date.parse(firstEnd)+1000));
+    await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+    assert.equal(await homeCards.first().isVisible(),false);
+    assert.equal(await homeCards.nth(3).isVisible(),true);
+    await page.clock.setFixedTime(new Date('2028-01-01T00:00:00Z'));
+    await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+    assert.equal(await home.isVisible(),false);
+    assert.equal(await homeEmpty.isVisible(),true);
+    assert.equal(await homeEmpty.locator('a').getAttribute('href'),`/${lang}/sweepstakes/`);
+    checks += 7;
+
+    await page.clock.setFixedTime(now);
     await page.goto(`${origin}/${lang}/opportunities/calbee-jagabee-2026/`);
+    assert.equal(await page.locator('#entry-steps').innerText(),copy[lang].drawEntrySteps);
     const related = page.locator('[aria-labelledby="related-listings"]');
     assert.equal(await related.isVisible(),true);
     await page.clock.setFixedTime(new Date('2026-12-01T05:00:00Z'));

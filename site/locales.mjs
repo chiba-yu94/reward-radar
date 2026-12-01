@@ -79,7 +79,7 @@ export const copy = {
     browse: '懸賞一覧を見る', allListings: '全件表示', checkMethod: '確認方法を見る', featured: '開催中の無料懸賞',
     featuredLead: '購入不要の懸賞を締切が近い順に紹介します。',
     browseSearch: 'キーワードで探す', advanced: '詳しい条件', activeFilters: '適用中の条件', results:'掲載結果', promotionalMarkets:'広告の対象地域',
-    closing: '締切が近い懸賞', recentEmpty: '直近30日間の新着はありません。',
+    closing: '締切が近い懸賞', homeGiveawaysEmpty: '現在、トップに表示できる締切付きの懸賞はありません。最新の掲載は一覧で確認できます。', drawEntrySteps: '応募手順・注意点', recentEmpty: '直近30日間の新着はありません。',
     trail: '応募までの3ステップ', trailSteps: ['受け取れる特典と必要な費用を見る', '対象地域・応募期限・必要なアカウントを確かめる', '主催者の公式ページで最新条件を読んで応募する'],
     rewardSummary: '受け取れるもの', entryRequirements: '参加に必要なこと', officialSources: '公式情報と確認日',
     sponsoredLabel: '広告・PR', taskRewards: 'タスク報酬',
@@ -140,8 +140,9 @@ export const copy = {
         ['SaaS 提携の比較', '消費者向け特典と分け、手数料体系、料率、継続期間、受取基準、申請・宣伝条件を示します。体系ごとに分け、公開料率と継続期間を優先します。広告リンクの有無は掲載順に影響しません。'],
       ],
       about: [
-        ['運営目的', '懸賞や特典の参加条件をまとめています。運営収益は個人ゲーム開発に充てます。'],
-        ['情報の確認', '提供元の公式資料を参照し、参加条件を日本語と英語で要約します。確認日を掲載し、誤りや条件変更の連絡を受け付けます。'],
+        ['運営目的', '個人で運営し、懸賞や特典の応募資格・費用・締切を比べられるようにまとめています。運営収益は個人ゲーム開発に充てます。'],
+        ['情報の確認', '主催者の公式資料をもとに、応募資格、参加費、登録やSNSの要否、賞品の受け取り条件を確認します。根拠を確認できない条件は未確認と表示し、応募対象地域と配送先を区別します。'],
+        ['締切と更新', '確認日を掲載し、30日以上経過した情報には再確認を促す表示を出します。締切を過ぎた募集は受付中の一覧から外します。誤りや条件変更の連絡も受け付けます。'],
       ],
       contact: [['掲載内容を知らせる', '案件名、該当するページ、公式情報へのリンクをメールに添えてください。本人確認書類、決済情報、パスワードは送らないでください。']],
       privacy: [
@@ -231,7 +232,7 @@ export const copy = {
     browse: 'Browse giveaways', allListings: 'All listings', checkMethod: 'How we verify listings', featured: 'Free giveaways open now',
     featuredLead: 'Browse giveaways that require no purchase, starting with the soonest deadlines.',
     browseSearch: 'Search listings', advanced: 'Filter options', activeFilters: 'Active filters', results:'Listing results', promotionalMarkets:'Ad markets',
-    closing: 'Closing soon', recentEmpty: 'No new listings in the last 30 days.',
+    closing: 'Closing soon', homeGiveawaysEmpty: 'There are no featured giveaways with a deadline right now. Check the directory for the latest listings.', drawEntrySteps: 'How to enter and what to check', recentEmpty: 'No new listings in the last 30 days.',
     trail: 'From listing to entry', trailSteps: ['See what you could receive and what it costs', 'Check location, deadline and account requirements', 'Read the current rules and enter on the official site'],
     rewardSummary: 'What you could receive', entryRequirements: 'What you need to participate', officialSources: 'Official sources and verification',
     sponsoredLabel: 'Advertisement', taskRewards: 'Task rewards',
@@ -293,8 +294,9 @@ export const copy = {
         ['SaaS affiliate programs', 'Affiliate programs have their own directory with commission structure, rate, term, payment threshold and promotional conditions. Programs are grouped by commission structure, then compared using the published rate and term. Affiliate links do not affect order.'],
       ],
       about: [
-        ['About this directory', 'Freebie Trail summarizes entry requirements for giveaways and rewards. Operating proceeds support independent game development.'],
-        ['How we check listings', 'We use official materials and summarize participation terms in both languages. Every listing shows its last review date. We welcome corrections when conditions change.'],
+        ['About this directory', 'Freebie Trail is independently run. It helps readers compare eligibility, costs and deadlines for giveaways and rewards. Operating proceeds support independent game development.'],
+        ['How we check listings', 'We use official organizer materials to check eligibility, costs, account or social media requirements, and prize claims. We mark terms we cannot verify and distinguish entrant residence from prize delivery.'],
+        ['Deadlines and updates', 'Each listing shows when it was checked. After 30 days, we prompt readers to confirm current terms. Listings past their deadline are removed from the open directory. We welcome corrections when terms change.'],
       ],
       contact: [['Report a listing', 'Include the listing name, its Freebie Trail URL and a link to the official information. Please keep passwords, payment information and identity documents out of your email.']],
       privacy: [

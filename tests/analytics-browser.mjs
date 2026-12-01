@@ -239,6 +239,9 @@ try {
 
     }
 
+    // The site fixture is built for November 8. Keep the browser on the
+    // same date so the expired real campaign cannot break a synthetic test.
+    await page.clock.setFixedTime(new Date('2026-11-08T12:00:00Z'));
     await page.goto(origin + '/' + lang + '/');
     const placement = page.locator('[data-analytics-affiliate="hapitas-referral"]');
     if (!await placement.count()) {
