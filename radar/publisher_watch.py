@@ -8,7 +8,7 @@ from urllib.robotparser import RobotFileParser
 from zoneinfo import ZoneInfo
 
 from .discovery_watch import HINT, HTML_TYPES, Page, campaign_url, compact, get, sha
-from .net import fetch_document, https_url
+from .net import UpstreamHTTPError, fetch_document, https_url
 from .pipeline import require, stamp, utc
 from .search_intake import known_urls, url_key
 
@@ -115,6 +115,30 @@ def monthly_record(source, body, now, old):
             'year_inferred': bool(inferred), 'signature': signature}
 
 
+ERROR_REASON = {
+    'DNS contains a prohibited address': 'dns-rejected',
+    'Redirect requires review': 'redirect-unreviewed',
+    'Unexpected content type': 'content-type',
+    'Response too large': 'response-limit',
+    'Unverified robots directives': 'robots-unverified',
+    'Applicable robots pattern needs review': 'robots-pattern-unreviewed',
+    'Empty publisher page': 'page-empty',
+    'Monthly date or prize evidence is ambiguous': 'monthly-evidence-ambiguous',
+    'Missing prize evidence': 'monthly-prize-missing',
+    'Monthly year not established': 'monthly-year-unresolved',
+    'Invalid monthly dates': 'monthly-dates-invalid',
+}
+
+
+def failure(stage, exc):
+    result = {'status': 'failed', 'stage': stage, 'error_type': type(exc).__name__}
+    if isinstance(exc, UpstreamHTTPError):
+        result['http_status'] = exc.status
+    elif type(exc) is ValueError and str(exc) in ERROR_REASON:
+        result['reason'] = ERROR_REASON[str(exc)]
+    return result
+
+
 def build_publisher_report(config, rows, sources, editorial, publication_log, previous, now, *, fetch=fetch_document):
     for entry in config:
         require(entry['mode'] in ('monthly', 'index', 'review-needed'), 'Unknown publisher watch mode')
@@ -136,13 +160,17 @@ def build_publisher_report(config, rows, sources, editorial, publication_log, pr
     for src in monitored:
         url = src['endpoint']
         count = 0
+        stage = 'review'
         try:
             require(date.fromisoformat(src['reviewed_on']) <= now.astimezone(TOKYO).date(),
                     'Publisher review date is unavailable or future-dated')
+            stage = 'robots'
             if not allowed(fetch, src):
                 status[url] = {'status': 'robots-disallowed'}
                 continue
+            stage = 'page-fetch'
             page = Page(get(fetch, url, HTML_TYPES, limit=400_000))
+            stage = 'page-parse'
             require(bool(page.body), 'Empty publisher page')
             if src['mode'] == 'monthly':
                 observed = monthly_record(src, page.body, now, stored.get(url))
@@ -185,7 +213,7 @@ def build_publisher_report(config, rows, sources, editorial, publication_log, pr
                 disposition = 'candidates' if count else 'no-new-matching-link'
             status[url] = {'status': 'ok', 'disposition': disposition, 'candidates': count}
         except ERRORS as exc:
-            status[url] = {'status': 'failed', 'error_type': type(exc).__name__}
+            status[url] = failure(stage, exc)
     for src in config:
         item = roster.setdefault(publisher_key(src['provider']),
             {'provider': src['provider'], 'published_listings': [], 'official_hosts': []})
