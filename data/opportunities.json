@@ -2637,7 +2637,7 @@
     "description_en": "Choose one of ten toys. Each toy has five winners, for 50 winners overall.",
     "eligibility_ja": "日本国内にお住まいの方。16歳未満は保護者の同意が必要です。賞品発送は国内のみ。",
     "eligibility_en": "Open to Japan residents; entrants under 16 need a guardian’s permission. Prizes ship within Japan only.",
-    "prize_category": "collectibles",
+    "prize_category": "other",
     "entry": {
       "registration": "none",
       "application": [
