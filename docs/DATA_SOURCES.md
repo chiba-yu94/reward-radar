@@ -85,6 +85,15 @@ The `source_url` in each guide links to the primary reference shown on the artic
 - Invalid entry patterns use `pilkul-aginglife-monitor-2026` for duplicate channels, `obu-city-quiz-november-2026` for collection and residency, and `stanley-review-november-2026` for entry limits. The postal deadline advice follows [Japan Post’s postmark FAQ](https://www.post.japanpost.jp/question/707.html).
 - Social entry examples use `saitama-seasonal-produce-2026`, `twinkii-high-score-contest-3`, and `calbee-jagabee-2026`. See also [X post visibility](https://help.x.com/en/safety-and-security/public-and-protected-posts), [X direct messages](https://help.x.com/en/using-x/direct-message-faqs), [X account security](https://help.x.com/en/safety-and-security/account-security-tips), and [Japan’s National Consumer Affairs Center advice on unexpected prize messages](https://www.kokusen.go.jp/t_box/data/t_box-faq_qa2020_16.html).
 - Survey and task examples use `infoq`, `rakuten-insight`, `prolific`, and `freecash`. The guide uses the payout stages from Prolific’s official help and the comparison rules in [Ranking method](RANKING_METHOD.md).
+- `sweepstakes-prize-tax-basics` follows the National Tax Agency Tax Answers [No.1490 occasional income](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1490.htm) and [No.1900 salaried workers who must file](https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1900.htm), both read on 2026-12-02 (laws as of 2026-04-01). The ¥1,000,000 example is a labeled hypothetical.
+- `open-vs-closed-sweepstakes` follows the Consumer Affairs Agency [overview of premium regulations](https://www.caa.go.jp/policies/policy/representation/fair_labeling/premium_regulation/) for the caps on general draws, joint draws and premiums for all buyers, and for the open-sweepstakes exception. "Closed sweepstakes" is described as common usage, not a statutory term.
+- `winner-notification-scams` follows National Consumer Affairs Center [Mimamori Shinsen Joho No.440](https://www.kokusen.go.jp/mimamori/pdf/shinsen_FY2022all.pdf) and the Council of Anti-Phishing Japan [consumer page on phishing](https://www.antiphishing.jp/consumer/abt_phishing.html). The card-company advice comes from the council’s [2026-11-18 notice](https://www.antiphishing.jp/news/info/20261118.html).
+- `personal-data-in-sweepstakes-entries` follows Personal Information Protection Commission [FAQ Q4-17](https://www.ppc.go.jp/all_faq_index/faq1-q4-17/). It reads a business-facing FAQ from the entrant’s side.
+- `social-entry-posts-and-ad-disclosure` follows the Consumer Affairs Agency [stealth marketing page](https://www.caa.go.jp/policies/policy/representation/fair_labeling/stealth_marketing/). It does not interpret how an individual entry post is classified.
+
+### Listing reading notes
+
+The "What to check before you enter" block and the related-guide links on sweepstakes details are generated from reviewed fields of the same record (expense, application operations, SNS requirement, deadline and winner data). They add no facts. A guide link renders only when that guide is approved for the page language.
 
 ## Application effort
 
