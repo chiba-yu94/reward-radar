@@ -100,6 +100,12 @@ const alternates = (page, locales = languages) => locales.length < 2 ? [] : [
   ...locales.map(lang => [lang, url(lang,page)]), ['x-default', page ? url('en',page) : '/'],
 ];
 const detail = (lang, row) => url(lang, 'opportunities/' + row.id);
+const guidesFor = lang => editorial.guides.filter(entry => entry.locales.includes(lang));
+const guideLink = (lang, id) => {
+  const guide = guidesFor(lang).find(entry => entry.id === id);
+  return guide ? `<a href="${url(lang,'guides/' + id)}">${escape(guide.copy[lang].title)}</a>` : '';
+};
+const jsonLd = data => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g,'\\u003c')}</script>`;
 function eligibilityTranslation(lang,key) {
   const other = lang === 'ja' ? 'en' : 'ja';
   return `<a href="${url(other,key)}" hreflang="${other}">${e(copy[lang].eligibilityTranslation)}</a>`;
@@ -184,6 +190,7 @@ function layout(lang, page, title, description, content, indexable, mastheadCont
   const hasTranslation = locales.includes(other);
   const switcher = `<a class="language" aria-label="${e(hasTranslation ? t.switchLanguage : t.otherHome)}" href="${url(other, hasTranslation ? page : '')}" lang="${other}"${hasTranslation ? ` hreflang="${other}"` : ''}>${t.otherLanguage}</a>`;
   const links = keys => keys.map(key => `<a href="${url(lang, key)}"${key === page ? ' aria-current="page"' : ''}>${e(key === 'opportunities' ? t.allListings : key === 'sweepstakes' && lang === 'en' ? 'Giveaways' : key === 'international' && lang === 'en' ? 'International' : t.pages[key][0])}</a>`).join('');
+  const mainNav = guideLocales.includes(lang) ? [...primary,'guides'] : primary;
   const name = e(t.copyright);
   const fullTitle = e(page ? title + ' | ' + t.copyright : t.copyright + ' · ' + title);
   if (indexable) maps.push({path:current, page, locales});
@@ -205,7 +212,7 @@ ${iconLinks}<link rel="stylesheet" href="/assets/style.css">
 ${consent ? '<script type="module" src="/assets/analytics.mjs"></script>' : ''}</head>
 <body><a class="skip" href="#main">${t.skip}</a><header class="masthead"><div class="wrap header-inner${mastheadControl ? ' header-inner--residence' : ''}">
 <a href="${url(lang)}" class="brand">${brand(t.copyright)}</a>${switcher}${mastheadControl}
-<nav class="desktop-nav" aria-label="${e(t.navigation)}">${links(primary)}</nav><details class="site-menu"><summary>${t.menu}</summary><nav aria-label="${e(t.navigation)}">${links(primary)}</nav></details></div></header>
+<nav class="desktop-nav" aria-label="${e(t.navigation)}">${links(mainNav)}</nav><details class="site-menu"><summary>${t.menu}</summary><nav aria-label="${e(t.navigation)}">${links(mainNav)}</nav></details></div></header>
 ${consent?.panel || ''}
 <main id="main" class="wrap"${page === '' ? ' itemscope itemtype="https://schema.org/WebSite"' : ''}>
 ${page === '' ? `<meta itemprop="name" content="${name}"><meta itemprop="url" content="${origin.origin}${current}"><meta itemprop="inLanguage" content="${lang}">
@@ -479,6 +486,54 @@ function rewardsGuideLink(lang) {
   return `<p class="small rewards-cross-link"><a href="${url(lang,'rewards')}#rewards-comparison">${e(copy[lang].rewardsGuide.link)}</a></p>`;
 }
 
+const platformName = code => ({x:'X', instagram:'Instagram', facebook:'Facebook', line:'LINE', tiktok:'TikTok', youtube:'YouTube'})[code] || code;
+
+// Reading aids are derived only from the reviewed fields of the listing, so they never add unverified claims.
+function readingNotes(lang, row) {
+  if (row.category !== 'sweepstakes' || taskService(row) || row.commission) return '';
+  const t = copy[lang];
+  const r = t.reading;
+  const app = row.application;
+  const items = [];
+  if (row.required_expense.kind === 'free') items.push(e(r.free));
+  if (app?.operations?.length) {
+    const names = app.operations.map(item => t.application.names[item]).filter(Boolean);
+    if (names.length) items.push(e(r.operations.replace('{count}', app.step_count ?? names.length).replace('{operations}', names.join(' → '))));
+  }
+  if (typeof app?.sns_required === 'boolean') {
+    const platforms = (app.platforms || []).map(platformName).join(lang === 'ja' ? '、' : ', ') || 'SNS';
+    items.push(e(app.sns_required ? r.snsRequired.replace('{platforms}', platforms) : r.snsNone));
+  }
+  if (row.deadline) {
+    items.push(row.deadline_date_only ? e(r.deadlineDate) : r.deadlineTime.split('{deadline}').map(e).join(deadlineText(row,lang)));
+  }
+  if (row.certainty === 'chance' && Array.isArray(row.entry.winner)) {
+    items.push(row.entry.winner.length
+      ? r.winner.split('{fields}').map(e).join(personalFields(row.entry.winner,lang))
+      : e(r.winnerNone));
+  }
+  if (['easy','standard','hard'].includes(app?.difficulty)) {
+    const ranking = `<a href="${url(lang,'ranking')}">${e(t.pages.ranking[0])}</a>`;
+    items.push(r.difficulty.replace('{level}',t.application[app.difficulty]).split('{ranking}').map(e).join(ranking));
+  }
+  if (!items.length) return '';
+  return `<section class="reading-notes" aria-labelledby="reading-notes"><h2 id="reading-notes">${e(r.title)}</h2>
+<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul><p class="small">${e(r.source)}</p></section>`;
+}
+
+function relatedGuides(lang, row) {
+  if (taskService(row) || row.commission) return '';
+  const ids = row.category === 'sweepstakes'
+    ? ['how-to-read-giveaway-terms','invalid-entry-patterns',
+      ...(row.application?.sns_required === true ? ['social-giveaway-checklist','social-entry-posts-and-ad-disclosure'] : ['open-vs-closed-sweepstakes']),
+      'personal-data-in-sweepstakes-entries','winner-notification-scams',
+      ...(row.prize_category === 'cash-gift' ? ['sweepstakes-prize-tax-basics'] : [])]
+    : ['survey-task-rewards-guide','personal-data-in-sweepstakes-entries','winner-notification-scams'];
+  const links = ids.map(id => guideLink(lang,id)).filter(Boolean);
+  return links.length ? `<section class="sources" aria-labelledby="related-guides"><h2 id="related-guides">${e(copy[lang].guideExtras.related)}</h2>
+<ul class="source-links">${links.map(link => `<li>${link}</li>`).join('')}</ul></section>` : '';
+}
+
 function details(lang, row, calendar) {
   const t = copy[lang];
   const sponsored = taskService(row);
@@ -536,8 +591,10 @@ ${row.service_countries?.length > 4 ? `<details class="country-details"><summary
 ${risks.length ? `<ul>${risks.map(flag => `<li>${e(t.risks[flag])}</li>`).join('')}</ul>` : ''}
 ${sponsored ? `<p>${t.freecashPayout}</p><details class="country-details"><summary>${t.markets}</summary><p>${e(promotionText(row,lang))}</p><p>${t.freecashRestrictions}</p></details>` : Array.isArray(row.eligible_countries) && row.eligible_countries.length > 4 ? `<details class="country-details"><summary>${t.countries}</summary><p>${e(countryText(row,lang))}</p></details>` : ''}
 ${terms ? `<h2>${t.commission}</h2>${terms}` : ''}</section></div>
+${readingNotes(lang,row)}
 <section class="sources" id="official-sources"><h2>${t.officialSources}</h2><p class="stamp">${t.checked} · ${time(row.last_checked_at,lang,true)} · ${elapsed(row,lang)}</p>
 <ul class="source-links">${links.map(link => `<li><a href="${e(link)}" target="_blank" rel="noopener noreferrer">${e(sourceLabel(link,row,t))}</a></li>`).join('')}</ul></section>
+${relatedGuides(lang,row)}
 ${related.length ? `<section class="sources" aria-labelledby="related-listings"><h2 id="related-listings">${e(t.relatedListings)}</h2>
 <ul class="source-links" data-expiry-list>${related.map(candidate => `<li ${listingExpiry(candidate)}><a href="${detail(lang,candidate)}">${e(candidate['title_' + lang])}</a></li>`).join('')}</ul></section>` : ''}
 <p><a class="text-link" href="${url(lang,'opportunities')}">${e(t.back)}</a>
@@ -639,6 +696,13 @@ ${active ? `<div ${expiry(entry)} data-quest-listing><p><a href="${e(entry.offic
 ${related.length ? `<section data-expiry-section><h2>${e(q.browse.related)}</h2><ul data-expiry-list>${related.map(other => `<li ${expiry(other)}>${link('opportunities/' + other.id,other.copy[lang].title)}</li>`).join('')}</ul></section>` : ''}
 <p>${[link('opportunities',q.browse.back),guidesLink].filter(Boolean).join(' · ')}</p></article>`, active, '', entry.locales);
   }
+  const moreGuides = current => {
+    const others = guides.filter(entry => entry.id !== current.id);
+    const start = guides.findIndex(entry => entry.id === current.id);
+    const next = others.slice(start).concat(others.slice(0,start)).slice(0,4);
+    return next.length ? `<section class="related-guides" aria-labelledby="more-guides"><h2 id="more-guides">${e(t.guideExtras.more)}</h2>
+<ul class="source-links">${next.map(entry => `<li>${link('guides/' + entry.id,entry.copy[lang].title)}</li>`).join('')}</ul></section>\n` : '';
+  };
   for (const entry of guides) {
     const content = entry.copy[lang];
     const image = entry.image;
@@ -648,7 +712,16 @@ ${image ? `<img class="guide-hero" src="/assets/guides/${e(image.file)}" alt="${
 ${content.sections.map(([heading,body]) => `<section><h2>${e(heading)}</h2><p>${e(body)}</p></section>`).join('')}
 <p class="stamp">${e(t.checked)} · ${time(entry.last_checked_at,lang,false,'Asia/Tokyo')}</p>
 <p><a href="${e(entry.source_url)}" rel="noopener noreferrer">${e(content.source_label)}</a></p>
-<p>${link('opportunities')}</p></article>`, true, '', entry.locales);
+${moreGuides(entry)}<p>${[link('sweepstakes',t.guideExtras.browse),link('opportunities')].join(' · ')}</p>
+${jsonLd({
+  '@context':'https://schema.org', '@type':'Article', headline:content.title, description:content.description, inLanguage:lang,
+  datePublished:entry.published_at || entry.last_checked_at, dateModified:entry.last_checked_at,
+  mainEntityOfPage:origin.origin + url(lang,'guides/' + entry.id),
+  ...(image ? {image:origin.origin + '/assets/guides/' + image.file} : {}),
+  author:{'@type':'Organization', name:t.copyright, url:origin.origin + url(lang)},
+  publisher:{'@type':'Organization', name:t.copyright, url:origin.origin + url(lang)},
+  citation:entry.source_url,
+})}</article>`, true, '', entry.locales);
   }
 }
 
@@ -671,6 +744,9 @@ for (const lang of languages) {
 <p class="tag">${t.hapitas.label}</p><h2>${t.hapitas.title}</h2><p>${t.hapitas.body}</p>
 ${external(hapitasUrl,t.hapitas.cta,'affiliate_click')}
 <p><a href="https://hapitas.jp/special/referral202611" rel="noopener noreferrer">${t.hapitas.terms}</a> · ${t.hapitas.deadline} ${time('2026-11-30T14:59:00Z',lang,true)}</p></aside>` : '';
+  const homeGuides = guidesFor(lang).slice(0,6);
+  const guidesPreview = homeGuides.length ? `<section class="section" aria-labelledby="home-guides"><div class="section-heading"><h2 id="home-guides"><a href="${url(lang,'guides')}">${e(t.pages.guides[0])}</a></h2><p>${e(t.guideExtras.homeLead)}</p></div>
+<ul class="giveaway-list">${homeGuides.map(entry => `<li><h3><a href="${url(lang,'guides/' + entry.id)}">${e(entry.copy[lang].title)}</a></h3><p>${e(entry.copy[lang].description)}</p></li>`).join('')}</ul></section>` : '';
   const rewardsPreview = `<section class="section"><div class="section-heading"><h2><a href="${url(lang,'rewards')}#rewards-comparison">${t.pages.rewards[0]}</a></h2><p>${t.rewardsLead}</p></div><div class="cards">${['freecash','infoq','rakuten-insight','research-panel','prolific'].map(id => rewardRows.find(row => row.id === id)).filter(Boolean).map(row => card(row,lang)).join('')}</div></section>`;
   await page(lang,'',t.tagline,t.lead,`<section class="hero"><div class="hero-copy"><p class="eyebrow">${t.cap}</p><h1>${t.tagline}</h1><p class="lead">${t.lead}</p>
 <form class="home-search" role="search" action="${url(lang,'opportunities')}" method="get"><label class="sr-only" for="home-query">${t.search}</label><input id="home-query" type="search" name="q" maxlength="150" placeholder="${e(t.placeholder)}"><button type="submit">${t.searchSubmit}</button></form>
@@ -678,7 +754,7 @@ ${external(hapitasUrl,t.hapitas.cta,'affiliate_click')}
 <section class="section featured"><div class="section-heading"><h2>${t.closing}</h2><a href="${url(lang,'sweepstakes')}">${t.browse} →</a></div>
 <div class="cards" data-expiry-list data-expiry-limit="${featuredLimit}"${featured.length ? '' : ' hidden'}>${featured.map((row,index) => card(row,lang,'',index >= featuredLimit)).join('')}</div>
 <p class="notice" data-expiry-empty${featured.length ? ' hidden' : ''}>${e(t.homeGiveawaysEmpty)} <a href="${url(lang,'sweepstakes')}">${e(t.browse)} →</a></p></section>
-${genreLinks(lang,consumer)}${rewardsPreview}${hapitasAd}`);
+${genreLinks(lang,consumer)}${rewardsPreview}${guidesPreview}${hapitasAd}`);
   await page(lang,'recent',...t.pages.recent,`<header class="intro"><h1>${e(t.pages.recent[0])}</h1><p class="lead">${e(t.pages.recent[1])}</p>
 <a class="text-link" href="${feedPath(lang)}">${e(t.rss.subscribe)}</a></header>
 <ul class="recent-list" data-expiry-list${recent.length ? '' : ' hidden'}>${recent.map(row => `<li ${listingExpiry(row)}><a href="${detail(lang,row)}">${e(row['title_' + lang])}</a>

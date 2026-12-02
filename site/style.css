@@ -249,3 +249,9 @@ html[lang="en"] .masthead-residence { width:6.5rem; padding-left:.3rem; }
 .task-card .card-disclosure { margin:.5rem 0 0; font-size:.8rem; }
 
 [data-archive] { margin-top: 1rem; }
+.reading-notes { margin-top:1.75rem; background:var(--surface); border-left:3px solid var(--muted); padding:.25rem 1rem .75rem; }
+.reading-notes h2 { margin-top:.75rem; }
+.reading-notes ul { margin:.5rem 0; padding-left:1.25rem; }
+.reading-notes li { margin:.4rem 0; overflow-wrap:anywhere; }
+.related-guides { margin-top:1.75rem; border-top:1px solid var(--line); }
+.related-guides h2 { margin-top:1rem; }

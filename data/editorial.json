@@ -323,6 +323,171 @@
           ]
         }
       }
+    },
+    {
+      "id": "sweepstakes-prize-tax-basics",
+      "status": "approved",
+      "source_url": "https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1490.htm",
+      "last_checked_at": "2026-12-02T05:40:00Z",
+      "published_at": "2026-12-02T05:40:00Z",
+      "copy": {
+        "ja": {
+          "title": "懸賞で当たった賞金・賞品と税金の基本",
+          "description": "懸賞の賞金品は「一時所得」に分類されます。計算式、特別控除50万円、会社員の確定申告の目安を、国税庁の説明で整理します。",
+          "source_label": "国税庁 タックスアンサー No.1490「一時所得」",
+          "sections": [
+            ["懸賞の賞金品は「一時所得」に分類される", "国税庁のNo.1490は、一時所得を「営利を目的とする継続的行為から生じた所得以外の所得で、労務や役務の対価、資産の譲渡の対価にあたらない一時の所得」と説明しています。例として挙がっているものの一つが「懸賞や福引きの賞金品（業務に関して受けるものを除く）」です。個人が応募して当たった賞金や賞品がこの考え方に当てはまります。仕事に関係して受け取る場合は「業務に関して受けるもの」に当たる可能性があり、扱いが変わるため、税務署か税理士に確認してください。"],
+            ["一時所得の金額は、この式で計算する", "国税庁の計算式は「総収入金額 − 収入を得るために支出した金額 − 特別控除額（最高50万円）＝ 一時所得の金額」です。引ける支出は、その収入を生じた行為のため、またはその収入を生じた原因の発生に伴って直接要した金額に限られます。何が直接要した金額に当たるかは個別に判断されるので、迷う場合は領収書を残したうえで税務署に確認します。たとえば当選した金額が100万円で、直接要した費用がない場合は、100万円 − 0円 − 50万円で50万円が一時所得の金額です。この数字は計算の流れを示す仮定の例です。"],
+            ["税額の計算に入るのは、所得金額の2分の1", "一時所得は、計算した金額の2分の1を給与所得などの他の所得の金額と合計して総所得金額を求め、そこから税額を計算します。先ほどの例なら、50万円の2分の1にあたる25万円が合計に加わります。賞金品の合計が特別控除の範囲に収まり、計算結果がプラスにならなければ、その分の一時所得の金額は生じません。一時所得に当たるものが同じ年に複数あるときは、特別控除が最高50万円という上限の中で計算します。国税庁の例示には、競馬や競輪の払戻金、生命保険の一時金なども一時所得として挙がっています。"],
+            ["会社員は「20万円」の目安を確認する", "国税庁のNo.1900は、給与を1か所から受け、その全部が源泉徴収の対象になる場合、給与所得と退職所得を除く各種の所得金額の合計が20万円を超える人は確定申告が必要だと説明しています。給与を2か所以上から受けている場合など、別の条件が適用されるケースもあります。ここで比べるのは収入ではなく、計算後の「所得金額」です。一時所得の金額をどの段階で数えるかなど細かい扱いは、国税庁の案内か税務署で確認してください。確定申告をすれば税金が還付される人は、この説明の対象から除かれています。"],
+            ["例外と、相談できる場所", "国税庁のNo.1490には、懸賞金付預貯金等の懸賞金等は20.315％（所得税および復興特別所得税15.315％、地方税5％）の源泉分離課税が適用され、確定申告を行うことはできない、という例外が書かれています。申告が必要な場合は、国税庁の確定申告書等作成コーナーで画面の案内に沿って作成できます。このガイドは一般的な説明で、個別の税務判断ではありません。国税庁のページは令和8年4月1日現在の法令等に基づいています。金額が大きい場合や判断に迷う場合は、税務署の相談窓口か税理士に相談してください。"]
+          ]
+        },
+        "en": {
+          "title": "Taxes on sweepstakes prizes: the basics",
+          "description": "Sweepstakes prizes are classed as occasional income in Japan. This guide walks through the formula, the ¥500,000 special deduction and the rule of thumb for salaried workers, using National Tax Agency pages.",
+          "source_label": "National Tax Agency Tax Answer No.1490, occasional income (Japanese)",
+          "sections": [
+            ["Sweepstakes prizes count as occasional income", "National Tax Agency (NTA) Tax Answer No.1490 describes occasional income as income that does not come from a continuing profit-making activity and is not payment for labor, services or the transfer of assets. One of its examples is prizes and rewards from sweepstakes or lotteries, excluding those received in connection with business. A prize you won as an individual fits that description. If you received it through your work, it may count as business-related and be treated differently, so ask your tax office or a tax accountant."],
+            ["How the amount of occasional income is calculated", "The NTA formula is total income minus the amount spent to earn it, minus a special deduction of up to ¥500,000. Only costs directly required for the act that produced the income, or directly caused by it, can be subtracted. Whether a cost qualifies is judged case by case. If you are unsure, keep receipts and ask your tax office. For example, if you win ¥1,000,000 and have no direct costs, the calculation is ¥1,000,000 − ¥0 − ¥500,000, which gives ¥500,000. This figure is a hypothetical example of how the formula works."],
+            ["Only half of the amount enters your tax calculation", "For occasional income, half of the calculated amount is added to other income such as salary to get your total income, and tax is calculated from that. In the example above, half of ¥500,000, or ¥250,000, would be added. If your prizes fall within the special deduction and the result is not positive, no occasional income arises from them. When several items of occasional income arise in the same year, the special deduction of up to ¥500,000 is applied within that limit. The NTA’s examples also list racing payouts and life insurance lump sums as occasional income."],
+            ["Salaried workers: check the ¥200,000 rule of thumb", "NTA Tax Answer No.1900 says that if you are paid by one employer and all of your salary is subject to withholding, you must file a return when your other income, excluding salary and retirement income, totals more than ¥200,000. Different conditions can apply if you are paid by two or more employers. The figure to compare is income after calculation, not the gross amount you received. For details such as how occasional income is counted, check the NTA guidance or ask your tax office. People who would receive a refund by filing are excluded from that explanation."],
+            ["Exceptions, and where to ask", "NTA No.1490 notes an exception: prizes attached to deposit accounts and similar products are subject to separate withholding tax at 20.315% (15.315% national tax including the reconstruction surtax, plus 5% local tax), and you cannot file a return for them. If you do need to file, the NTA’s online return preparation corner walks you through it. This guide is a general explanation, not individual tax advice. The NTA page reflects laws as of April 1, 2026. For large prizes or any doubt, contact your tax office’s consultation desk or a tax accountant."]
+          ]
+        }
+      }
+    },
+    {
+      "id": "open-vs-closed-sweepstakes",
+      "status": "approved",
+      "source_url": "https://www.caa.go.jp/policies/policy/representation/fair_labeling/premium_regulation/",
+      "last_checked_at": "2026-12-02T05:40:00Z",
+      "published_at": "2026-12-02T05:40:00Z",
+      "copy": {
+        "ja": {
+          "title": "オープン懸賞と、購入が条件の懸賞の違い",
+          "description": "購入や来店を条件にしない「オープン懸賞」には景品の上限額がなく、購入が条件の懸賞には上限があります。消費者庁の説明で、その仕組みと応募者への影響を整理します。",
+          "source_label": "消費者庁「景品規制の概要」",
+          "sections": [
+            ["景品規制の対象は「取引に付随する」景品", "消費者庁の説明では、商品・サービスの利用者や来店者を対象に金品等を提供する場合は「取引に付随」して提供するものとみなされ、景品表示法の景品規制の対象になります。購入やサービスの利用と引き換えに応募資格が生まれる懸賞が、この規制の対象です。規制には、一般懸賞、共同懸賞、総付景品（もれなく提供するもの）の3種類があり、それぞれ提供できる景品類の限度額が定められています。"],
+            ["購入が条件の懸賞には、賞品の上限がある", "一般懸賞の限度額は、懸賞による取引価額が5,000円未満なら取引価額の20倍、5,000円以上なら10万円です。懸賞に係る売上予定総額の2％という総額の上限もあります。抽選券やじゃんけん、クイズの正誤、競技の優劣などで提供するものがこれに当たります。複数の事業者が参加する共同懸賞は、取引価額にかかわらず最高30万円、総額は売上予定総額の3％です。もれなく提供する総付景品は、取引価額が1,000円未満なら200円、1,000円以上なら取引価額の10分の2が上限とされています。"],
+            ["オープン懸賞は、景品規制の対象外", "消費者庁は、新聞、テレビ、雑誌、ウェブサイトなどで企画内容を広く告知し、商品・サービスの購入や来店を条件とせず、郵便はがき、ファクシミリ、ウェブサイト、電子メール等で申し込め、抽選で金品等が提供される企画には景品規制は適用されないと説明しています。こうした企画は一般に「オープン懸賞」と呼ばれます。オープン懸賞で提供できる金品等は、以前は最高1000万円とされていましたが、平成18年4月に規制が撤廃され、現在は具体的な上限額の定めがありません。"],
+            ["応募する人にとって、何が変わるのか", "購入が条件の懸賞では、法令上の上限があるため、賞品の金額にも上限が生じます。購入や来店が条件にならないオープン懸賞には、この上限がありません。なお、購入が条件の懸賞を指す「クローズド懸賞」という呼び方は一般に使われている言葉で、消費者庁の説明に出てくる用語ではありません。応募前に見るべきなのは、名前よりも要項です。購入やレシートの提出が応募条件に入っているかどうかを、要項の応募資格と応募方法の欄で確認します。"],
+            ["「購入不要」でも条件がないわけではない", "購入が不要でも、無料の会員登録、アンケートへの回答、SNSのフォローや投稿、クイズへの正答などが応募条件になる企画があります。Freebie Trailの懸賞ページでは、費用、登録、SNSの要否、応募の手順数を項目に分けて表示しています。「参加費・購入なし」は費用の話で、登録や投稿の要否とは別です。この解説は消費者庁の概要に基づく一般的な説明です。個別の企画がどの類型にあたるかは、主催者の要項を確認してください。"]
+          ]
+        },
+        "en": {
+          "title": "Open sweepstakes versus purchase-required sweepstakes",
+          "description": "Prize caps apply when a purchase is required to enter, but not to open sweepstakes that need no purchase or visit. This guide uses the Consumer Affairs Agency’s explanation to show how the system works and what it means for entrants.",
+          "source_label": "Consumer Affairs Agency overview of premium regulations (Japanese)",
+          "sections": [
+            ["Premium rules cover prizes tied to a transaction", "The Consumer Affairs Agency (CAA) explains that when money or goods are offered to customers of a product or service, or to people who visit a store, they are treated as provided in connection with a transaction and fall under the premium rules of the Act against Unjustifiable Premiums and Misleading Representations. The rules cover three kinds of offers: general prize draws, joint prize draws run by several businesses, and premiums given to everyone who buys. Each has its own cap on what can be given."],
+            ["Purchase-required draws have prize caps", "For a general prize draw, the cap is 20 times the transaction price when the price is under ¥5,000, and ¥100,000 when it is ¥5,000 or more. The total value is also capped at 2% of the expected sales tied to the draw. Prizes awarded by lottery tickets, rock-paper-scissors, correct quiz answers or competition results all fall here. A joint draw by multiple businesses can offer up to ¥300,000 regardless of price, with a total cap of 3% of expected sales. Premiums given to every buyer are capped at ¥200 for transactions under ¥1,000, and at two tenths of the price for ¥1,000 or more."],
+            ["Open sweepstakes are outside the premium rules", "The CAA says the premium rules do not apply to a promotion that is announced widely through newspapers, television, magazines or websites, does not require a purchase or visit, accepts entries by postcard, fax, website or email, and awards money or goods by lottery. These promotions are commonly called open sweepstakes. The cap on prizes used to be ¥10 million, but the restriction was lifted in April 2006, and there is currently no specific upper limit."],
+            ["What this means when you enter", "Because purchase-required draws have legal caps, their prizes are capped too. Open sweepstakes that require no purchase or visit have no such cap. The term “closed sweepstakes” for purchase-required draws is common usage, not a term used in the CAA’s explanation. Before you enter, read the rules rather than relying on the name. Check the eligibility and entry method sections to see whether a purchase or receipt submission is part of the entry."],
+            ["No purchase needed does not mean no conditions", "Even without a purchase, some promotions require a free membership, a survey response, following or posting on social media, or a correct quiz answer. Freebie Trail listings show cost, registration, social media requirements and the number of steps as separate items. “No fee or purchase” describes cost only, not whether you need to register or post. This is a general explanation based on the CAA overview. To see which type a particular promotion is, check the organizer’s rules."]
+          ]
+        }
+      }
+    },
+    {
+      "id": "winner-notification-scams",
+      "status": "approved",
+      "source_url": "https://www.kokusen.go.jp/mimamori/pdf/shinsen_FY2022all.pdf",
+      "last_checked_at": "2026-12-02T05:40:00Z",
+      "published_at": "2026-12-02T05:40:00Z",
+      "copy": {
+        "ja": {
+          "title": "当選連絡を装った詐欺・フィッシングへの備え",
+          "description": "応募していない懸賞の当選連絡や、手数料を求める連絡は詐欺の典型です。国民生活センターとフィッシング対策協議会の説明をもとに、受け取ったときの対処をまとめます。",
+          "source_label": "国民生活センター「見守り新鮮情報」第440号（PDF）",
+          "sections": [
+            ["応募していない懸賞に、当選することはない", "国民生活センターの「見守り新鮮情報」第440号（2022年12月20日発行）は、申し込んでいないのに宝くじや懸賞に当選することはない、と助言しています。大金が当選したというメールやSMSが来ても、うのみにせず、すぐに削除し、相手には連絡しないよう求めています。同号には、SMSで「7億円当選」と知らされ、受け取りの手続きの名目で電子マネーを約150万円分支払ったが、当選金は振り込まれなかった、という70歳代女性の相談が紹介されています。"],
+            ["当選金のために事前にお金を求められたら詐欺", "同じ資料は、「当選金を受け取るため」などと言って事前にお金を請求されたら詐欺だと説明しています。「後で元が取れる」と考えず、絶対に支払わないよう助言しています。支払ってしまうと取り戻すことはほぼできない、とも書かれています。実際に応募した企画でも、募集要項に書かれていない費用や、カード番号の入力を求める連絡が来た場合は、連絡に書かれたリンクではなく、公式ページの要項と問い合わせ窓口で確かめてから進みます。"],
+            ["フィッシングは「当選」を口実にもする", "フィッシング対策協議会は、フィッシングを、実在する組織をかたって、ユーザー名、パスワード、アカウントID、暗証番号、クレジットカード番号などの個人情報を詐取することだと説明しています。「キャンペーンに当選しました」という連絡も、入力画面へ誘導する口実になりえます。同協議会は、差出人やメールアドレスは本物と同じ表記に偽装するのが簡単であること、フィッシングメールはAIで生成した自然な日本語の場合があること、鍵マークがある偽サイトもあること、見た目だけでは判別が困難なことを挙げています。"],
+            ["「いつもの」入口から確認する習慣をつくる", "フィッシング対策協議会は、日ごろ使うサービスには「いつも」の公式アプリや、ブックマークした公式サイトから入る習慣をすすめています。そうしておくと、怪しいメールやSMSが届いても、本物の入口にアクセスする癖がついているため、偽サイトを開かずに済むという考え方です。当選連絡が来たときも、メールのリンクは押さずに、応募時に開いた公式ページから、当選の通知方法や期限を要項で確認します。通知が「賞品の発送をもって発表」などの企画なら、連絡自体が来ないこともあります。"],
+            ["困ったときの相談先と、入力してしまったとき", "国民生活センターは、困ったときはお住まいの自治体の消費生活センター等に相談するよう案内しています。電話は消費者ホットライン188（局番なし）です。フィッシングについては、フィッシング対策協議会が参加する官民の啓発キャンペーン（2026年11月開始）が、フィッシングサイトでクレジットカード番号を入力してしまったらカード会社に連絡を、と呼びかけています。パスワードを入力した場合は、そのサービスの公式サイトから変更し、同じパスワードを使い回している他のサービスも変えてください。"]
+          ]
+        },
+        "en": {
+          "title": "Prize-win scams and phishing: how to protect yourself",
+          "description": "A prize notice for a draw you never entered, or a message that asks for a fee, is a classic scam. This guide uses explanations from Japan’s National Consumer Affairs Center and the Council of Anti-Phishing Japan to show what to do.",
+          "source_label": "National Consumer Affairs Center of Japan, Mimamori Shinsen Joho No.440 (Japanese PDF)",
+          "sections": [
+            ["You cannot win a draw you did not enter", "Issue No.440 of the National Consumer Affairs Center’s Mimamori Shinsen Joho bulletin (December 20, 2022) advises that nobody wins a lottery or prize draw they did not enter. If an email or text message claims you won a large sum, do not take it at face value. Delete it immediately and do not contact the sender. The issue describes a woman in her seventies who received a text message saying she had won ¥700 million. She paid about ¥1.5 million in electronic money for what she was told were claim procedures, and the winnings never arrived."],
+            ["A request to pay first is a scam", "The same bulletin says that if you are asked to pay money in advance to receive winnings, it is a scam. It advises never paying and not assuming you will earn it back later. It also states that money paid is almost impossible to recover. Even for a draw you really entered, if a message asks for a fee that the rules do not mention, or for your card number, do not use the link in the message. Check the rules and the contact point on the official page first."],
+            ["Phishing can use “you won” as bait", "The Council of Anti-Phishing Japan describes phishing as impersonating a real organization to steal user names, passwords, account IDs, PINs, card numbers and other personal information. A message saying you won a campaign can be the bait that leads you to a login form. The council notes that sender names and addresses are easy to fake, that phishing emails can use natural Japanese generated by AI, that some fake sites show a padlock icon, and that appearance alone makes them hard to tell apart."],
+            ["Build the habit of checking through a trusted entrance", "The council recommends opening services you use through the official app or a bookmarked official site you always use. With that habit, a suspicious email or text message does not lead you to a fake site, because you are already used to going to the genuine entrance. When a prize notice arrives, do not tap the link in the message. Open the official page you used to enter and check in the rules how winners are notified and by when. In promotions where shipping the prize counts as the announcement, no separate message may ever arrive."],
+            ["Where to get help, and what to do if you entered details", "The National Consumer Affairs Center advises contacting your local consumer affairs center, reachable by phone through the Consumer Hotline 188. On phishing, a public-private awareness campaign that the Council of Anti-Phishing Japan joined in November 2026 urges anyone who entered a card number on a phishing site to contact their card company. If you entered a password, change it through the service’s official site, and change it on any other service where you reuse it."]
+          ]
+        }
+      }
+    },
+    {
+      "id": "personal-data-in-sweepstakes-entries",
+      "status": "approved",
+      "source_url": "https://www.ppc.go.jp/all_faq_index/faq1-q4-17/",
+      "last_checked_at": "2026-12-02T05:40:00Z",
+      "published_at": "2026-12-02T05:40:00Z",
+      "copy": {
+        "ja": {
+          "title": "懸賞に応募するときの個人情報とメールアドレスの考え方",
+          "description": "応募フォームで入力した情報の使い道は、入力の前に示されるのが原則です。個人情報保護委員会のFAQをもとに、応募前に確認したい点を整理します。",
+          "source_label": "個人情報保護委員会 FAQ Q4-17「連絡先の利用目的の明示」",
+          "sections": [
+            ["利用目的は、入力の前に示されるのが原則", "個人情報保護委員会のFAQ（Q4-17）によると、申込書などの書面に本人が記入し、直接その本人から個人情報を取得する場合は、原則として利用目的の明示が必要です。書面にはホームページ上の入力画面も含まれます。応募フォームは、これにあたります。応募前には、フォームの近くやプライバシーポリシーへのリンクに、連絡先を何に使うかが書かれているかを探してみてください。取得の状況からみて目的が明らかな場合は、例外的に明示が不要とされています。"],
+            ["「抽選と連絡・発送のみ」は、目的が明らかな使い方", "同じFAQは、目的が明らかと認められる例を挙げています。一つは、申込みの記載で取得したメールアドレス等を、申込内容の確認や結果の通知などに使う場合です。もう一つは、懸賞付きアンケートで取得した連絡先を、懸賞商品の抽選や、懸賞商品に関する連絡・発送等のみに使う場合です。応募したときに想像できる範囲の使い方、と考えると分かりやすいでしょう。応募した企画の当選連絡や、賞品の発送連絡が届くのは、この範囲に収まります。"],
+            ["新しい案内や提携先への提供は、別に確認する", "FAQには注意書きがあります。新たなサービスの案内や、提携先への提供などに使うことは、自明の利用目的に当たらない場合がある、というものです。応募フォームには、メールマガジンの受信や、協賛企業への情報提供についてのチェック欄が付いていることがあります。応募そのものとは別の項目として示されているか、最初からチェックが入っていないかを、送信前に見てください。応募に必須ではない項目は、自分で選んで構いません。"],
+            ["「応募時」と「当選後」で求められる情報は別", "企画によっては、応募時にはメールアドレスだけを入力し、氏名・住所・電話番号は当選後に登録する仕組みがあります。反対に、応募フォームの段階で住所まで入力させる企画もあります。Freebie Trailの掲載ページでは、応募時に求められる情報と、当選後に求められる情報を分けて載せています。住所や電話番号を、いつ、誰に渡すことになるのかを、応募前に確認しておくと安心です。賞品の発送に必要な情報は、当選後で足りる場合があります。"],
+            ["実践のコツと、不安なときの相談先", "一つの工夫として、懸賞専用のメールアドレスを用意すると、通知を見落としにくく、他の連絡と混ざりません。当選連絡が迷惑メールに分類されていないか、締切後も定期的に確認します。個人情報の取扱いに不安がある場合は、まず主催者の問い合わせ窓口に尋ねます。個人情報保護委員会にも相談窓口があります。このガイドは事業者向けのFAQを、応募する側の見方に読み替えたものです。個別の企画の取扱いは、各主催者のプライバシーポリシーで確認してください。"]
+          ]
+        },
+        "en": {
+          "title": "Personal data and email addresses when you enter giveaways",
+          "description": "Organizers are generally expected to tell you how they will use the details you enter before you submit them. This guide uses a Personal Information Protection Commission FAQ to show what to check before you enter.",
+          "source_label": "Personal Information Protection Commission FAQ Q4-17, stating the purpose of use of contact details (Japanese)",
+          "sections": [
+            ["The purpose of use is expected to be stated before you type", "According to the Personal Information Protection Commission FAQ (Q4-17), when a person fills in a form and the business collects personal information directly from them, it must in principle state the purpose of use. Forms include input screens on a website, so an entry form counts. Before you enter, look near the form or at the privacy policy link for what your contact details will be used for. An exception applies when the purpose is obvious from the circumstances."],
+            ["“Drawing, contacting and shipping only” is an obvious purpose", "The same FAQ gives examples of an obvious purpose. One is using an email address collected on an application to confirm the application or notify the result. Another is using contact details collected through a survey with a prize draw only for the draw, contact about the prize and shipping. A useful way to think about it is whether the use is something you would expect when entering. Winner notices and shipping updates for a draw you entered fall within that range."],
+            ["Check separately for new offers and sharing with partners", "The FAQ adds a caution. Using details to announce new services or to provide them to partners may not be an obvious purpose. Entry forms sometimes include check boxes for email newsletters or for sharing details with sponsors. Before you submit, look at whether these appear as items separate from the entry itself and whether they are unticked by default. Optional items that are not required to enter are yours to choose."],
+            ["What is requested at entry and after winning can differ", "In some promotions you enter only an email address and register your name, address and phone number after winning. In others, the entry form already asks for your address. Freebie Trail listings show what is requested at entry separately from what is requested after winning. Knowing when and to whom you will hand over an address or phone number is reassuring before you apply. The details needed to ship a prize may only be needed after you win."],
+            ["Practical tips, and where to ask if you are unsure", "One approach is to use a dedicated email address for giveaways. It keeps notices from getting lost among other messages. Check regularly after the deadline that winner notices have not landed in your spam folder. If you are worried about how your data is handled, ask the organizer’s contact point first. The Personal Information Protection Commission also has a consultation desk. This guide reads a business-facing FAQ from the entrant’s point of view. For any specific promotion, check the organizer’s own privacy policy."]
+          ]
+        }
+      }
+    },
+    {
+      "id": "social-entry-posts-and-ad-disclosure",
+      "status": "approved",
+      "source_url": "https://www.caa.go.jp/policies/policy/representation/fair_labeling/stealth_marketing/",
+      "last_checked_at": "2026-12-02T05:40:00Z",
+      "published_at": "2026-12-02T05:40:00Z",
+      "copy": {
+        "ja": {
+          "title": "SNS懸賞の投稿条件と広告表記（ステマ規制）の基礎",
+          "description": "ステルスマーケティングは2023年10月から景品表示法違反になりました。規制の対象と、応募投稿に指定の表記がある理由を、消費者庁の説明で整理します。",
+          "source_label": "消費者庁「ステルスマーケティングは景品表示法違反となります」",
+          "sections": [
+            ["ステルスマーケティングとは", "消費者庁は、広告であるにもかかわらず、広告であることを隠すことを、いわゆる「ステルスマーケティング」と説明しています。令和5年（2023年）10月1日から、これは景品表示法違反となっています。広告・宣伝であることが分からないと、消費者は企業ではない第三者の感想だと誤って受け取り、その内容をそのまま信じてしまうおそれがあるため、規制されるようになりました。"],
+            ["何が規制の対象になるのか", "規制されるのは、広告であって、一般消費者が広告であることを分からないものです。企業がインフルエンサー等の第三者に依頼・指示して投稿させるものも、広告に含まれます。対象はSNS投稿やレビュー投稿などのインターネット上の表示に限らず、テレビ、新聞、ラジオ、雑誌などの表示にも及びます。一方で、個人の感想など広告でないものや、テレビCMのように広告であることが分かるものは対象外です。"],
+            ["規制を受けるのは、広告主である事業者", "消費者庁は、景品表示法の対象になるのは事業者だけで、規制の対象は商品・サービスを供給する事業者（広告主）だと説明しています。企業から広告・宣伝の依頼を受けたインフルエンサー等の第三者は、規制の対象とはなりません。つまり、懸賞に応募するために自分のアカウントから投稿すること自体が、この規制に触れるわけではありません。広告であることを隠さない責任は、主催する企業の側にあります。"],
+            ["応募投稿の「指定」は、企画ごとに違う", "SNS懸賞では、フォローや投稿のほかに、指定のハッシュタグ、企業アカウントへのメンション、画像の添付などが応募条件になることがあります。広告であることが分かる表記を求める企画もあれば、応募の判定に使うハッシュタグだけの企画もあります。どちらの場合も、要項に書かれた表記は一字一句そのまま入れます。リポストと引用投稿、通常の投稿で扱いが違う企画もあるため、必要な操作は要項で確認します。応募条件の確認方法は、別のガイドも参考にしてください。"],
+            ["応募者が気をつけたいこと", "規制の対象が事業者であっても、投稿を見る人に誤解を与えない書き方を心がけることは大切です。使っていない商品を使ったように書く、条件を満たしていない人が当選したかのように書く、といった投稿は避けます。企業から依頼されて投稿する立場になった場合は、広告であることが分かる表記を入れるよう求められることがあります。表示の詳しい基準は、消費者庁の運用基準やQ&Aで確認できます。"]
+          ]
+        },
+        "en": {
+          "title": "Social giveaway posts and ad disclosure: stealth marketing rules",
+          "description": "Stealth marketing has been a violation of Japan’s premiums and representations law since October 2023. This guide uses the Consumer Affairs Agency’s explanation to show who is regulated and why entry posts may carry required wording.",
+          "source_label": "Consumer Affairs Agency on stealth marketing and the Act (Japanese)",
+          "sections": [
+            ["What stealth marketing is", "The Consumer Affairs Agency (CAA) describes stealth marketing as concealing the fact that something is an advertisement. Since October 1, 2023, this has been a violation of the Act against Unjustifiable Premiums and Misleading Representations. The rule exists because when people cannot tell something is an advertisement, they may mistake it for the opinion of an independent third party and take it at face value."],
+            ["What the rule covers", "The rule covers advertisements that ordinary consumers cannot recognize as advertisements. This includes posts that a company asks or instructs influencers or other third parties to make. It applies to online content such as social media posts and review posts, and also to television, newspapers, radio and magazines. It does not cover personal opinions that are not advertising, or content that is clearly recognizable as advertising such as television commercials."],
+            ["The advertiser is the regulated party", "The CAA says the Act applies only to businesses, and the regulated party is the business that supplies the product or service, the advertiser. Influencers and other third parties who are asked by a company to promote something are not themselves regulated. This means that posting from your own account to enter a giveaway does not in itself fall under this rule. The responsibility not to hide that something is an advertisement lies with the company that runs the promotion."],
+            ["Entry post requirements vary by promotion", "Social media giveaways may require a following or posting action, a specific hashtag, a mention of the company account or an attached image. Some promotions ask for wording that shows the post is an advertisement. Others use a hashtag only to identify entries. Either way, include the wording in the rules exactly as written. Reposts, quote posts and regular posts are treated differently in some promotions, so confirm the required action in the rules. Our other guides on checking entry conditions can help."],
+            ["What entrants should keep in mind", "Even when the rule regulates businesses, it is important to write posts that do not mislead readers. Avoid writing as if you used a product you have not, or implying that someone who did not meet the conditions has won. If you are ever asked by a company to post on its behalf, you may be asked to include wording that shows the post is an advertisement. More detailed standards are in the CAA’s operating guidelines and Q&A."]
+          ]
+        }
+      }
     }
   ]
 }
