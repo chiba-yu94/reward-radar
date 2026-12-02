@@ -1,4 +1,5 @@
 // Freeze reviewed examples as well as the clock, so future editorial updates do not age test fixtures.
+// Fixture-backed test files run serially because they share var/published.json and dist/.
 import {execFileSync} from 'node:child_process';
 execFileSync('python3',['-c',`
 from pathlib import Path
