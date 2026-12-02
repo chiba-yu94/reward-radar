@@ -3,6 +3,9 @@
     "playwright-core": "1.61.1",
     "wrangler": "4.157.0"
   },
+  "overrides": {
+    "ws": "8.23.1"
+  },
   "name": "reward-radar",
   "version": "1.0.0",
   "scripts": {
