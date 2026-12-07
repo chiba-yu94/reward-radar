@@ -127,6 +127,68 @@
           "organizer": "Official note contest announcement and entry instructions (Japanese)"
         }
       }
+    },
+    {
+      "id": "cognizant-open-agentic-web-2027",
+      "status": "approved",
+      "type": "skill-bounty",
+      "deadline": "2027-01-11T16:00:00Z",
+      "deadline_timezone": "Asia/Tokyo",
+      "deadline_date_only": false,
+      "last_checked_at": "2026-12-07T14:08:28Z",
+      "official_url": "https://cognizant-agenticweb.devpost.com/",
+      "conditions": {
+        "free": true,
+        "sns": false,
+        "ai": "allowed",
+        "entry_method": "Devpost account and online project submission",
+        "eligible_countries": [
+          "JP"
+        ],
+        "payment_method": "Mail or electronic bank transfer after verification",
+        "requirements": [
+          "Working interoperable agentic website",
+          "English-language demo video, description and judging access",
+          "New or substantially updated project"
+        ]
+      },
+      "review": {
+        "accepting": true,
+        "japan_eligible": true,
+        "no_upfront_cost": true,
+        "payment_verified": true,
+        "safe_non_security": true,
+        "evidence_url": "https://cognizant-agenticweb.devpost.com/rules",
+        "note": "提案条件用の国コードは日本からの参加確認を表し、日本限定を意味しない。公式は世界向けで規約上の法令・制裁による除外あり。現地締切はAmerica/Los_Angeles。スキル競技スキーマに合わせ日本時間表示を採用。"
+      },
+      "reward": {
+        "kind": "prize",
+        "amount": 5000,
+        "currency": "USD",
+        "maximum": true
+      },
+      "copy": {
+        "ja": {
+          "title": "Open Agentic Web Challenge 開発コンテスト",
+          "description": "相互運用できるエージェント対応Webサイトの開発競技です。一般部門の最高現金賞は5,000米ドル。",
+          "task": "動作するエージェント対応Webサイトを標準的なWeb技術で制作し、実演動画、説明、審査用リンクなどをDevpostへ英語で提出します。既存作品は応募期間中の大幅な更新が必要です。特定の任意ツールの利用は必須ではありません。",
+          "eligibility": "日本から応募可能。個人は居住地の成年年齢以上。個人・チーム・団体が応募できます。規約上の法令・制裁による対象外地域があり、主催・協力企業の社員は専用賞のみです。",
+          "expenses": "応募料・購入・前払いは不要。無料のDevpostアカウントが必要です。開発環境や任意の有料サービスの費用は別です。",
+          "reward_terms": "一般部門の上位3賞は現金5,000・3,000・2,000米ドルで、別途Otariクレジット等が付きます。賞金総額と個人が受け取る金額は別です。",
+          "payment": "本人・資格・制作上の役割を確認後に、住所宛てまたは銀行口座に支払われます。必要書類は送付から10営業日以内に返送。米国外居住者はW-8BENを求められることがあり、該当する税・金融手数料は受賞者負担です。",
+          "organizer": "Cognizant Technology Solutions Corporation（受付はDevpost）"
+        },
+        "en": {
+          "title": "Open Agentic Web Challenge",
+          "description": "Build an interoperable agentic website. The top public-category award includes US$5,000 in cash.",
+          "task": "Build a working agentic website using standard web technologies and submit a demo video, description and judging link on Devpost in English. Existing projects must be significantly updated during the submission period. Suggested third-party tools are optional.",
+          "eligibility": "Japan is eligible. Individual entrants must be of legal age where they live. Individuals, teams and organizations can enter, subject to local-law and sanctions exclusions. Eligible sponsor and partner employees qualify only for the employee prize.",
+          "expenses": "No entry fee, purchase or deposit is required. A free Devpost account is required. Development and optional paid tooling may have separate costs.",
+          "reward_terms": "The top three public prizes include US$5,000, US$3,000 and US$2,000 in cash respectively, plus Otari credits and other extras. The organizer’s headline prize fund is not the amount paid to one winner.",
+          "payment": "Cash is mailed or transferred electronically after identity, eligibility and contributor role are verified. Return required forms within 10 business days. Winners outside the US may need a W-8BEN, and applicable taxes or bank fees are the winner’s responsibility.",
+          "organizer": "Cognizant Technology Solutions Corporation, with entries handled on Devpost"
+        }
+      }
     }
   ],
   "guides": [

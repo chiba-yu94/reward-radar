@@ -3,6 +3,7 @@ import {chromium} from 'playwright-core';
 
 const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:8787';
 const configured = process.env.EXPECT_GA4 === '1';
+const fixtureNow = new Date('2026-11-08T12:00:00Z');
 const tag = 'https://www.googletagmanager.com/gtag/js';
 const google = /https:\/\/[^/]*(?:googletagmanager|google-analytics|analytics\.google|doubleclick|googlesyndication)\./;
 const browser = await chromium.launch({channel:'chrome', executablePath:process.env.CHROME_BIN || undefined});
@@ -20,6 +21,7 @@ try {
         return route.fulfill({contentType:'application/javascript',body:'window.analyticsTestTagLoaded = true;'});
       });
       const first = await fresh.newPage();
+      await first.clock.setFixedTime(fixtureNow);
       await first.goto(landing);
       await first.locator('[data-analytics-id]').waitFor({state:'visible'});
       assert.deepEqual(requests,[]);
@@ -45,6 +47,8 @@ try {
       return route.fulfill({status:200,body:'Test destination'});
     });
     const page = await context.newPage();
+    // Match the fixture build before client-side expiry checks run.
+    if (configured) await page.clock.setFixedTime(fixtureNow);
     const response = await page.goto(pageUrl + '?utm_source=first-visit');
     assert.equal(response.status(),200);
     const csp = response.headers()['content-security-policy'];
@@ -239,9 +243,6 @@ try {
 
     }
 
-    // The site fixture is built for November 8. Keep the browser on the
-    // same date so the expired real campaign cannot break a synthetic test.
-    await page.clock.setFixedTime(new Date('2026-11-08T12:00:00Z'));
     await page.goto(origin + '/' + lang + '/');
     const placement = page.locator('[data-analytics-affiliate="hapitas-referral"]');
     if (!await placement.count()) {
