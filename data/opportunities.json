@@ -2895,5 +2895,376 @@
       "source_url": "https://www.cemedine.co.jp/special/corp/campaign/c88.html",
       "checked_at": "2026-12-01T07:37:13Z"
     }
+  },
+  {
+    "id": "ebara-dekapo-cushion-2026",
+    "source_id": "ebara-dekapo-cushion-2026",
+    "provider": "Ebara Foods",
+    "category": "sweepstakes",
+    "eligible_countries": [
+      "JP"
+    ],
+    "eligibility_verified": true,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "当選は1人1回まで。2027年2月ごろの発送をもって当選発表とします。応募時の宛先に送られます。",
+      "en": "One prize per person. Prizes are expected to ship around February 2027, and shipment serves as notification."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": "2027-01-08T14:59:00Z",
+    "deadline_timezone": "Asia/Tokyo",
+    "deadline_date_only": false,
+    "official_url": "https://www.ebarafoods.com/campaign/dekapocushioncp202611/",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://www.ebarafoods.com/campaign/dekapocushioncp202611/",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-07T02:22:03Z",
+    "last_checked_at": "2026-12-07T14:08:28Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "エバラ プチッと鍋 デカポクッション抽選",
+    "title_en": "Ebara Puchitto Nabe cushion giveaway",
+    "description_ja": "鍋つゆのポーションをかたどったクッションが抽選で300名に当たります。",
+    "description_en": "Ebara is drawing 300 winners for a cushion shaped like a Puchitto Nabe broth pod.",
+    "eligibility_ja": "日本国内に住み、届け先も日本国内の方。エバラ社員・関係者は対象外です。",
+    "eligibility_en": "Open to residents of Japan with a delivery address in Japan. Ebara staff and related parties are excluded.",
+    "prize_category": "household",
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "address",
+        "phone"
+      ],
+      "winner": [],
+      "steps": {
+        "ja": "公式キャンペーンの応募ボタンからクイズと氏名・ふりがな・住所・電話番号を入力します。購入・会員登録・SNSは不要です。通信費は自己負担です。",
+        "en": "Follow the entry button on Ebara’s campaign page and submit the quiz answer, name and phonetic reading, address and phone number. No purchase, account or social media is required. Standard connection costs apply."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "quiz",
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://www.ebarafoods.com/campaign/dekapocushioncp202611/",
+      "checked_at": "2026-12-07T14:08:28Z"
+    },
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://www.ebarafoods.com/campaign/dekapocushioncp202611/"
+  },
+  {
+    "id": "sangaria-cocoa-2026-12",
+    "source_id": "sangaria-cocoa-2026-12",
+    "provider": "Sangaria",
+    "category": "sweepstakes",
+    "eligible_countries": null,
+    "eligibility_verified": false,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "応募は1人1回。応募時に記入した宛先への発送が当選発表となり、連絡先の誤りなどで無効になる場合があります。",
+      "en": "One entry per person. Shipment to the address provided serves as notification. Incorrect contact details can invalidate a win."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": "2026-12-31T14:59:59Z",
+    "deadline_timezone": "Asia/Tokyo",
+    "deadline_date_only": true,
+    "official_url": "https://sangaria.co.jp/campaign-top/present/",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://sangaria.co.jp/campaign-top/present/",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-01T07:14:18Z",
+    "last_checked_at": "2026-12-07T14:08:28Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "サンガリア まろやかココア抽選",
+    "title_en": "Sangaria December cocoa giveaway",
+    "description_ja": "まろやかココア190g缶が、抽選で10名に1ケースずつ当たります。",
+    "description_en": "Ten winners each receive a case of Sangaria’s 190 g canned cocoa.",
+    "eligibility_ja": "居住地の指定は公式規約にありません。発送は日本国内のみ。主催者・グループ会社の社員や関係者は対象外です。",
+    "eligibility_en": "The organizer does not state a residency restriction. Prizes ship only to addresses in Japan. Employees and related parties are excluded.",
+    "prize_category": "food",
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "email",
+        "address",
+        "phone"
+      ],
+      "winner": [],
+      "steps": {
+        "ja": "公式Webフォームで氏名・メールアドレスを入力し、規約の案内に従い住所・電話番号・商品への意見も記入します。購入、会員登録、SNSは不要です。通信費は自己負担です。",
+        "en": "Use the organizer’s web form. Enter your name and email and follow the campaign instructions for your address, phone number and product feedback. No purchase, account or social media is required. Standard connection costs apply."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://sangaria.co.jp/campaign-top/present/",
+      "checked_at": "2026-12-07T14:08:28Z"
+    },
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://sangaria.co.jp/campaign-top/present/"
+  },
+  {
+    "id": "chugoku-cgc-nabe-2026-12",
+    "source_id": "chugoku-cgc-nabe-2026-12",
+    "provider": "Chugoku CGC",
+    "category": "sweepstakes",
+    "eligible_countries": [
+      "JP"
+    ],
+    "eligibility_verified": true,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "締切後に抽選し、応募時の住所への発送をもって当選発表とします。当選後の追加手続きは公式告知に記載されていません。",
+      "en": "Winners are drawn after entries close and notified by shipment to the address supplied. The announcement does not specify another claim step."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": "2026-12-31T14:59:00Z",
+    "deadline_timezone": "Asia/Tokyo",
+    "deadline_date_only": false,
+    "official_url": "https://chugokucgc.co.jp/2026/12/01/%EF%BC%91%EF%BC%92%E6%9C%88%E5%BA%A6%E3%83%97%E3%83%AC%E3%82%BC%E3%83%B3%E3%83%88%E3%82%AD%E3%83%A3%E3%83%B3%E3%83%9A%E3%83%BC%E3%83%B3/",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://chugokucgc.co.jp/2026/12/01/%EF%BC%91%EF%BC%92%E6%9C%88%E5%BA%A6%E3%83%97%E3%83%AC%E3%82%BC%E3%83%B3%E3%83%88%E3%82%AD%E3%83%A3%E3%83%B3%E3%83%9A%E3%83%BC%E3%83%B3/",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-07T02:22:03Z",
+    "last_checked_at": "2026-12-07T14:08:28Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "中国シジシー 鍋つゆ5種セット抽選（中国地方限定）",
+    "title_en": "Chugoku CGC hot-pot broth giveaway (Chugoku region only)",
+    "description_ja": "魚介だしのストレート鍋つゆ5種をセットにして、抽選で20名にプレゼントします。",
+    "description_en": "Twenty winners will each receive five varieties of ready-to-use hot-pot broth.",
+    "eligibility_ja": "日本の中国地方限定（鳥取・島根・岡山・広島・山口）。公式告知の地域条件が適用されます。",
+    "eligibility_en": "Limited to Japan’s Chugoku region: Tottori, Shimane, Okayama, Hiroshima and Yamaguchi. The organizer’s regional restriction applies.",
+    "prize_category": "food",
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "address",
+        "phone"
+      ],
+      "winner": null,
+      "steps": {
+        "ja": "クイズへの回答、氏名・ふりがな、住所・電話番号、よく使うスーパー名を公式ページが案内するフォームで入力します。購入・SNS・Googleログインは不要です。メールは任意。郵送を選ぶ場合は郵送料がかかります。",
+        "en": "Use the form linked by the organizer. Answer the quiz and provide your name and phonetic reading, address, phone number and usual supermarket. No purchase, social media or Google sign-in is required. Email is optional. The alternative postal route requires postage."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "quiz",
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://chugokucgc.co.jp/2026/12/01/%EF%BC%91%EF%BC%92%E6%9C%88%E5%BA%A6%E3%83%97%E3%83%AC%E3%82%BC%E3%83%B3%E3%83%88%E3%82%AD%E3%83%A3%E3%83%B3%E3%83%9A%E3%83%BC%E3%83%B3/",
+      "checked_at": "2026-12-07T14:08:28Z"
+    }
+  },
+  {
+    "id": "visit-bath-winter-wellbeing-2026",
+    "source_id": "visit-bath-winter-wellbeing-2026",
+    "provider": "Visit Bath / Visit West",
+    "category": "sweepstakes",
+    "eligible_countries": [
+      "GB"
+    ],
+    "eligibility_verified": true,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "当選メールに24時間以内に返信が必要です。賞品提供者に当選者情報が共有されます。サウナと食事は2027年3月31日まで。交通費などは含まれません。",
+      "en": "Reply to the winning email within 24 hours. The winner’s details are shared with the prize providers. The sauna and meal must be used by 31 March 2027. Travel and related costs are not included."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": "2027-01-04T12:00:00Z",
+    "deadline_timezone": "Europe/London",
+    "deadline_date_only": false,
+    "official_url": "https://www.visitbath.co.uk/competition",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://www.visitbath.co.uk/information/competition-terms-and-conditions",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-02T16:38:24Z",
+    "last_checked_at": "2026-12-07T14:08:28Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "en",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "Visit Bath 冬のウェルビーイング旅行抽選",
+    "title_en": "Visit Bath winter wellbeing break giveaway",
+    "description_ja": "1組2名に、ブラッドフォード・オン・エイヴォンでの1泊、サウナの貸切利用、バースでの食事が当たります。",
+    "description_en": "One winner receives a trip for two with a one-night stay near Bath, a private sauna session and a meal in Bath.",
+    "eligibility_ja": "英国在住で18歳以上。Visit Westの従業員は対象外。応募は1人1回です。",
+    "eligibility_en": "Open to UK residents aged 18 or older. Visit West employees are excluded. One entry per person.",
+    "prize_category": "other",
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "email"
+      ],
+      "winner": null,
+      "steps": {
+        "ja": "公式ページのクイズに答え、氏名・メールアドレスを送信します。購入・会員登録・SNSは応募手順にありません。公式規約ではマーケティングへの同意を選択できます。",
+        "en": "Answer the quiz and provide your name and email on Visit Bath’s campaign page. The entry instructions do not require a purchase, account or social media. The rules describe marketing consent as an opt-in."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "quiz",
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://www.visitbath.co.uk/information/competition-terms-and-conditions",
+      "checked_at": "2026-12-07T14:08:28Z"
+    }
+  },
+  {
+    "id": "port-tackle-golden-ticket-2026",
+    "source_id": "port-tackle-golden-ticket-2026",
+    "provider": "Port Tackle (Marine LLC)",
+    "category": "sweepstakes",
+    "eligible_countries": [
+      "US"
+    ],
+    "eligibility_verified": true,
+    "reward_type": "gift-card",
+    "reward_currency": "USD",
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "当選者は公式メールまたは電話の通知から7日以内に返信、14日以内に本人・居住確認や該当する税務書類を提出します。受取手数料・前払いは不要。電子交付・郵送は無料です。規約上、当選者の氏名・住所は州への報告対象です。",
+      "en": "Reply to the official email or phone notice within 7 days, and complete eligibility verification and any required tax paperwork within 14 days. No advance payment or claim fee is required. Electronic or postal delivery is free. The rules state that winners’ names and addresses are reported to the state."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": "2027-01-01T04:59:59Z",
+    "deadline_timezone": "America/New_York",
+    "deadline_date_only": false,
+    "official_url": "https://port-tackle.com/2026/11/12/port-tackle-golden-ticket-holiday-giveaway/",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://port-tackle.com/2026/11/12/port-tackle-golden-ticket-holiday-giveaway/",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-11-26T10:02:57Z",
+    "last_checked_at": "2026-12-07T14:08:28Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "en",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "Port Tackle ギフトカード抽選（ニューヨーク州限定）",
+    "title_en": "Port Tackle Golden Ticket giveaway (New York State only)",
+    "description_ja": "店舗・オンラインで使えるギフトカードが11名に当たります。最高4,000米ドル、賞品総額7,000米ドル。",
+    "description_en": "Eleven winners receive Port Tackle gift cards. The top prize is US$4,000 and the total prize value is US$7,000.",
+    "eligibility_ja": "米国ニューヨーク州の合法的居住者で18歳以上の個人。主催者や運営関係者と一定の親族・同居人は対象外です。",
+    "eligibility_en": "Open to individuals aged 18 or older who legally reside in New York State. Organizer staff, people involved in the promotion, and specified relatives or household members are excluded.",
+    "prize_category": "cash-gift",
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "address",
+        "email"
+      ],
+      "winner": [
+        "identity"
+      ],
+      "steps": {
+        "ja": "公式規約の無料メール枠を使います。法的氏名、ニューヨーク州の居住住所、メール、年齢・居住・規約の確認文を送ります。電話は任意。決済・レシート・金融情報・納税者番号は応募時に不要です。",
+        "en": "Use the free email route in the official rules. Provide your legal name, New York residential address, email and the required eligibility statement. Phone is optional. Do not send payment, receipts, financial information or a taxpayer ID when entering."
+      }
+    },
+    "application": {
+      "web_only": false,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "email"
+      ],
+      "free_registration": false,
+      "source_url": "https://port-tackle.com/2026/11/12/port-tackle-golden-ticket-holiday-giveaway/",
+      "checked_at": "2026-12-07T14:08:28Z"
+    }
   }
 ]
