@@ -30,7 +30,8 @@ const hiddenPanel = async page => page.locator(selector('panel')).waitFor({state
 async function card(page, id, round = undefined) {
   await page.waitForFunction(({id,round}) => {
     const el = document.querySelector('[data-review-card]');
-    return el?.checkVisibility() && el.dataset.id === id && (!round || el.dataset.roundId === round);
+    return el?.checkVisibility() && el.dataset.id === id && (!round || el.dataset.roundId === round) &&
+      !document.querySelector('[data-review-skip]')?.disabled;
   }, {id,round});
 }
 async function message(page,pattern) {
@@ -41,8 +42,9 @@ async function open(page) {
   await ui(page,'start').click();
   await visible(page,'card');
 }
-async function fixture(records, {standalone=false,storage=true,locale='ja-JP',path=country} = {}) {
-  const context = await browser.newContext({...devices['iPhone 13'],locale});
+async function fixture(records, {standalone=false,storage=true,locale='ja-JP',path=country,desktop=false,reducedMotion='no-preference'} = {}) {
+  const device = desktop ? {viewport:{width:1280,height:800}} : devices['iPhone 13'];
+  const context = await browser.newContext({...device,locale,reducedMotion});
   context.setDefaultTimeout(5500);
   await context.addInitScript(({standalone,storage}) => {
     Object.defineProperty(navigator,'standalone',{value:standalone});
@@ -202,8 +204,8 @@ async function emptyAndUnavailable() {
 
 // Dispatch the touch sequence consumed by both listeners, preserving bubbling and cancelability.
 // This checks the site's gesture arbitration independently of the iOS system gesture.
-async function gesture(page,dx,dy,{edge=false}={}) {
-  return page.evaluate(({dx,dy,edge}) => {
+async function gesture(page,dx,dy,{edge=false,cancel=false}={}) {
+  return page.evaluate(({dx,dy,edge,cancel}) => {
     const card = document.querySelector('[data-review-card]');
     const rect = card.getBoundingClientRect();
     const x = edge ? 5 : rect.left + rect.width/2;
@@ -213,16 +215,23 @@ async function gesture(page,dx,dy,{edge=false}={}) {
       const point = {identifier:42,target,clientX,clientY};
       const e = new Event(name,{bubbles:true,cancelable:true});
       Object.defineProperties(e,{
-        touches:{value:name === 'touchend' ? [] : [point]}, changedTouches:{value:[point]},
+        touches:{value:['touchend','touchcancel'].includes(name) ? [] : [point]}, changedTouches:{value:[point]},
       });
       target.dispatchEvent(e);
       return e.defaultPrevented;
     };
     dispatch('touchstart',x,y);
     const intercepted = dispatch('touchmove',x+dx,y+dy);
+    if (cancel) {
+      const style = getComputedStyle(card);
+      const pose = style.transform === 'none' ? new DOMMatrix() : new DOMMatrix(style.transform);
+      const result = {x:pose.m41,rotation:Math.atan2(pose.b,pose.a)*180/Math.PI,shadow:style.boxShadow};
+      dispatch('touchcancel',x+dx,y+dy);
+      return result;
+    }
     dispatch('touchend',x+dx,y+dy);
     return intercepted;
-  },{dx,dy,edge});
+  },{dx,dy,edge,cancel});
 }
 
 async function nativeTouch(page,dx,dy) {
@@ -275,12 +284,179 @@ async function gestures() {
   await finish();
 }
 
+// Record the transitions the browser actually creates. The app still runs each
+// animation on its own clock; the test does not shorten or finish it.
+async function watchMotion(page) {
+  await page.evaluate(() => {
+    const native = Element.prototype.animate;
+    const log = [];
+    const activity = {interrupt:null,log};
+    window.reviewTestMotion = activity;
+    Element.prototype.animate = function (...args) {
+      const anim = native.apply(this,args);
+      if (!this.matches('[data-review-card]')) return anim;
+      const id = this.dataset.id;
+      const token = log.length;
+      const translated = anim.effect.getKeyframes().map(frame => {
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none';
+        probe.style.width = this.offsetWidth+'px';
+        probe.style.height = this.offsetHeight+'px';
+        probe.style.transform = frame.transform || 'none';
+        document.body.append(probe);
+        const value = getComputedStyle(probe).transform;
+        const matrix = value === 'none' ? new DOMMatrix() : new DOMMatrix(value);
+        probe.remove();
+        return {x:matrix.m41,y:matrix.m42,scale:Math.hypot(matrix.a,matrix.b),opacity:frame.opacity};
+      });
+      const keys = () => Object.keys(localStorage).filter(key=>key.startsWith('freebie-trail.review.v1.decision.'));
+      const rect = this.getBoundingClientRect();
+      log.push({phase:'start',id,token,frames:translated,duration:anim.effect.getTiming().duration,
+        left:rect.left,right:rect.right,viewport:innerWidth,
+        decisions:keys().length, panelOpen:document.querySelector('[data-review-panel]').open});
+      anim.finished.then(()=>log.push({phase:'finish',id,token,panelOpen:document.querySelector('[data-review-panel]').open}),
+        ()=>log.push({phase:'cancel',id,token}));
+      if (activity.interrupt) queueMicrotask(() => {
+        const panel = document.querySelector('[data-review-panel]');
+        const interrupt = activity.interrupt;
+        if (interrupt !== 'repeat') activity.interrupt = null;
+        if (interrupt === 'close') panel.querySelector('[data-review-close]').click();
+        else if (interrupt === 'escape') panel.dispatchEvent(new Event('cancel',{cancelable:true}));
+        else if (interrupt === 'repeat') {
+          log.push({phase:'lock',id,buttons:[...panel.querySelectorAll('[data-review-skip],[data-review-later],[data-review-undo]')].map(el=>el.disabled)});
+          panel.querySelector('[data-review-skip]').click();
+          panel.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}));
+          panel.dispatchEvent(new KeyboardEvent('keydown',{key:'z',ctrlKey:true,bubbles:true}));
+        }
+      });
+      return anim;
+    };
+  });
+}
+
+const trace = page => page.evaluate(()=>window.reviewTestMotion.log);
+const arm = (page,interrupt=null) => page.evaluate(value=>{
+  window.reviewTestMotion.log.length = 0;
+  window.reviewTestMotion.interrupt = value;
+},interrupt);
+const decisions = page => page.evaluate(()=>Object.keys(localStorage)
+  .filter(key=>key.startsWith('freebie-trail.review.v1.decision.')).map(key=>JSON.parse(localStorage.getItem(key)).action));
+async function waitForMotion(page) {
+  await page.waitForFunction(()=>!document.querySelector('[data-review-card]')?.getAnimations().some(a=>a.playState === 'running'));
+}
+
+function direction(animation,side,returning=false) {
+  assert.ok(animation,'a card transition should have been created');
+  const start = animation.frames[0].x, end = animation.frames.at(-1).x;
+  assert.ok(side * (returning ? start - end : end - start) > 24,
+    `expected ${returning ? 'return from' : 'exit to'} ${side > 0 ? 'right' : 'left'}, got x=${start} to ${end}`);
+  if (returning) assert.ok(Math.abs(end)<2,'restored card must end in the center');
+}
+
+// Exercise intermediate states that are otherwise too short to interact with via
+// Playwright's actionability checks, which deliberately wait for movement to settle.
+async function directionalMotion() {
+  const {page,finish} = await fixture([0,1,2].map(i=>listing('motion-'+i,now-(i+1)*hour)),{desktop:true});
+  await watchMotion(page);
+  await open(page); await card(page,'motion-0'); await waitForMotion(page);
+
+  const heading = await ui(page,'card').locator('h3').boundingBox();
+  const x = heading.x + heading.width/2, y = heading.y+heading.height/2;
+  await page.mouse.move(x,y); await page.mouse.down();
+  await page.mouse.move(x+36,y+2,{steps:3});
+  const displacement = await ui(page,'card').evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m41);
+  assert.ok(displacement>0 && displacement<=40,'the card should follow a short uncommitted drag');
+  await page.mouse.up(); await card(page,'motion-0'); await waitForMotion(page);
+  assert.deepEqual(await decisions(page),[]);
+  const canceled = await gesture(page,-90,1,{cancel:true});
+  assert.ok(canceled.x < -60 && canceled.rotation < 0 && canceled.rotation >= -2.1);
+  assert.notEqual(canceled.shadow,'none');
+  await card(page,'motion-0'); await waitForMotion(page);
+  assert.deepEqual(await decisions(page),[],'OS touch cancellation cannot commit a decision');
+  assert.ok(Math.abs(await ui(page,'card').evaluate(el=>{
+    const value=getComputedStyle(el).transform;
+    return value === 'none' ? 0 : new DOMMatrix(value).m41;
+  }))<2,'an incomplete drag returns to the center');
+
+  for (const [index,side] of [[0,1],[1,-1]]) {
+    await arm(page,'repeat');
+    if (side > 0) await ui(page,'later').click();
+    else await page.keyboard.press('ArrowLeft');
+    await card(page,'motion-'+(index+1)); await waitForMotion(page);
+    const events = await trace(page);
+    const out = events.find(e=>e.phase === 'start' && e.id === 'motion-'+index);
+    direction(out,side);
+    const travel = out.frames.at(-1).x - out.frames[0].x;
+    assert.ok(side > 0 ? out.left+travel>=out.viewport : out.right+travel<=0,
+      'the entire outgoing card must clear the viewport');
+    assert.ok(out.duration>=180 && out.duration<=240,'exit must complete in 180 to 240 ms');
+    assert.equal(out.decisions,index,'the decision is committed after exit');
+    const locks = events.filter(event=>event.phase==='lock');
+    assert.deepEqual(locks.map(lock=>lock.id),['motion-'+index,'motion-'+(index+1)]);
+    assert.ok(locks.every(lock=>lock.buttons.length===3 && lock.buttons.every(Boolean)));
+    const end = events.findIndex(e=>e.phase==='finish' && e.token===out.token);
+    const enter = events.findIndex(e=>e.phase==='start' && e.id==='motion-'+(index+1));
+    assert.ok(end>=0 && enter>end,'the next card enters after the outgoing animation');
+    assert.ok(events[enter].duration>0 && events[enter].duration<out.duration);
+    assert.equal(events[enter].decisions,index+1);
+    const incoming = events[enter].frames;
+    assert.ok(incoming.every(frame=>Math.abs(frame.x)<2),'the next card enters from the center');
+    assert.ok(incoming[0].scale<incoming.at(-1).scale && +incoming[0].opacity<+incoming.at(-1).opacity);
+    assert.deepEqual((await decisions(page)).sort(),index ? ['save','skip'] : ['save']);
+  }
+
+  for (const [id,side] of [['motion-1',-1],['motion-0',1]]) {
+    await arm(page);
+    await ui(page,'undo').click();
+    await card(page,id); await waitForMotion(page);
+    direction((await trace(page)).find(e=>e.phase==='start' && e.id===id),side,true);
+  }
+  assert.deepEqual(await decisions(page),[]);
+  for (const interrupt of ['close','escape']) {
+    await arm(page,interrupt); await ui(page,'skip').click(); await hiddenPanel(page);
+    assert.deepEqual(await decisions(page),[],'closing before commit must discard the pending decision');
+    await open(page); await card(page,'motion-0'); await waitForMotion(page);
+  }
+  await arm(page);
+  for (const id of ['motion-0','motion-1','motion-2']) {
+    await card(page,id); await ui(page,'skip').click();
+  }
+  await hiddenPanel(page);
+  const last = (await trace(page)).filter(e=>e.id==='motion-2').at(-1);
+  assert.equal(last.phase,'finish');
+  assert.equal(last.panelOpen,true,'the final card finishes moving before returning to the list');
+  await message(page,/今回の新着をすべて確認しました/);
+  await arm(page); await ui(page,'undo').click(); await card(page,'motion-2');
+  direction((await trace(page)).find(e=>e.phase==='start' && e.id==='motion-2'),-1,true);
+  await finish();
+}
+
+async function reducedMotion() {
+  const {page,finish} = await fixture([0,1].map(i=>listing('reduce-'+i,now-(i+1)*hour)),{reducedMotion:'reduce'});
+  await watchMotion(page);
+  await open(page); await card(page,'reduce-0');
+  const drag = await gesture(page,90,0,{cancel:true});
+  assert.equal(drag.x,0); assert.equal(drag.rotation,0);
+  await ui(page,'later').click(); await card(page,'reduce-1');
+  await ui(page,'undo').click(); await card(page,'reduce-0');
+  const transitions = (await trace(page)).filter(event=>event.phase==='start');
+  for (const transition of transitions) {
+    assert.ok(transition.frames.every(f=>Math.abs(f.x)<2 && Math.abs(f.y)<2 && Math.abs(f.scale-1)<.01),
+      'reduced motion should avoid spatial animation');
+    assert.ok(transition.duration<=100,'reduced motion should respond immediately');
+  }
+  assert.deepEqual(await decisions(page),[]);
+  await finish();
+}
+
 try {
   await rounds();
   await returningVisitor();
   await emptyAndUnavailable();
   await gestures();
-  console.log(engine + ': optional review, fixed rounds, return, keyboard, buttons, undo, saved changes, expiry, reset, touch and Home Screen history passed');
+  await directionalMotion();
+  await reducedMotion();
+  console.log(engine + ': optional review, fixed rounds, return, keyboard, buttons, undo, saved changes, expiry, reset, Home Screen history, directional motion, cancellation and reduced motion passed');
 } finally {
   await browser.close();
 }
