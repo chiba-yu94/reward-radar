@@ -53,6 +53,13 @@ const sponsoredLink = row => row.affiliate_approval_status === 'approved' && row
   Date.parse(row.affiliate_expires_at) > now;
 const rows = ordered(dataset.records.filter(row => !expired(row, now) &&
   (!(taskService(row) || row.affiliate_url) || sponsoredLink(row))), now);
+// Keep the originally shared Twinkii URLs after closing, without recycling
+// expired or unreviewed opportunities into the public dataset or directories.
+const twinkiiId = 'twinkii-high-score-contest-3';
+const reviewedOpportunities = JSON.parse(await readFile('data/opportunities.json','utf8'));
+const twinkii = reviewedOpportunities.find(row => row.id === twinkiiId &&
+  row.category === 'sweepstakes' && row.published_status === 'approved' &&
+  row.verification_status === 'verified' && row.deadline && expired(row,now));
 const regularIds = new Set(dataset.records.map(row => row.id));
 for (const entry of editorialEntries) {
   if (regularIds.has(entry.id)) throw new Error('Duplicate opportunity detail: ' + entry.id);
@@ -787,6 +794,20 @@ ${key === 'opportunities' && guideLocales.includes(lang) ? `<a href="${url(lang,
     await page(lang,key,title,description,`<article class="article"><h1>${e(title)}</h1><p class="lead">${e(description)}</p>
 ${sections}${key === 'privacy' ? `<p><a href="https://policies.google.com/technologies/partner-sites?hl=${lang}" rel="noopener noreferrer">${t.analytics.googlePolicy}</a></p>` : ''}
 ${key === 'privacy' && analytics ? `<p><button type="button" data-analytics-settings>${t.analytics.settings}</button></p>` : ''}${['contact','privacy','disclosure'].includes(key) ? `<p>${t.legalContact} · ${address}</p>` : ''}</article>`);
+  }
+  if (twinkii && !rows.some(row => row.id === twinkiiId)) {
+    const title = twinkii['title_' + lang];
+    const summary = lang === 'ja'
+      ? 'スマホゲーム「トゥインキィー」のハイスコアを競った大会です。上位3名と抽選で選ばれた2名がAmazonギフトカードの対象でした。'
+      : 'A high-score contest for the mobile game Twinkii. Amazon gift cards were offered to the top three players and two entrants drawn at random.';
+    const closed = lang === 'ja' ? '受付終了' : 'Entries closed';
+    await page(lang,'opportunities/' + twinkiiId,title,closed + ' · ' + summary,`<article class="article detail">
+${breadcrumbs(lang,'sweepstakes',title)}
+<header class="detail-heading"><h1>${e(title)}</h1><p class="provider">${e(twinkii.provider)}</p></header>
+<p class="notice">${e(closed)}</p><p class="lead">${e(summary)}</p>
+${fields([[t.deadline,deadlineText(twinkii,lang)]])}
+<p><a href="${e(twinkii.source_url)}" rel="noopener noreferrer">${lang === 'ja' ? '主催者の大会告知' : 'Organizer’s contest announcement'}</a></p>
+<p><a href="${url(lang,'sweepstakes')}">${lang === 'ja' ? '懸賞一覧へ' : 'Browse giveaways'}</a></p></article>`,false);
   }
   for (const row of rows) {
     const calendar = row.verification_status === 'verified'
