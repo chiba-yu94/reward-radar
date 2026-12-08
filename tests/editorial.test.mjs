@@ -85,6 +85,7 @@ test('build applies the closed listing and guide publication rules', () => {
     mkdirSync(join(folder,'var'));
     symlinkSync(resolve('site'),join(folder,'site'));
     copyFileSync('data/taxonomy.json',join(folder,'data/taxonomy.json'));
+    writeFileSync(join(folder,'data/opportunities.json'),'[]');
     copyFileSync('data/rss-publications.json',join(folder,'data/rss-publications.json'));
     execFileSync('python3',['-c',`
 from pathlib import Path
