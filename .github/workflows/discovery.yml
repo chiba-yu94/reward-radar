@@ -94,7 +94,7 @@ jobs:
                   r, d = metrics['roundup'], metrics['direct']
                   print("\n### Japan discovery and editorial review")
                   print(f"Roundups expanded: {r['expanded_articles']} · official campaigns checked: {r['official_campaigns']} · new review candidates: {r['new_candidates']} · subsequent unique approvals: {r['approved']}.")
-                  print(f"Of the new candidates, {r['new_verified_candidates']} have a confirmed organizer and {r['new_unverified_holds']} need organizer verification.")
+                  print(f"Additional source links held for organizer verification: {r['new_unverified_holds']}.")
                   print(f"Direct search: {d['individual_links']} individual leads · {d['new_candidates']} new candidates · {d['approved']} subsequent approvals.")
                   print(f"Deferred work for the next run: {metrics['unprocessed']}. See roundup_review for individual evidence and holds.")
           PY

@@ -142,3 +142,19 @@ class RoundupRoutingTest(unittest.TestCase):
         self.run_case(r)
         tracked = copy.deepcopy(r['roundup_review']['campaigns'])
         self.assertEqual(len(merge_queue([lead(FORM)], tracked)['items']), 2)
+
+    def test_unconfirmed_source_counts_only_after_the_organizer_is_verified(self):
+        r = report([ARTICLE])
+        def unresolved(*args):
+            return {**evidence(*args), 'organizer_verified': False, 'status': 'held', 'reason': 'unverified-organizer'}
+        with patch('radar.roundup_intake.inspect_entry', side_effect=unresolved):
+            state = self.run_case(r)
+        self.assertEqual(r['search_review']['items'], [])
+        self.assertEqual(len(r['search_review']['held_sources']), 2)
+        self.assertEqual(r['roundup_review']['metrics']['roundup']['new_candidates'], 0)
+        later = NOW + timedelta(days=1)
+        updated = report([ARTICLE], later)
+        self.run_case(updated, state, now=later)
+        self.assertEqual(len(updated['search_review']['items']), 2)
+        self.assertEqual(updated['search_review']['held_sources'], [])
+        self.assertEqual(updated['roundup_review']['metrics']['roundup']['new_candidates'], 2)

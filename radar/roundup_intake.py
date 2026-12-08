@@ -134,6 +134,7 @@ def merge_queue(direct, campaigns, known=()):
     """Use the existing queue shape for both routes; retain each official round and its evidence."""
     queue = review_queue(direct, known)
     direct_items = list(queue['items'])
+    held_sources = []
     for c in campaigns:
         if c.get('disposition') not in ('review', 'held', 'direct-overlap'):
             continue
@@ -143,9 +144,12 @@ def merge_queue(direct, campaigns, known=()):
         match = next((d for d in direct_items if key(d['url']) in aliases(c) and 'roundup_evidence' not in d), None)
         if match is not None:
             match['roundup_evidence'] = c
+        elif not c.get('organizer_verified'):
+            held_sources.append(c)
         else:
             queue['items'].append(row)
     queue['by_genre'] = dict(Counter(row['genre_hint'] for row in queue['items']))
+    queue['held_sources'] = held_sources
     return queue
 
 
@@ -264,7 +268,7 @@ def route_search(report, previous, rows, sources, editorial, config, now, *, fet
     direct.extend(lead for url, lead in selected.items()
                   if probes.get(url, {}).get('observation') == observation and probes[url]['route'] == 'direct')
     checked_at = utc(now)
-    articles, seen_campaigns, new_campaigns = set(), [], []
+    articles, seen_campaigns = set(), []
     fetch = PublicPages() if fetch is None else fetch
     for completed in range(job_limit):
         if not pending:
@@ -305,11 +309,7 @@ def route_search(report, previous, rows, sources, editorial, config, now, *, fet
                     'last_checked_at': checked_at, 'first_seen_at': checked_at, 'first_run': run}
             match = registry_match(item, records)
             item['known_at_discovery'] = bool(match)
-            before = len(campaigns)
-            candidate = remember(campaigns, item)
-            if len(campaigns) > before:
-                new_campaigns.append(candidate)
-            seen_campaigns.append(candidate)
+            seen_campaigns.append(remember(campaigns, item))
             pending.pop(0)
 
     # Direct attribution wins for overlapping discoveries. Keep a separate count
@@ -331,14 +331,20 @@ def route_search(report, previous, rows, sources, editorial, config, now, *, fet
         approved = next((r for r in records if url in r.urls and r.approved), None)
         if approved:
             info['approved_id'] = approved.listing_id
+    new_candidates = new_unverified_holds = 0
+    for c in campaigns:
+        if c['disposition'] not in ('review', 'held'):
+            continue
+        if c['organizer_verified'] and not c.get('entered_review'):
+            new_candidates += 1
+            c['entered_review'] = checked_at
+        elif not c['organizer_verified'] and not c.get('entered_source_hold'):
+            new_unverified_holds += 1
+            c['entered_source_hold'] = checked_at
     metrics = {
         'roundup': {'expanded_articles': len(articles), 'campaign_links': len({id(c) for c in seen_campaigns}),
                     'official_campaigns': len({id(c) for c in seen_campaigns if c.get('organizer_verified')}),
-                    'new_candidates': sum(c['disposition'] in ('review', 'held') for c in new_campaigns),
-                    'new_verified_candidates': sum(c['disposition'] in ('review', 'held') and c['organizer_verified']
-                                                   for c in new_campaigns),
-                    'new_unverified_holds': sum(c['disposition'] == 'held' and not c['organizer_verified']
-                                                for c in new_campaigns),
+                    'new_candidates': new_candidates, 'new_unverified_holds': new_unverified_holds,
                     'approved': len({c['approved_round'] for c in campaigns if c['disposition'] == 'approved' and not c['direct_overlap']})},
         'direct': {'individual_links': len({key(l['url']) for l in direct if l.get('market') == 'JP'}),
                    'new_candidates': new_direct, 'approved': len({d['approved_id'] for d in direct_history.values() if 'approved_id' in d})},
