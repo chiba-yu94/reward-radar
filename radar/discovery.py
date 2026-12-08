@@ -10,7 +10,8 @@ from .discovery_watch import collect, load_state
 from .net import https_url
 from .pipeline import ROOT, dump, inputs, read
 from .publisher_watch import build_publisher_report
-from .search_intake import known_urls, review_queue
+from .roundup_intake import route_search
+from .search_intake import known_urls
 
 
 def kaggle_token():
@@ -25,6 +26,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, default=ROOT / 'var/candidates.json')
     parser.add_argument('--state', type=Path, default=ROOT / 'var/discovery-state.json')
+    parser.add_argument('--replay-search', type=Path,
+                        help='Route a saved search artifact without running search or feed collection')
     args = parser.parse_args()
     rows, sources = inputs()
     editorial = read(ROOT / 'data/editorial.json')
@@ -33,6 +36,15 @@ def main():
     now = datetime.now(timezone.utc)
     watch = read(ROOT / 'data/discovery-sources.json')
     previous = load_state(args.state)
+    config = read(ROOT / 'data/roundup-sources.json')
+    if args.replay_search:
+        report = read(args.replay_search)
+        previous.setdefault('version', 1)
+        previous.setdefault('sources', {})
+        previous['roundups'] = route_search(report, previous.get('roundups', {}), rows, sources, editorial, config, now)
+        dump(args.output, report)
+        dump(args.state, previous)
+        return 0
     report, state = collect(watch, reviewed, previous, now,
                             kaggle_token=kaggle_token())
     report['publisher_watch'], state['publisher_watch'] = build_publisher_report(
@@ -47,11 +59,7 @@ def main():
                                                jp_focus=os.environ.get('FREEBIE_JP_SEARCH_FOCUS') or None,
                                                jp_only=os.environ.get('FREEBIE_JP_ONLY') == 'true',
                                                reviewed_urls=review_urls)
-    report['search_review'] = review_queue(
-        report.get('source_leads', {}).get('links', []),
-        review_urls | {row['url'] for row in report['candidates']}
-        | {row['url'] for row in report['publisher_watch']['candidates']},
-    )
+    state['roundups'] = route_search(report, previous.get('roundups', {}), rows, sources, editorial, config, now)
     dump(args.output, report)
     dump(args.state, state)
     for key, result in report['feeds'].items():

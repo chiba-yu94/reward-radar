@@ -1,0 +1,14 @@
+{
+  "article_hosts": ["note.com", "sikyohin-magazine.com", "jissoku.com"],
+  "organizers": [
+    {"name": "でん六", "announcement": "https://denroku.co.jp/present_info/"},
+    {"name": "ホテル1899東京", "announcement": "https://1899.jp/1899park/present-1/"},
+    {"name": "おいしい山形推進機構", "announcement": "https://nmai.org/present.html"},
+    {"name": "家電 Watch", "announcement": "https://kaden.watch.impress.co.jp/docs/column_special/2155162.html"},
+    {"name": "モランボン", "announcement": "https://www.moranbong.co.jp/knowenjoy/detail/12083.html"},
+    {"name": "久光製薬", "announcement": "https://www.hisamitsu.info/feitas/campaign/"},
+    {"name": "UCC公式オンラインストア", "announcement": "https://store.ucc.co.jp/present_detail.html?present_id=2184"},
+    {"name": "アサヒグループ食品", "announcement": "https://www.asahi-gf.co.jp/campaign/present/"},
+    {"name": "日本電機工業会", "announcement": "https://www.kanki-day.jp/campaign2026/"}
+  ]
+}

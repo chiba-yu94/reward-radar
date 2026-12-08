@@ -1,0 +1,183 @@
+{
+  "workflow_run": "https://github.com/chiba-yu94/reward-radar/actions/runs/47596780060",
+  "artifact": "discovery-candidates",
+  "checked_at": "2026-12-06T02:10:16Z",
+  "source_leads": {
+    "provider": "openai-web-search",
+    "model": "gpt-5.6-luna",
+    "status": "ok",
+    "markets": {
+      "JP": {
+        "status": "ok",
+        "links": 6,
+        "search_calls": 1,
+        "tool_items": 1,
+        "response_status": "completed",
+        "input_tokens": 13119,
+        "output_tokens": 388
+      }
+    },
+    "links": [
+      {
+        "url": "https://sangaria.co.jp/campaign-top/present/",
+        "market": "JP",
+        "status": "review-source",
+        "basis": "search-result",
+        "genre": "giveaway"
+      },
+      {
+        "url": "https://freebietrail.com/ja/sweepstakes/",
+        "market": "JP",
+        "status": "review-source",
+        "basis": "search-result"
+      },
+      {
+        "url": "https://www.jaise.jp/main/wp-content/uploads/2026/12/koho2612-1.pdf",
+        "market": "JP",
+        "status": "review-source",
+        "basis": "search-result"
+      },
+      {
+        "url": "https://sikyohin-magazine.com/archives/4960",
+        "market": "JP",
+        "status": "review-source",
+        "basis": "search-result"
+      },
+      {
+        "url": "https://jissoku.com/kensho/genre/electronics/",
+        "market": "JP",
+        "status": "review-source",
+        "basis": "search-result"
+      },
+      {
+        "url": "https://note.com/cater0/n/n41e454945a4b",
+        "market": "JP",
+        "status": "review-source",
+        "basis": "search-result"
+      }
+    ],
+    "acquisition": {
+      "JP": [
+        {
+          "url": "https://www.jaise.jp/main/wp-content/uploads/2026/12/koho2612-1.pdf",
+          "basis": "search-result",
+          "shortlisted": true
+        },
+        {
+          "url": "https://freebietrail.com/ja/sweepstakes/",
+          "basis": "search-result",
+          "shortlisted": true
+        },
+        {
+          "url": "https://sangaria.co.jp/campaign-top/present/",
+          "basis": "search-result",
+          "shortlisted": true
+        },
+        {
+          "url": "https://sikyohin-magazine.com/archives/4960",
+          "basis": "search-result",
+          "shortlisted": true
+        },
+        {
+          "url": "https://lifescience.toyobo.co.jp/user_data/pdf/2026WinterCampaign.pdf",
+          "basis": "search-result",
+          "shortlisted": false
+        },
+        {
+          "url": "https://jissoku.com/kensho/genre/electronics/",
+          "basis": "search-result",
+          "shortlisted": true
+        },
+        {
+          "url": "https://note.com/cater0/n/n41e454945a4b",
+          "basis": "search-result",
+          "shortlisted": true
+        },
+        {
+          "url": "https://www.city.sapporo.jp/documents/241515/202612minaall.pdf",
+          "basis": "search-result",
+          "shortlisted": false
+        },
+        {
+          "url": "https://note.com/cater0/n/ncef920a31df2",
+          "basis": "search-result",
+          "shortlisted": false
+        },
+        {
+          "url": "https://jissoku.com/kensho/type/nosns/",
+          "basis": "search-result",
+          "shortlisted": false
+        },
+        {
+          "url": "https://note.com/cater0/n/n6e06420364b6",
+          "basis": "search-result",
+          "shortlisted": false
+        },
+        {
+          "url": "https://www.pref.chiba.lg.jp/kouhou/kenmindayori/r8/r8-12/documents/8.pdf",
+          "basis": "search-result",
+          "shortlisted": false
+        }
+      ]
+    }
+  },
+  "search_review": {
+    "items": [
+      {
+        "url": "https://freebietrail.com/ja/sweepstakes/",
+        "source": "openai-web-search",
+        "search_market": "JP",
+        "genre_hint": "unclassified",
+        "review_route": null,
+        "status": "needs-review",
+        "pending_checks": [
+          "find-first-party-campaign-and-classify"
+        ]
+      },
+      {
+        "url": "https://jissoku.com/kensho/genre/electronics/",
+        "source": "openai-web-search",
+        "search_market": "JP",
+        "genre_hint": "unclassified",
+        "review_route": null,
+        "status": "needs-review",
+        "pending_checks": [
+          "find-first-party-campaign-and-classify"
+        ]
+      },
+      {
+        "url": "https://note.com/cater0/n/n41e454945a4b",
+        "source": "openai-web-search",
+        "search_market": "JP",
+        "genre_hint": "unclassified",
+        "review_route": null,
+        "status": "needs-review",
+        "pending_checks": [
+          "find-first-party-campaign-and-classify"
+        ]
+      },
+      {
+        "url": "https://sikyohin-magazine.com/archives/4960",
+        "source": "openai-web-search",
+        "search_market": "JP",
+        "genre_hint": "unclassified",
+        "review_route": null,
+        "status": "needs-review",
+        "pending_checks": [
+          "find-first-party-campaign-and-classify"
+        ]
+      },
+      {
+        "url": "https://www.jaise.jp/main/wp-content/uploads/2026/12/koho2612-1.pdf",
+        "source": "openai-web-search",
+        "search_market": "JP",
+        "genre_hint": "unclassified",
+        "review_route": null,
+        "status": "needs-review",
+        "pending_checks": [
+          "find-first-party-campaign-and-classify"
+        ]
+      }
+    ]
+  }
+}
