@@ -129,10 +129,11 @@ dd { margin:0; overflow-wrap:anywhere; }
 .entry-exceptions li { border-inline-start:2px solid #a26f34; padding-left:.45rem; }
 .giveaway-card .card-footer .text-link { padding-bottom:0; }
 .giveaway-detail .detail-overview dd { font-weight:600; }
+.domestic-audience strong { display:block; }
 .giveaway-detail :is(.entry-rules,.detail-entry-steps,.entry-cautions) :is(ol,ul) { padding-inline-start:1.5rem; margin:.4rem 0; }
 .giveaway-detail :is(.entry-rules,.detail-entry-steps,.entry-cautions) li + li { margin-top:.3rem; }
 .entry-cautions { background:#fcf6eb; border-inline-start:3px solid #a26f34; padding:.8rem 1rem; margin:1.1rem 0; }
-.entry-cautions h2 { font-size:1rem; margin:0; }
+.entry-cautions h2,.entry-rules h2 { font-size:1.05rem; margin:0; }
 .giveaway-detail .entry-action { margin-top:1rem; }
 .entry-action { padding:.45rem 0 1rem; }
 .ad-action { padding:1rem; border:1px solid var(--ad-line); border-radius:var(--radius); background:var(--ad-surface); }

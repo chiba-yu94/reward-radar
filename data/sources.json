@@ -826,6 +826,9 @@
     "provider": "Sangaria",
     "official_url": "https://sangaria.co.jp/campaign-top/present/",
     "approved_destination": "https://sangaria.co.jp/campaign-top/present/",
+    "supporting_urls": [
+      "https://contact.sangaria.info/present_mail/?show=blank"
+    ],
     "country": "JP",
     "language": "ja",
     "method": "manual",

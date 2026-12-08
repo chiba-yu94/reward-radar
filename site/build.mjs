@@ -5,7 +5,7 @@ import {byClosingDay, date, expiration, expired, money, ordered, stale, freshnes
 
 import {dateCopy} from './status.mjs';
 import {publicDeadline, deadlineLabel, deadlineDay, japanDeadlineLabel, japanDaysLeft} from './deadlines.mjs';
-import {isJapanGiveaway, japanExceptions, matchesResidence} from './conditions.mjs';
+import {domesticAudienceLabel, hasJapanAudience, inferredJapanAudience, isJapanGiveaway, japanExceptions} from './conditions.mjs';
 import {validatePublic} from './quality.mjs';
 import {catalogRecord, catalogVersion} from './catalog.mjs';
 import {countryCodes, countryNavigation, countryPage, dataLink, detailConditions, eligibilityFacts, organizerLink, organizerPage, reviewHub} from './countries.mjs';
@@ -346,8 +346,7 @@ function personalFields(values, lang) {
 
 function japanDraw(row, lang) {
   const record = catalogById.get(row.id);
-  return lang === 'ja' && row.category === 'sweepstakes' && record &&
-    matchesResidence(record.eligibility_conditions, 'JP') ? record : null;
+  return lang === 'ja' && row.category === 'sweepstakes' && record && hasJapanAudience(record) ? record : null;
 }
 
 function japanDeadline(row, detailPage = false) {
@@ -639,14 +638,16 @@ function relatedGuides(lang, row) {
 function japanDetail(row, calendar) {
   const t = copy.ja;
   const info = row.giveaway_ja;
-  const rules = [...japanExceptions(row), ...(info?.rules || [])];
+  const audience = inferredJapanAudience(row);
+  const rules = [...japanExceptions(row, {includeAudience:false}), ...(info?.rules || [])];
   if (!info && row.eligibility_ja) rules.push(row.eligibility_ja);
   const steps = info?.steps || [row.entry.steps?.ja].filter(Boolean);
   const notes = info?.cautions || [];
-  const sources = [...new Set([row.source_url,...row.supporting_urls,row.application?.source_url].filter(Boolean))];
+  const sources = [...new Set([row.source_url,...row.supporting_urls,row.application?.source_url,
+    audience?.page_url,audience?.form_url].filter(Boolean))];
   const items = lines => lines.map(line => `<li>${e(line)}</li>`).join('');
   const related = relatedListings(row).filter(candidate => isJapanGiveaway(catalogById.get(candidate.id)));
-  const delivery = info ? info.fulfillment : row.reward_conditions.ja;
+  const delivery = info?.fulfillment || row.reward_conditions.ja;
   return `<article class="article detail giveaway-detail"${analytics ? ` data-analytics-opportunity="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
 ${breadcrumbs('ja','sweepstakes',row.title_ja)}
 <header class="detail-heading"><h1>${e(row.title_ja)}</h1><p class="provider">主催 · ${e(row.provider)}</p></header>
@@ -656,13 +657,14 @@ ${freshnessNotice(row,'ja')}<p class="notice" data-ended data-closed-at="${e(exp
     ['当選人数',info?.winners && e(info.winners)],
     ['応募締切',japanDeadline(row,true)],
   ])}${calendar}</section>
+${audience ? `<p class="domestic-audience"><strong>${e(domesticAudienceLabel)}</strong> ${e(audience.basis)}</p>` : ''}
+${notes.length ? `<section class="entry-cautions" aria-labelledby="entry-cautions"><h2 id="entry-cautions">応募前の注意点</h2><ul>${items(notes)}</ul></section>` : ''}
+${rules.length ? `<section class="entry-rules"><h2>応募条件</h2><ul>${items(rules)}</ul></section>` : ''}
 <div class="entry-action" data-expiring="${e(expiryValue(row))}"><div class="actions">${external(row.official_url,'公式の応募先を開く','application_click',row.title_ja)}</div></div>
 ${steps.length ? `<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">応募方法</h2><ol>${items(steps)}</ol></section>` : ''}
-${rules.length ? `<section class="entry-rules"><h2>応募条件</h2><ul>${items(rules)}</ul></section>` : ''}
-${notes.length ? `<aside class="entry-cautions" aria-labelledby="entry-cautions"><h2 id="entry-cautions">応募前の注意点</h2><ul>${items(notes)}</ul></aside>` : ''}
 ${delivery ? `<section><h2>当選発表・賞品の受け取り</h2><p>${e(delivery)}</p></section>` : ''}
 <section class="sources" id="official-sources"><h2>公式情報</h2><p class="stamp">最終確認日 · ${time(row.last_checked_at,'ja')}</p>
-<ul class="source-links">${sources.map(link => `<li><a href="${e(link)}" target="_blank" rel="noopener noreferrer">${e(sourceLabel(link,row,t))}</a></li>`).join('')}</ul></section>
+<ul class="source-links">${sources.map(link => `<li><a href="${e(link)}" target="_blank" rel="noopener noreferrer">${e(link === audience?.form_url ? '公式応募フォーム' : sourceLabel(link,row,t))}</a></li>`).join('')}</ul></section>
 ${related.length ? `<section class="sources" aria-labelledby="related-listings"><h2 id="related-listings">ほかの懸賞</h2><ul class="source-links" data-expiry-list>${related.map(candidate => `<li ${listingExpiry(candidate)}><a href="${detail('ja',candidate)}">${e(candidate.title_ja)}</a></li>`).join('')}</ul></section>` : ''}
 <p><a class="text-link" href="/ja/sweepstakes/">懸賞一覧へ戻る</a></p>
 ${relatedGuides('ja',row)}<template id="adsense-slot"></template></article>`;
