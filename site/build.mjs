@@ -578,7 +578,7 @@ function details(lang, row, calendar) {
   const title = row['title_' + lang];
   const catalogEntry = affiliatePlacement(row) || retiredAffiliateIds.includes(row.id) ? null : catalogById.get(row.id);
   const requirements = [
-    ...(catalogEntry ? [] : geography(row,lang,'')),
+    ...geography(row,lang,'').filter(([key]) => !catalogEntry || key === t.serviceCountries),
     [t.deadline,!hasDeadline(row) && row.availability === 'ongoing' ? deadlineText(row,lang) : ''],
     [lang === 'ja' ? '登録' : 'Account',catalogEntry ? '' : knownLabel(t.registrations,row.entry.registration)],
     [t.sourceLanguage,knownLabel(t.languages,row.language)],
