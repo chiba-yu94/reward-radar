@@ -450,6 +450,7 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "app",
+    "giveaway_context": "points-program",
     "deadline": null,
     "official_url": "https://dpoint.docomo.ne.jp/content/daily_kuji/index.html",
     "affiliate_url": null,
@@ -495,6 +496,7 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "app",
+    "giveaway_context": "points-program",
     "deadline": "2026-05-31T14:59:00Z",
     "official_url": "https://event.rakuten.co.jp/app/kuji/",
     "affiliate_url": null,
@@ -2368,7 +2370,7 @@
     "source_url": "https://social.ja-kyosai.or.jp/qa-cp/",
     "source_permission_status": "editorial-summary",
     "first_seen_at": "2026-11-26T07:40:00Z",
-    "last_checked_at": "2026-11-26T07:40:00Z",
+    "last_checked_at": "2026-12-08T05:13:26Z",
     "verification_status": "verified",
     "risk_flags": [],
     "published_status": "approved",
@@ -2396,14 +2398,37 @@
       ],
       "free_registration": false,
       "source_url": "https://social.ja-kyosai.or.jp/qa-cp/",
-      "checked_at": "2026-11-26T07:40:00Z"
+      "checked_at": "2026-12-08T05:13:26Z"
     },
     "title_ja": "JA共済 食の実りプレゼント",
     "title_en": "JA Kyosai regional produce giveaway",
     "description_ja": "メロン、宮崎牛、富山米のうち希望の賞品を選んで応募できます。抽選で各100名に当たります。",
     "description_en": "Choose melon, Miyazaki beef or a Toyama rice set. Each prize goes to 100 randomly selected entrants.",
     "eligibility_ja": "公式の応募規約に居住国の条件は記載されていません。応募フォームで条件をご確認ください。",
-    "eligibility_en": "The published rules do not specify a country of residence. Check the eligibility terms on the entry form."
+    "eligibility_en": "The published rules do not specify a country of residence. Check the eligibility terms on the entry form.",
+    "domestic_audience_ja": {
+      "organizer_country": "JP",
+      "basis": "国内の団体であるJA共済連が、日本の農業を応援するキャンペーンとして日本語で応募を案内しています。",
+      "page_url": "https://social.ja-kyosai.or.jp/qa-cp/",
+      "checked_at": "2026-12-08T05:13:26Z"
+    },
+    "giveaway_ja": {
+      "prize": "静岡県産クラウンメロン2玉、宮崎牛バラカルビ焼肉用400g、富山米食べ比べセット（2kg×3種）から1つ",
+      "winners": "各賞100名、計300名",
+      "steps": [
+        "公式ページの「ご応募はこちら」からメールアドレスを登録します。",
+        "届いたメールのリンクを開き、必要事項と希望の賞品を入力して送信します。"
+      ],
+      "rules": [
+        "応募は期間中に1人1回までです。"
+      ],
+      "cautions": [
+        "複数のメールアドレスを使っても、重複応募は抽選の対象外です。",
+        "送信後は応募内容を変更できません。",
+        "虚偽の情報や他人の情報で応募した場合、または過去にJA・JA共済連のキャンペーン規約に違反した場合は、応募を制限されたり、当選が取り消されたりすることがあります。"
+      ],
+      "fulfillment": "賞品の発送をもって当選発表となります。応募件数に応じた寄付は主催者が負担します。"
+    }
   },
   {
     "id": "twinkii-high-score-contest-3",
@@ -2428,6 +2453,7 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "social",
+    "giveaway_context": "competition",
     "deadline": "2026-12-06T14:59:00Z",
     "deadline_timezone": "Asia/Tokyo",
     "official_url": "https://twinkiiproject.com/news/twinkii-high-score-contest-3",
@@ -2941,10 +2967,11 @@
       "checked_at": "2026-12-01T07:06:00Z"
     },
     "domestic_audience_ja": {
-      "basis": "公式案内と応募フォームは日本語で、フォームでは住んでいる都道府県を入力します。賞品の発送先は日本国内に限られます。",
+      "organizer_country": "JP",
+      "basis": "博多和牛販売促進協議会が、福岡県産の博多和牛の懸賞を日本語で案内しています。応募フォームで都道府県を選び、賞品の発送先は日本国内に限られます。",
       "page_url": "https://hakatawagyudaro.net/",
       "form_url": "https://i-moni.jp/enquete/1000800104/",
-      "checked_at": "2026-12-08T04:51:36Z"
+      "checked_at": "2026-12-08T05:13:26Z"
     },
     "giveaway_ja": {
       "prize": "博多和牛のステーキ",
@@ -3325,10 +3352,11 @@
     ],
     "geography_source_url": "https://sangaria.co.jp/campaign-top/present/",
     "domestic_audience_ja": {
-      "basis": "公式案内と応募フォームは日本語です。フォームには郵便番号・都道府県の欄があり、規約は賞品の発送先を日本国内に限っています。",
+      "organizer_country": "JP",
+      "basis": "日本サンガリアベバレッジカンパニーが日本語で実施する懸賞です。応募フォームには郵便番号・都道府県の欄があり、発送先は日本国内に限られます。",
       "page_url": "https://sangaria.co.jp/campaign-top/present/",
       "form_url": "https://contact.sangaria.info/present_mail/?show=blank",
-      "checked_at": "2026-12-08T04:51:36Z"
+      "checked_at": "2026-12-08T05:13:26Z"
     },
     "giveaway_ja": {
       "prize": "まろやかココア 190g缶 1ケース",

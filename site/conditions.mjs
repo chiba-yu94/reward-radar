@@ -86,18 +86,31 @@ export function matchesResidence(conditions, country) {
 
 export const domesticAudienceLabel = '日本国内向け（居住条件未確認）';
 
-// A curator checked the official page and its entry form. This classification
-// never changes the residence facts used by country pages or their filters.
+function isFreeDraw(record) {
+  return record.category === 'sweepstakes' && record.required_expense?.kind === 'free' && !record.giveaway_context;
+}
+
+function excludesJapan(record) {
+  return record.excluded_countries?.includes('JP') ||
+    [record.shipping_countries, record.service_countries].some(countries => countries && !countries.includes('JP'));
+}
+
+// The review identifies a Japanese organizer running a Japanese-language
+// campaign. Country pages continue to use the official residence terms.
 export function inferredJapanAudience(record) {
   const review = record.domestic_audience_ja;
-  return review?.basis && record.category === 'sweepstakes' && record.required_expense?.kind === 'free' &&
+  return review?.organizer_country === 'JP' && review.basis && ['ja', 'multiple'].includes(record.language) &&
+    !excludesJapan(record) && (!record.promotion_countries || record.promotion_countries.includes('JP')) &&
+    isFreeDraw(record) &&
     record.verification_status === 'verified' && record.published_status === 'approved' &&
-    record.eligibility_verified === false && record.eligibility_conditions.residence.status === unconfirmed
+    record.eligibility_verified === false && record.eligible_countries === null &&
+    record.eligibility_conditions.residence.status === unconfirmed
     ? review : null;
 }
 
 export function hasJapanAudience(record) {
-  return matchesResidence(record.eligibility_conditions, 'JP') || Boolean(inferredJapanAudience(record));
+  if (matchesResidence(record.eligibility_conditions, 'JP')) return !excludesJapan(record);
+  return Boolean(inferredJapanAudience(record));
 }
 
 // Only reviewed restrictions that change what a Japan-based entrant must do.
@@ -123,8 +136,7 @@ export function japanExceptions(record, {includeAudience = true} = {}) {
 }
 
 export function isJapanGiveaway(record) {
-  return record.locales.includes('ja') && record.category === 'sweepstakes' && record.required_expense?.kind === 'free' &&
-    hasJapanAudience(record);
+  return record.locales.includes('ja') && isFreeDraw(record) && hasJapanAudience(record);
 }
 
 const copy = {

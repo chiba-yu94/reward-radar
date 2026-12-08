@@ -1,19 +1,23 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
+import {inferredJapanAudience, isJapanGiveaway} from '../site/conditions.mjs';
 
 const origin = process.argv[2] || 'http://127.0.0.1:8787';
 const response = await fetch(origin + '/opportunities.json');
 assert.equal(response.status,200);
 const {records, generated_at} = await response.json();
 const domesticLabel = '日本国内向け（居住条件未確認）';
-const eligible = records.filter(row => row.locales.includes('ja') && row.category === 'sweepstakes' &&
-  row.required_expense?.kind === 'free' && (
-    (row.eligibility_conditions?.residence.status === 'verified' &&
-      (row.eligible_countries === 'worldwide' || row.eligible_countries?.includes('JP'))) ||
-    (row.eligibility_conditions?.residence.status === 'unconfirmed' && row.domestic_audience_ja)
-  ));
+const eligible = records.filter(isJapanGiveaway);
 const eligibleIds = eligible.map(row => row.id).sort();
-const inferredIds = new Set(eligible.filter(row => row.domestic_audience_ja).map(row=>row.id));
+const inferredIds = new Set(eligible.filter(inferredJapanAudience).map(row=>row.id));
+const jaKyosai = records.find(row => row.id === 'ja-kyosai-harvest-2026');
+if (jaKyosai) {
+  assert.ok(eligibleIds.includes(jaKyosai.id));
+  assert.ok(inferredIds.has(jaKyosai.id));
+  assert.equal(jaKyosai.eligible_countries, null);
+  assert.equal(jaKyosai.eligibility_verified, false);
+  assert.match(jaKyosai.domestic_audience_ja.basis, /JA共済連.*日本語/);
+}
 const browser = await chromium.launch({channel:'chrome'});
 try {
   for (const width of [390,1440]) for (const javaScriptEnabled of [false,true]) {
@@ -54,7 +58,7 @@ try {
       }
       if (javaScriptEnabled && path === '/ja/sweepstakes/' && listed.length) {
         const search = page.locator('#filters input[name=q]');
-        const target = eligible.find(row => inferredIds.has(row.id)) || eligible[0];
+        const target = jaKyosai || eligible.find(row => inferredIds.has(row.id)) || eligible[0];
         await search.fill(target.title_ja);
         assert.deepEqual(await main.locator('[data-record]:visible').evaluateAll(cards=>cards.map(card=>card.dataset.record)),[target.id]);
         await search.fill('xyzzy-no-such-giveaway');
@@ -71,7 +75,7 @@ try {
       assert.equal(await article.locator('h1').textContent(),row.title_ja);
       assert.equal(await article.locator('.entry-action a').getAttribute('href'),row.official_url);
       assert.ok(await article.locator('time').evaluateAll((times,checked) => times.some(t => t.dateTime === checked),row.last_checked_at));
-      if (row.domestic_audience_ja) {
+      if (inferredIds.has(row.id)) {
         assert.equal(row.eligibility_conditions.residence.status,'unconfirmed');
         assert.equal(row.eligibility_verified,false);
         const text = await article.innerText();
