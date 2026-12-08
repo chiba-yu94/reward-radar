@@ -28,7 +28,7 @@ def render(text):
 
 
 class PublisherWatchTest(unittest.TestCase):
-    def execute(self, *, text='', config=None, previous=None, now=NOW, live=True, index='', robots=None):
+    def execute(self, *, text='', config=None, previous=None, now=NOW, live=True, index='', robots=None, rows=ROWS):
         calls = []
         def fetch(url, allowed, types, headers, **kwargs):
             self.assertEqual(url, allowed)
@@ -37,7 +37,7 @@ class PublisherWatchTest(unittest.TestCase):
             if url == LIVE_CATALOG:
                 if live is None:
                     raise OSError('offline')
-                return json.dumps({'records': ROWS if live else []}).encode()
+                return json.dumps({'records': rows if live else []}).encode()
             if url.endswith('/robots.txt'):
                 return robots if robots is not None else b'User-agent: *\nDisallow: /search/*\n'
             if url == MARIN:
@@ -45,7 +45,7 @@ class PublisherWatchTest(unittest.TestCase):
             if url == EBARA:
                 return render(index)
             self.fail(f'unapproved network request: {url}')
-        report, state = build_publisher_report([DATA] if config is None else config, ROWS, SOURCES,
+        report, state = build_publisher_report([DATA] if config is None else config, rows, SOURCES,
                                                EDITORIAL, [], previous or {}, now, fetch=fetch)
         return report, state, calls
 
@@ -79,6 +79,22 @@ class PublisherWatchTest(unittest.TestCase):
         self.assertEqual(corrected['candidates'][0]['round_id'], row['round_id'])
         self.assertEqual(corrected['candidates'][0]['first_seen_at'], row['first_seen_at'])
         self.assertEqual(calls, [LIVE_CATALOG, 'https://maker.example.org/robots.txt', MARIN])
+
+    def test_reviewed_monthly_round_uses_organizer_date_in_each_deadline_format(self):
+        text = '賞品：ケーキ 応募期間：11月25日～12月24日'
+        for spec in (
+                {'deadline_date': '2026-12-24', 'deadline_date_only': True, 'deadline_timezone': 'Asia/Tokyo'},
+                {'deadline_local_datetime': '2026-12-24T08:00'},
+                {'deadline_at': '2026-12-23T19:00:00-05:00'},
+                {'deadline': '2026-12-23T16:00:00Z'}):
+            with self.subTest(spec=spec):
+                rows = [{**ROWS[0], 'deadline': None, **spec}]
+                report, state, _ = self.execute(text=text, rows=rows)
+                self.assertEqual(report['checks'][MARIN]['disposition'], 'known-round')
+                self.assertEqual(report['candidates'], [])
+                next_round, _, _ = self.execute(text='賞品：ジャム 応募期間：12月25日～1月24日',
+                                                rows=rows, previous=state, now=NEXT)
+                self.assertEqual([r['deadline'] for r in next_round['candidates']], ['2027-01-24'])
 
     def test_distinguishes_robots_from_page_parsing_without_echoing_external_data(self):
         report, _, calls = self.execute(robots=b'blocked upstream')

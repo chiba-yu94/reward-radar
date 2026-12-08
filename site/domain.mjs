@@ -1,7 +1,5 @@
+import {deadlineExpiry, deadlineDay} from './deadlines.mjs';
 const DAY = 86_400_000;
-const calendarDay = row => new Intl.DateTimeFormat('sv-SE',{
-  timeZone:row.deadline_timezone || (row.language === 'ja' ? 'Asia/Tokyo' : 'UTC'),year:'numeric',month:'2-digit',day:'2-digit',
-}).format(new Date(timestamp(row.deadline)));
 // Public timestamps must include an explicit zone. Reject rollover dates and naive values.
 export function timestamp(value) {
   if (typeof value !== 'string') return NaN;
@@ -14,8 +12,12 @@ export function timestamp(value) {
   return Date.parse(value);
 }
 export const expiration = row => {
-  const end = timestamp(row.deadline);
-  return Number.isFinite(end) ? end + (row.deadline_date_only ? 1000 : 0) : Infinity;
+  // Legacy private snapshots can contain a UTC expiry without its source timezone.
+  if (!row.deadline_timezone && !row.deadline_local_datetime && !row.deadline_date && !row.deadline_at) {
+    const end = timestamp(row.deadline);
+    return Number.isFinite(end) ? end + (row.deadline_date_only ? 1000 : 0) : Infinity;
+  }
+  return deadlineExpiry(row);
 };
 export const expired = (row, now) => Number.isFinite(now) && (row.availability === 'ended' || expiration(row) <= now);
 export function freshness(row, now) {
@@ -52,7 +54,7 @@ export function matches(row, query, lang, now) {
   if (query.sns && String(row.application?.sns_required) !== query.sns) return false;
   if (query.ai && query.ai !== row.editorial?.ai &&
       !(query.ai === 'allowed' && row.editorial?.ai === 'required')) return false;
-  if (query.by && (!row.deadline || calendarDay(row) > query.by)) return false;
+  if (query.by && (!deadlineDay(row) || deadlineDay(row) > query.by)) return false;
   if (query.explicitJapan && !(Array.isArray(row.eligible_countries) && eligible(row, 'JP'))) return false;
   if (query.country === 'unknown' ? row.eligibility_verified : query.country && !eligible(row, query.country)) return false;
   for (const field of ['category', 'prize_category', 'language', 'reward_type', 'participation_method', 'certainty']) {
@@ -69,9 +71,9 @@ export function matches(row, query, lang, now) {
       row.entry.application?.length !== 1 || row.entry.application[0] !== 'email')) return false;
   if (query.expense && row.required_expense.kind !== query.expense) return false;
   if (query.effort && (row.estimated_effort_minutes === null || row.estimated_effort_minutes > Number(query.effort))) return false;
-  if (query.deadline && (!row.deadline || (query.deadline !== 'any' && (ended || expiration(row) > now + Number(query.deadline) * DAY)))) return false;
+  if (query.deadline && (!Number.isFinite(expiration(row)) || (query.deadline !== 'any' && (ended || expiration(row) > now + Number(query.deadline) * DAY)))) return false;
   if (query.freeEntry && row.required_expense.kind !== 'free') return false;
-  if (query.closingSoon && (ended || !row.deadline || expiration(row) > now + 7 * DAY)) return false;
+  if (query.closingSoon && (ended || !Number.isFinite(expiration(row)) || expiration(row) > now + 7 * DAY)) return false;
   const q = normalize(query.q || '');
   if (/sns不要|no social (?:media|account)/.test(q) && row.application?.sns_required !== false) return false;
   const text = searchText(row);

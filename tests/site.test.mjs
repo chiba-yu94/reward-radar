@@ -94,7 +94,7 @@ test('featured giveaways start at 72 hours and fill remaining slots with ongoing
   }
 });
 
-test('only main directory footers offer a localized organizer email draft', () => {
+test('directory footers preserve the email draft and organizer pages separate both inquiries', () => {
   const expected = {
     ja:{
       link:'主催者の方へ：掲載を相談する',
@@ -111,12 +111,17 @@ test('only main directory footers offer a localized organizer email draft', () =
   };
   const files = readdirSync('dist',{recursive:true}).filter(file => file.endsWith('.html'));
   const withDraft = files.filter(file => read(file).includes('mailto:' + email + '?'));
-  assert.deepEqual(withDraft.sort(),['en/opportunities/index.html','ja/opportunities/index.html']);
+  assert.deepEqual(withDraft.sort(),['en/opportunities/index.html','en/organizers/index.html','ja/opportunities/index.html','ja/organizers/index.html']);
   for (const [lang, text] of Object.entries(expected)) {
     const html = read(lang + '/opportunities/index.html');
     const footer = html.match(/<footer>[\s\S]*?<\/footer>/)[0];
     const drafts = [...footer.matchAll(/<a href="(mailto:[^"]+\?[^"]+)">([^<]+)<\/a>/g)];
     assert.equal(drafts.length,1);
+    const organizers = read(lang + '/organizers/index.html');
+    const subjects = [...organizers.matchAll(/href="mailto:[^"]+\?subject=([^"]+)"/g)].map(match => decodeURIComponent(match[1]));
+    assert.deepEqual(subjects,[text.subject,lang === 'ja' ? 'スポンサー相談' : 'Sponsorship inquiries']);
+    assert.ok(html.includes(`href="/${lang}/organizers/"`));
+    assert.ok(read(lang + '/index.html').includes(`href="/${lang}/organizers/"`));
     const [, href, label] = drafts[0];
     const draft = new URL(href.replaceAll('&amp;','&'));
     assert.equal(label,text.link);
@@ -270,7 +275,7 @@ test('detail links include the closest listed peer and omit the section without 
   }
 });
 
-test('details omit unverified fact rows and retain confirmed terms', () => {
+test('details preserve service terms and identify unconfirmed residency and shipping separately', () => {
   for (const lang of ['ja','en']) {
     const t = copy[lang];
     const detail = id => read(`${lang}/opportunities/${id}/index.html`);
@@ -282,6 +287,8 @@ test('details omit unverified fact rows and retain confirmed terms', () => {
     const unverified = detail('obu-city-quiz-november-2026');
     assert.ok(!unverified.includes(`<dt>${t.residency}</dt>`));
     assert.ok(!unverified.includes(`<dt>${t.shipping}</dt>`));
+    const facts = unverified.match(/<dl class="facts country-facts">([\s\S]*?)<\/dl>/)[1];
+    assert.ok(facts.includes(lang === 'ja' ? '<dt>配送先</dt><dd>条件未確認</dd>' : '<dt>Delivery destinations</dt><dd>Conditions unconfirmed</dd>'));
     assert.ok(!unverified.includes(t.entryUnknown));
     const commission = detail('kit-affiliate');
     assert.ok(!commission.includes(`<dt>${t.expense}</dt>`));
@@ -335,8 +342,8 @@ test('Japan guide requires explicit, current residence eligibility and open free
     {eligible_countries:['GB'], shipping_countries:['JP']},
     {eligibility_verified:false},
     {availability:'ended'},
-    {deadline:'2026-11-08T11:59:59Z', deadline_date_only:false},
-    {deadline:null, availability:'unknown'},
+    {deadline_at:'2026-11-08T11:59:59Z', deadline_timezone:'Asia/Tokyo', deadline_date:null, deadline_date_only:false},
+    {deadline:null, deadline_at:null, deadline_date:null, availability:'unknown'},
     {last_checked_at:'2026-10-09T12:00:00Z'},
     {last_checked_at:'2026-11-08T12:00:01Z'},
     {application:{...valid.application, sns_required:true}},
@@ -344,7 +351,7 @@ test('Japan guide requires explicit, current residence eligibility and open free
     {required_expense:{kind:'purchase'}},
   ]) assert.equal(verifiedJapanGiveaway({...valid,...changed}, checked), false, JSON.stringify(changed));
   assert.equal(verifiedJapanGiveaway({...valid,eligible_countries:['JP','US']}, checked),true);
-  assert.equal(verifiedJapanGiveaway({...valid,deadline:null,availability:'ongoing'}, checked),true);
+  assert.equal(verifiedJapanGiveaway({...valid,deadline:null,deadline_at:null,deadline_date:null,availability:'ongoing'}, checked),true);
   for (const lang of ['ja','en']) {
     const page = read(`${lang}/sweepstakes/index.html`);
     const japan = page.match(/<section aria-labelledby="japan-giveaways">.*?<\/section>/s)[0];

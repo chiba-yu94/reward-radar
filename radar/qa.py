@@ -139,7 +139,7 @@ def audit(rows, sources, now, dataset=None, online=False, probe=head):
             issue(rid, 'stale', 'Reverify with original organizer; this does not mean ended')
         if row['category'] == 'sweepstakes' and row.get('prize_category') in (None, 'other'):
             issue(rid, 'unclassified-prize', 'Editorial classification review required')
-        if row['deadline'] is None and row.get('availability') != 'ongoing':
+        if not any(row.get(key) for key in ('deadline','deadline_date','deadline_local_datetime')) and row.get('availability') != 'ongoing':
             issue(rid, 'deadline-unverified', 'Unknown deadline; do not infer ended')
     try:
         inventory = links(rows, sources, online, probe)

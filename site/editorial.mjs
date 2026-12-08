@@ -78,7 +78,7 @@ export function publicEditorial(input, now, wasPublished = () => false) {
         text(terms.payment_method) && Array.isArray(terms.requirements) && terms.requirements.length > 0 &&
         terms.requirements.every(text) && quest.review?.no_upfront_cost === true &&
         quest.review?.safe_non_security === true &&
-        ['Asia/Tokyo','UTC'].includes(quest.deadline_timezone) &&
+        Boolean(quest.deadline_timezone) &&
         Number.isFinite(reviewedAt) && reviewedAt < end,
       quest.id + ': skill bounty conditions or editorial review');
     }

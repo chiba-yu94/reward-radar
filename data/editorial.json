@@ -12,11 +12,19 @@
     },
     {
       "id": "life-design-art-2026",
+      "regional_terms": {
+        "age": {
+          "ja": "40歳未満",
+          "en": "Under 40"
+        }
+      },
       "status": "approved",
       "conditions": {"free": true},
       "type": "visual-art",
-      "deadline": "2026-11-29T14:59:59Z",
+      "deadline": null,
+      "deadline_date": "2026-11-29",
       "deadline_date_only": true,
+      "deadline_calendar_timezone": "Asia/Tokyo",
       "last_checked_at": "2026-11-23T02:20:00Z",
       "official_url": "https://life-design-art.jp/competition/2nd/",
       "review": {
@@ -52,10 +60,17 @@
     },
     {
       "id": "hacktale-award-2027",
+      "regional_terms": {
+        "age": {
+          "ja": "18歳未満は保護者の同意が必要",
+          "en": "Guardian consent required under 18"
+        }
+      },
       "status": "approved",
       "conditions": {"free": true, "sns": false, "ai": "allowed"},
       "type": "game-design",
-      "deadline": "2027-02-28T14:59:00Z",
+      "deadline": null,
+      "deadline_local_datetime": "2027-02-28T23:59",
       "last_checked_at": "2026-11-23T08:25:37Z",
       "official_url": "https://kabuexlabs.com/hacktale-award/",
       "review": {
@@ -91,10 +106,14 @@
     },
     {
       "id": "timee-note-work-contest-2026",
+      "regional_terms": {
+        "registration": "organizer"
+      },
       "status": "approved",
       "conditions": {"free": true, "sns": true},
       "type": "writing",
-      "deadline": "2026-12-25T14:59:00Z",
+      "deadline": null,
+      "deadline_local_datetime": "2026-12-25T23:59",
       "last_checked_at": "2026-11-25T03:31:13Z",
       "official_url": "https://note.com/info/n/n3cd095e43966",
       "review": {
@@ -130,10 +149,17 @@
     },
     {
       "id": "cognizant-open-agentic-web-2027",
+      "regional_terms": {
+        "age": {
+          "ja": "個人は居住地の成人年齢以上",
+          "en": "Individuals must be of legal age in their place of residence"
+        },
+        "registration": "organizer"
+      },
       "status": "approved",
       "type": "skill-bounty",
       "deadline": "2027-01-11T16:00:00Z",
-      "deadline_timezone": "Asia/Tokyo",
+      "deadline_timezone": "America/Los_Angeles",
       "deadline_date_only": false,
       "last_checked_at": "2026-12-07T14:08:28Z",
       "official_url": "https://cognizant-agenticweb.devpost.com/",
@@ -159,7 +185,7 @@
         "payment_verified": true,
         "safe_non_security": true,
         "evidence_url": "https://cognizant-agenticweb.devpost.com/rules",
-        "note": "提案条件用の国コードは日本からの参加確認を表し、日本限定を意味しない。公式は世界向けで規約上の法令・制裁による除外あり。現地締切はAmerica/Los_Angeles。スキル競技スキーマに合わせ日本時間表示を採用。"
+        "note": "提案条件用の国コードは日本からの参加確認を表し、日本限定を意味しない。公式は世界向けで規約上の法令・制裁による除外あり。公式締切は太平洋時間。"
       },
       "reward": {
         "kind": "prize",

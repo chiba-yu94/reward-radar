@@ -3,6 +3,39 @@ import {enableHomeScreenGestures} from './gestures.mjs';
 import {updateDates} from './status.mjs';
 
 const lang = document.documentElement.lang;
+const residenceNav = document.querySelector('[data-residence-nav]');
+if (residenceNav) {
+  const countryKey = 'freebietrail.residence';
+  const choices = [...residenceNav.querySelectorAll('[data-residence-choice]')];
+  const memory = residenceNav.querySelector('[data-residence-memory]');
+  function showSavedCountry() {
+    memory.hidden = true;
+    try {
+      const saved = localStorage.getItem(countryKey);
+      const link = choices.find(item => item.dataset.residenceChoice === saved && saved);
+      if (link) {
+        residenceNav.querySelector('[data-residence-name]').textContent = link.textContent;
+        memory.hidden = false;
+      }
+    } catch {
+      // Browsing by the shared URL works when storage is unavailable.
+    }
+  }
+  residenceNav.addEventListener('click', event => {
+    const link = event.target.closest('[data-residence-choice]');
+    const reset = event.target.closest('[data-residence-reset]');
+    if (!link && !reset) return;
+    try {
+      if (link?.dataset.residenceChoice) localStorage.setItem(countryKey, link.dataset.residenceChoice);
+      else localStorage.removeItem(countryKey);
+    } catch { /* The country links remain ordinary navigation. */ }
+    showSavedCountry();
+    if (reset) (residenceNav.querySelector('[aria-current]') || choices[0]).focus();
+  });
+  window.addEventListener('pageshow', showSavedCountry);
+  showSavedCountry();
+}
+
 const cards = Array.from(document.querySelectorAll('[data-record]'));
 const archive = document.querySelector('[data-archive]');
 const archiveList = archive?.querySelector('[data-archive-list]');

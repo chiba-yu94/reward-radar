@@ -52,12 +52,15 @@ def request_for_listing():
     if (row['official_url'] != OFFICIAL or row['review']['evidence_url'] != OFFICIAL
             or row['review']['accepting'] is not True):
         raise SmokeStopped('sample-unavailable')
-    stamp(row['deadline'])
+    local = row.get('deadline_local_datetime')
+    if not isinstance(local, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}', local):
+        raise SmokeStopped('sample-unavailable')
+    datetime.fromisoformat(local)
     # Use a small allowlist of already public fields. This is the earlier draft
     # adapter's index-and-summary-order contract with a fixed sample.
     permitted = [
         {'field': 'genre', 'value': row['type']},
-        {'field': 'deadline', 'value': row['deadline']},
+        {'field': 'deadline', 'value': {'local_datetime': local, 'timezone_status': 'unconfirmed'}},
         {'field': 'reward', 'value': {key: row['reward'][key] for key in ('kind', 'amount', 'currency')}},
     ]
     public_sample = {

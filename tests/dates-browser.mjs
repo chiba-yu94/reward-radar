@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
 import {copy} from '../site/locales.mjs';
+import {conditionFields} from '../site/conditions.mjs';
 
 const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:8787';
 const now = new Date('2026-11-08T12:00:00Z');
@@ -60,7 +61,7 @@ try {
     assert.ok(await homeCards.count() > 3, 'Fixture needs a fourth giveaway');
     assert.equal(await home.locator('[data-record]:visible').count(),3);
     assert.equal(await homeEmpty.isVisible(),false);
-    const firstEnd = await homeCards.first().getAttribute('data-deadline');
+    const firstEnd = await homeCards.first().getAttribute('data-expiring');
     await page.clock.setFixedTime(new Date(Date.parse(firstEnd)+1000));
     await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
     assert.equal(await homeCards.first().isVisible(),false);
@@ -116,16 +117,23 @@ try {
       ]))));
     }
     // Cards and details agree on the geography displayed and omit missing fields.
-    for (const row of data.records.filter(row=>row.id!=='freecash')) {
+    for (const row of data.records.filter(row=>row.id!=='freecash' && row.listing_type!=='editorial')) {
       await page.goto(`${origin}/${lang}/opportunities/${row.id}/`);
       const facts=await page.locator('.detail .facts > div').evaluateAll(divs=>Object.fromEntries(divs.map(div=>[div.querySelector('dt').textContent,div.querySelector('dd').textContent])));
+      const hasReviewedFacts = await page.locator('.detail .country-facts').count() > 0;
       const draw = row.category === 'sweepstakes';
       const cardFacts = new Map(listFacts[row.id]);
       for(const [key,known] of [[copy[lang].residency,row.eligibility_verified],
         draw ? [copy[lang].shipping,row.shipping_countries?.length] : [copy[lang].serviceCountries,row.service_countries?.length]]) {
         const context = `${lang} ${row.id} ${key}`;
         assert.equal(cardFacts.has(key),Boolean(known),context);
-        assert.equal(facts[key],cardFacts.get(key),context);
+        const detailed = hasReviewedFacts &&
+          (key === copy[lang].residency || key === copy[lang].shipping);
+        if (detailed) {
+          for (const [label,value] of conditionFields(row.eligibility_conditions,lang)) {
+            assert.equal(facts[label],value,context);
+          }
+        } else assert.equal(facts[key],cardFacts.get(key),context);
       }
       assert.equal(await page.locator('.sources time').getAttribute('datetime'),row.last_checked_at);
       checks++;

@@ -13,7 +13,14 @@ export function validatePublic(dataset, taxonomy, now) {
     const checked = timestamp(row.last_checked_at);
     if (!Number.isFinite(checked) || checked > now + 300000 || timestamp(row.stale_at) !== checked + 30 * 86400000) fail(`${row.id}: verification dates`);
     if (row.deadline != null && !Number.isFinite(timestamp(row.deadline))) fail(`${row.id}: deadline`);
-    if (row.availability === 'ongoing' && row.deadline != null) fail(`${row.id}: ongoing deadline`);
+    const values = [row.deadline,row.deadline_date,row.deadline_local_datetime].filter(value => value != null);
+    if (values.length > 1 || (row.availability === 'ongoing' && values.length)) fail(`${row.id}: conflicting deadline`);
+    if (row.deadline_date != null && !Number.isFinite(timestamp(row.deadline_date + 'T00:00:00Z'))) fail(`${row.id}: deadline date`);
+    if (row.deadline_local_datetime != null) {
+      const local = row.deadline_local_datetime;
+      if (row.deadline_timezone || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(local) ||
+          !Number.isFinite(timestamp(local + (local.length === 16 ? ':00Z' : 'Z')))) fail(`${row.id}: local deadline`);
+    }
     for (const key of ['eligible_countries','shipping_countries','service_countries','promotion_countries']) {
       const countries = row[key];
       if (countries == null || key === 'eligible_countries' && countries === 'worldwide') continue;

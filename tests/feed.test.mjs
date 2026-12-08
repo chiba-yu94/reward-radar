@@ -18,7 +18,7 @@ const regular = {
   first_seen_at:'2026-11-01T00:00:00Z',last_checked_at:'2026-11-24T00:00:00Z',
 };
 const creative = {
-  id:'contest',deadline:'2026-12-25T14:59:00Z',locales:['en'],
+  id:'contest',deadline:'2026-12-25T14:59:00Z',deadline_timezone:'Asia/Tokyo',locales:['en'],
   copy:{en:{title:'Work contest',eligibility:'An account is required',task:'Publish a post'}},
 };
 const opts = {
@@ -38,7 +38,7 @@ test('RSS orders confirmed first publications and keeps canonical same-language 
   assert.match(feed,/<link>https:\/\/freebietrail\.com\/en\/opportunities\/rice\/<\/link>/);
   assert.match(feed,/<guid isPermaLink="false">urn:freebietrail:en:opportunities\/rice<\/guid>/);
   assert.match(feed,/<pubDate>Mon, 23 Nov 2026 08:37:52 GMT<\/pubDate>/);
-  assert.match(feed,/Japan residents Submit the form Deadline · 30 Nov 2026<\/description>/);
+  assert.match(feed,/Japan residents Submit the form Deadline · 30 Nov 2026 \(time unconfirmed\)<\/description>/);
   assert.match(feed,/Deadline · 25 Dec 2026, 23:59 GMT\+9/);
   assert.match(feed,/<link>https:\/\/freebietrail\.com\/en\/opportunities\/contest\/<\/link>/);
   assert.match(feed,/<guid isPermaLink="false">urn:freebietrail:en:quests\/contest<\/guid>/);

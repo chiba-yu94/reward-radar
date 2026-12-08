@@ -22,5 +22,41 @@
     "languages": ["ja", "en"],
     "first_published_at": "2026-11-27T01:02:36Z",
     "evidence_url": "https://github.com/chiba-yu94/reward-radar/actions/runs/45920179219"
+  },
+  {
+    "listing": "opportunities/ebara-dekapo-cushion-2026",
+    "languages": ["ja", "en"],
+    "first_published_at": "2026-12-08T02:56:52Z",
+    "evidence_url": "https://github.com/chiba-yu94/reward-radar/actions/runs/47974740859"
+  },
+  {
+    "listing": "opportunities/sangaria-cocoa-2026-12",
+    "languages": ["ja", "en"],
+    "first_published_at": "2026-12-08T02:56:52Z",
+    "evidence_url": "https://github.com/chiba-yu94/reward-radar/actions/runs/47974740859"
+  },
+  {
+    "listing": "opportunities/chugoku-cgc-nabe-2026-12",
+    "languages": ["ja", "en"],
+    "first_published_at": "2026-12-08T02:56:52Z",
+    "evidence_url": "https://github.com/chiba-yu94/reward-radar/actions/runs/47974740859"
+  },
+  {
+    "listing": "opportunities/visit-bath-winter-wellbeing-2026",
+    "languages": ["ja", "en"],
+    "first_published_at": "2026-12-08T02:56:52Z",
+    "evidence_url": "https://github.com/chiba-yu94/reward-radar/actions/runs/47974740859"
+  },
+  {
+    "listing": "opportunities/port-tackle-golden-ticket-2026",
+    "languages": ["ja", "en"],
+    "first_published_at": "2026-12-08T02:56:52Z",
+    "evidence_url": "https://github.com/chiba-yu94/reward-radar/actions/runs/47974740859"
+  },
+  {
+    "listing": "quests/cognizant-open-agentic-web-2027",
+    "languages": ["ja", "en"],
+    "first_published_at": "2026-12-08T02:56:52Z",
+    "evidence_url": "https://github.com/chiba-yu94/reward-radar/actions/runs/47974740859"
   }
 ]

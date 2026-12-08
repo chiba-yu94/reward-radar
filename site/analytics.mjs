@@ -37,6 +37,7 @@ function referrerGroup(referrer) {
 function start() {
   // Known navigation anchors can share the same page view. Arbitrary fragments remain excluded.
   if (running || choice !== 'accept' || canonical.pathname !== location.pathname ||
+      document.querySelector('[data-country-list]') ||
       (location.hash && location.hash !== '#main' &&
         !(location.hash === '#no-sns-giveaways' && document.getElementById('no-sns-giveaways')))) return;
   running = true;

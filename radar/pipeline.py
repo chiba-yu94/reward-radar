@@ -152,6 +152,10 @@ def validate(row, source, now):
     missing = set(PUBLIC) - row.keys()
     require(not missing, f"Missing fields: {sorted(missing)}")
     require(ID.fullmatch(row["id"]) and len(row["id"]) <= 80, "Unsafe record ID")
+    if "round_id" in row:
+        require(isinstance(row["round_id"], str) and ID.fullmatch(row["round_id"])
+                and len(row["round_id"]) <= 80, "Invalid round ID")
+        require(stamp(row["round_added_at"]) <= now + CLOCK_SKEW, "Invalid round addition date")
     require(row["provider"] == source["provider"], "Provider mismatch")
     require(row["source_url"] == source["official_url"]
             and row["official_url"] == source["approved_destination"], "Destination requires review")
@@ -234,25 +238,37 @@ def validate(row, source, now):
         require(evidence in [row["source_url"], *source.get("supporting_urls", [])],
                 "Geography requires a reviewed source")
     enum(row.get("availability", "unknown"), {"ongoing", "unknown", "ended"})
-    require(not (row.get("availability") == "ongoing" and row["deadline"]),
+    require(not (row.get("availability") == "ongoing" and any(row.get(k) for k in ("deadline", "deadline_date", "deadline_local_datetime"))),
             "Ongoing service cannot have a deadline")
     first, checked = stamp(row["first_seen_at"]), stamp(row["last_checked_at"])
     require(first <= checked <= now + CLOCK_SKEW, "Invalid verification dates")
-    require(type(row.get("deadline_date_only", False)) is bool
-            and (not row.get("deadline_date_only") or row["deadline"] is not None), "Invalid deadline precision")
+    day, local, zone = (row.get(k) for k in ("deadline_date", "deadline_local_datetime", "deadline_timezone"))
+    require(sum(x is not None for x in (row["deadline"], day, local)) <= 1, "Conflicting deadline formats")
+    require(type(row.get("deadline_date_only", False)) is bool and
+            (not row.get("deadline_date_only") or day or row["deadline"]), "Invalid deadline precision")
+    if local is not None:
+        require(isinstance(local, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?", local)
+                and not zone, "Expected a local deadline with an unconfirmed timezone")
+        datetime.fromisoformat(local)
+    if day is not None:
+        require(isinstance(day, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", day), "Expected a deadline date")
+        datetime.fromisoformat(day)
     if row["deadline"] is not None:
         stamp(row["deadline"])
-    if row.get("deadline_timezone"):
-        require(row["deadline"] is not None, "Timezone requires a deadline")
+    calendar_zone = row.get("deadline_calendar_timezone")
+    if calendar_zone:
+        require(day, "Calendar timezone requires a deadline date")
+        ZoneInfo(calendar_zone)
+    if zone:
+        require(row["deadline"] is not None or day is not None, "Timezone requires a deadline")
         try:
-            ZoneInfo(row["deadline_timezone"])
+            ZoneInfo(zone)
         except (ZoneInfoNotFoundError, ValueError, TypeError):
             raise ValueError("Invalid deadline timezone")
-    if row.get("deadline_date_only"):
-        require(row.get("deadline_timezone"), "Date-only deadline requires a source timezone")
-        local = stamp(row["deadline"]).astimezone(ZoneInfo(row["deadline_timezone"]))
-        require((local.hour, local.minute, local.second) == (23, 59, 59),
-                "Date-only deadline must represent the final second in its source timezone")
+    if row.get("deadline_date_only") and not day:
+        require(zone, "Legacy date-only deadline requires a source timezone")
+        end = stamp(row["deadline"]).astimezone(ZoneInfo(zone))
+        require((end.hour, end.minute, end.second) == (23, 59, 59), "Invalid legacy date-only deadline")
     if row.get("availability") == "ended" and (deadline_end(row) is None or deadline_end(row) > now):
         require(row.get("ended_source_url") in [row["source_url"], *source.get("supporting_urls", [])]
                 and first <= stamp(row.get("ended_checked_at")) <= now + CLOCK_SKEW,
@@ -287,6 +303,12 @@ def validate(row, source, now):
 
 
 def deadline_end(row):
+    day = row.get("deadline_date") or (row.get("deadline_local_datetime") or "")[:10]
+    if day:
+        # An unzoned wall clock does not establish an instant. Retire once its date is past everywhere.
+        calendar_zone = row.get("deadline_calendar_timezone") or row.get("deadline_timezone")
+        zone = ZoneInfo(calendar_zone) if calendar_zone else timezone(-timedelta(hours=12))
+        return (datetime.fromisoformat(day) + timedelta(days=1)).replace(tzinfo=zone)
     if row["deadline"] is None:
         return None
     return stamp(row["deadline"]) + (timedelta(seconds=1) if row.get("deadline_date_only") else timedelta())
@@ -361,13 +383,23 @@ def publish(rows, sources, observation, output, database, now):
             if expired or (row["category"] != "affiliate" and not consumer_public(row)):
                 continue  # The reviewed snapshot and SQLite retain these entries.
             public = {key: row[key] for key in PUBLIC}
+            if "round_id" in row:
+                public.update(round_id=row["round_id"], round_added_at=row["round_added_at"])
             for key in ("shipping_countries", "service_countries", "promotion_countries", "geography_source_url"):
                 public[key] = row.get(key)
             public["availability"] = row.get("availability", "unknown")
             public["deadline_timezone"] = row.get("deadline_timezone")
-            public["deadline_date_only"] = row.get("deadline_date_only", False)
+            public["deadline_date_only"] = bool(row.get("deadline_date") or row.get("deadline_date_only"))
+            if row.get("deadline_calendar_timezone"):
+                public["deadline_calendar_timezone"] = row["deadline_calendar_timezone"]
+            if row.get("deadline_date"):
+                public["deadline_date"] = row["deadline_date"]
+            if row.get("deadline_local_datetime"):
+                public["deadline_local_datetime"] = row["deadline_local_datetime"]
             public["application"] = application_profile(row.get("application"), row["required_expense"]["kind"] == "free")
             public["entry"] = row.get("entry", UNKNOWN_ENTRY)
+            if "regional_terms" in row:
+                public["regional_terms"] = row["regional_terms"]
             public["prize_category"] = row.get("prize_category")
             public["organizer_verified"] = source.get("organizer_verified") is True
             public["stale_at"] = utc(stamp(row["last_checked_at"]) + STALE)

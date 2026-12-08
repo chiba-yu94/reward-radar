@@ -20,14 +20,14 @@ try {
   const {records, generated_at} = await (await get('/opportunities.json')).json();
   const now = Date.parse(generated_at);
   const sampleRecord = records.find(row => row.category !== 'affiliate');
-  const details = new Map(records.map(row => [row.id,row]));
+  const details = new Map(records.filter(row => row.listing_type !== 'editorial').map(row => [row.id,row]));
   const entries = await page.evaluate(sitemap => Array.from(new DOMParser().parseFromString(sitemap,'application/xml').querySelectorAll('url'))
     .map(entry => ({url:entry.querySelector('loc').textContent,
       alternates:Array.from(entry.children).slice(1).map(x => [x.getAttribute('hreflang'),x.getAttribute('href')])})),sitemap);
   assert.ok(entries.length > 2);
   const paths = new Set(entries.map(({url}) => new URL(url).pathname));
   assert.equal(paths.size,entries.length);
-  for (const row of records) for (const lang of ['ja','en']) {
+  for (const row of records) for (const lang of row.locales) {
     assert.ok(!expired(row,now) && paths.has(`/${lang}/opportunities/${row.id}/`),row.id);
   }
   const unique = {title:new Set(),description:new Set(),h1:new Set()};
@@ -56,7 +56,7 @@ try {
       og:document.querySelector('meta[property="og:description"]').content,
       title:document.title, language:document.documentElement.lang,
       alternates:Array.from(document.querySelectorAll('link[rel=alternate][hreflang]')).map(x=>[x.hreflang,x.href]),
-      local:Array.from(document.links).filter(a=>a.origin===location.origin).map(a=>[a.pathname,a.search,!!a.closest('[data-archive]')]),
+      local:Array.from(document.links).filter(a=>a.origin===location.origin).map(a=>[a.pathname,a.search,!!a.closest('[data-archive], [data-closed-example]')]),
       categories:Array.from(document.querySelectorAll('.detail .breadcrumbs li:nth-child(2) a'), a=>a.pathname),
       directory:Array.from(document.querySelectorAll('.detail > p > a.text-link:not(.genre-return)'), a=>a.pathname),
       related:Array.from(document.querySelectorAll('[aria-labelledby="related-listings"] li'), li=>
