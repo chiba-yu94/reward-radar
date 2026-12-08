@@ -91,8 +91,8 @@ ${eligibilityFacts(record, lang)}
 <div class="actions card-footer"><a class="button" href="${escape(record.official_url)}" target="_blank" rel="noopener noreferrer">${t.official}</a><a href="${detail}">${t.detail}</a></div></article>`;
 }
 
-export function reviewHub(scope) {
-  return `<section data-review-hub data-review-scope="${scope}" hidden></section>`;
+export function reviewHub(scope, japanGiveaways = false) {
+  return `<section data-review-hub data-review-scope="${scope}"${japanGiveaways ? ' id="new-cards" data-japan-giveaways' : ''} hidden></section>`;
 }
 
 export function countryPage(lang, code, records, now, version, generated) {

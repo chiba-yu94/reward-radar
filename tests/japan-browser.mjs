@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright-core';
+
+const origin = process.argv[2] || 'http://127.0.0.1:8787';
+const response = await fetch(origin + '/opportunities.json');
+assert.equal(response.status,200);
+const {records, generated_at} = await response.json();
+const eligible = records.filter(row => row.locales.includes('ja') && row.category === 'sweepstakes' &&
+  row.required_expense?.kind === 'free' && row.eligibility_conditions?.residence.status === 'verified' &&
+  (row.eligible_countries === 'worldwide' || row.eligible_countries?.includes('JP')));
+const eligibleIds = eligible.map(row => row.id).sort();
+const browser = await chromium.launch({channel:'chrome'});
+try {
+  for (const width of [390,1440]) for (const javaScriptEnabled of [false,true]) {
+    const ctx = await browser.newContext({javaScriptEnabled, viewport:{width,height:844}, isMobile:width < 500, hasTouch:width < 500});
+    await ctx.route('**/*',route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror',error => errors.push(error.message));
+    const open = async path => {
+      assert.equal((await page.goto(origin + path)).status(),200,path);
+      assert.equal(await page.locator('html').getAttribute('lang'),'ja');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),path);
+      assert.equal(await page.locator('h1').count(),1,path);
+    };
+    for (const path of ['/','/ja/','/ja/sweepstakes/']) {
+      await open(path);
+      const main = page.locator('main');
+      assert.equal(await page.locator('header .language, [name=country]').count(),0,path);
+      const hrefs = await page.locator('header a:visible, main a:visible, footer a:visible').evaluateAll(links => links.map(a => a.getAttribute('href')));
+      assert.ok(hrefs.includes('/ja/organizers/'));
+      for (const unwanted of ['/en/','/ja/us/','/ja/gb/','/ja/jp/','/ja/international/','/ja/opportunities/','/opportunities.json']) {
+        assert.ok(!hrefs.includes(unwanted),path + ' → ' + unwanted);
+      }
+      const listed = await main.locator('[data-record]:visible').evaluateAll(cards => cards.map(card=>card.dataset.record));
+      assert.ok(listed.every(id => eligibleIds.includes(id)),path);
+      if (path === '/ja/sweepstakes/') {
+        assert.deepEqual(listed.sort(),eligibleIds,path);
+      } else {
+        for (const id of ['closing-giveaways','new-giveaways']) assert.ok(await page.locator('#' + id).isVisible());
+        if (eligible.length) assert.ok(listed.length > 0,path);
+      }
+      const cards = main.locator('[data-record]');
+      for (const el of await cards.all()) {
+        assert.doesNotMatch(await el.textContent(),/居住国[：:]?日本|景品の配送対象地域|応募可能な国・地域|州・地域の条件|タイムゾーン未確認|登録不要|SNS不要|購入不要|条件未確認/);
+      }
+      if (javaScriptEnabled && path === '/ja/sweepstakes/' && listed.length) {
+        const search = page.locator('#filters input[name=q]');
+        await search.fill(eligible[0].title_ja);
+        assert.deepEqual(await main.locator('[data-record]:visible').evaluateAll(cards=>cards.map(card=>card.dataset.record)),[eligible[0].id]);
+        await search.fill('xyzzy-no-such-giveaway');
+        assert.equal(await main.locator('[data-record]:visible').count(),0);
+        await page.locator('#filters [type=reset]').click();
+        await page.waitForFunction(() => !new URL(location.href).searchParams.has('q'));
+        assert.equal(await main.locator('[data-record]:visible').count(),eligible.length);
+      }
+    }
+    // Exercise every detail with scripting disabled as well as the normal browser path.
+    for (const row of eligible) {
+      await open('/ja/opportunities/' + row.id + '/');
+      const article = page.locator('main article').first();
+      assert.equal(await article.locator('h1').textContent(),row.title_ja);
+      assert.equal(await article.locator('.entry-action a').getAttribute('href'),row.official_url);
+      assert.ok(await article.locator('time').evaluateAll((times,checked) => times.some(t => t.dateTime === checked),row.last_checked_at));
+      if (row.giveaway_ja) {
+        const overview = await article.locator('.detail-overview').innerText();
+        assert.ok(overview.includes(row.giveaway_ja.prize));
+        if (row.giveaway_ja.winners) assert.ok(overview.includes(row.giveaway_ja.winners));
+        assert.deepEqual(await article.locator('.detail-entry-steps li').allTextContents(),row.giveaway_ja.steps);
+        assert.deepEqual(await article.locator('.entry-cautions li').allTextContents(),row.giveaway_ja.cautions || []);
+      }
+      if (row.deadline_date && !row.deadline_at && !row.deadline_local_datetime) {
+        const deadline = article.locator('.detail-overview time');
+        assert.equal(await deadline.getAttribute('datetime'),row.deadline_date);
+        assert.doesNotMatch(await deadline.innerText(),/\d:\d/);
+      }
+    }
+    assert.deepEqual(errors,[]);
+    await ctx.close();
+    console.log(`JP home, directory and ${eligible.length} details at ${width}px, JavaScript ${javaScriptEnabled}, generated ${generated_at}`);
+  }
+} finally { await browser.close(); }

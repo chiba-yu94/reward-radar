@@ -54,6 +54,17 @@ class TestPipeline(unittest.TestCase):
         self.run_publish()
         self.assertFalse(any(r["id"] == "prolific" for r in json.loads(self.output.read_text())["ended_rounds"]))
 
+    def test_reviewed_giveaway_summary_is_optional_and_preserves_qualified_counts(self):
+        row = next(r for r in self.rows if r["id"] == "calbee-jagabee-2026")
+        guide = {"prize": "うすしお味365袋相当", "winners": "全3回で計100名", "steps": ["公式Xで対象投稿を確認します。"]}
+        row["giveaway_ja"] = guide
+        self.run_publish()
+        public = {r["id"]: r for r in json.loads(self.output.read_text())["records"]}
+        self.assertEqual(public[row["id"]]["giveaway_ja"], guide)
+        self.assertNotIn("giveaway_ja", public["prolific"])
+        with self.assertRaises(ValueError):
+            validate({**row, "giveaway_ja": {**guide, "steps": "手順"}}, self.sources[row["source_id"]], self.now)
+
     def test_deadline_timezone_is_validated_and_preserved(self):
         record = next(row for row in self.rows if row["id"] == "penguin-white-company-calendar-2026")
         source = self.sources[record["source_id"]]

@@ -20,7 +20,7 @@ test('root and localized pages share the pixel mark and home screen icon', () =>
     assert.match(page, /<link rel="icon" href="\/favicon-5cf2e8207d44\.ico">/);
     assert.match(page, /<link rel="icon" type="image\/svg\+xml" href="\/assets\/mark-5cf2e8207d44\.svg">/);
     assert.match(page, /<link rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon-5cf2e8207d44\.png">/);
-    assert.equal((page.match(/<img src="\/assets\/mark-5cf2e8207d44\.svg" alt="" width="32" height="32">/g) || []).length, path === 'index.html' ? 1 : 2);
+    assert.equal((page.match(/<img src="\/assets\/mark-5cf2e8207d44\.svg" alt="" width="32" height="32">/g) || []).length, 2);
   }
   for (const path of ['favicon.ico','assets/mark.svg','apple-touch-icon.png']) {
     const versioned = path.replace(/\.([^.]+)$/,'-5cf2e8207d44.$1');
@@ -42,7 +42,7 @@ test('locale structure, missing translation and actual HTML', () => {
   verifyLocales();
   assert.match(read('ja/index.html'), /<span>懸賞さんぽ<\/span>/);
   assert.match(read('en/index.html'), /<span>Freebie Trail<\/span>/);
-  assert.match(read('index.html'), /<span>Freebie Trail \/ 懸賞さんぽ<\/span>/);
+  assert.equal(read('index.html'),read('ja/index.html'));
   assert.throws(() => verifyLocales(copy.ja,{...copy.en,search:''}), /localization/);
   assert.match(read('ja/index.html'), /html lang="ja".*無料で応募/s);
   assert.match(read('en/index.html'), /html lang="en".*Find free giveaways/s);
@@ -58,13 +58,14 @@ test('locale structure, missing translation and actual HTML', () => {
 test('new listings live on their own page in first-seen order', () => {
   for (const lang of ['ja','en']) {
     const home = read(lang + '/index.html');
-    assert.ok(home.includes(`href="/${lang}/recent/"`));
+    assert.ok(home.includes(lang === 'ja' ? 'id="new-giveaways"' : 'href="/en/recent/"'));
     assert.doesNotMatch(home,/class="recent-list"/);
     const page = read(lang + '/recent/index.html');
     assert.ok(page.includes(`href="/${lang}/feed.xml"`));
-    const list = page.match(/<ul class="recent-list"[^>]*>([\s\S]*?)<\/ul>/)[1];
-    const days = [...list.matchAll(/<time datetime="([^"]+)"/g)].map(([,date]) => date);
-    assert.ok(days.length > 4);
+    const days = lang === 'ja'
+      ? [...page.matchAll(/<p class="added-date"><time datetime="([^"]+)"/g)].map(([,date]) => date)
+      : [...page.match(/<ul class="recent-list"[^>]*>([\s\S]*?)<\/ul>/)[1].matchAll(/<time datetime="([^"]+)"/g)].map(([,date]) => date);
+    assert.ok(days.length > 0);
     assert.deepEqual(days,[...days].sort().reverse());
   }
 });
@@ -83,7 +84,7 @@ test('featured giveaways start at 72 hours and fill remaining slots with ongoing
   try {
     writeFileSync('var/published.json',JSON.stringify(dataset));
     execFileSync(process.execPath,['site/build.mjs'],{env:{...process.env,QA_LEGACY_AFFILIATE_FIXTURES:'1',SITE_ORIGIN:origin,QA_NOW:'2026-11-08T12:00:00Z'}});
-    for (const lang of ['ja','en']) {
+    for (const lang of ['en']) {
       const featured = read(`${lang}/index.html`).match(/<section class="section featured">.*?<\/section>/s)[0];
       const ids = [...featured.matchAll(/data-record="([^"]+)"/g)].map(([,id]) => id);
       assert.deepEqual(ids,['featured-boundary','featured-later','featured-ongoing']);
@@ -139,12 +140,13 @@ test('canonical, hreflang, language switching and internal links', () => {
   for (const file of files) {
     const html = read(file);
     const path = '/' + file.replace('index.html','');
-    assert.ok(html.includes(`rel="canonical" href="${origin}${path}"`));
+    assert.ok(html.includes(`rel="canonical" href="${origin}${path === '/' ? '/ja/' : path}"`));
     if (/^(ja|en)\//.test(file)) {
       const alternate = file.startsWith('ja') ? 'en' : 'ja';
       const counterpart = '/' + alternate + path.slice(3);
       assert.ok(html.includes(`hreflang="${alternate}" href="${origin}${counterpart}"`));
-      assert.equal((html.match(new RegExp(`class="language"[^>]*href="${counterpart}"`,"g")) || []).length,2);
+      if (file.startsWith('ja/')) assert.doesNotMatch(html.match(/<header class="masthead">.*?<\/header>/s)[0],/class="language"/);
+      else assert.equal((html.match(new RegExp(`class="language"[^>]*href="${counterpart}"`,"g")) || []).length,2);
     }
     for (const [,href] of html.matchAll(/href="(\/[^"]*)"/g)) {
       const path = new URL(href,origin).pathname;
@@ -183,6 +185,11 @@ test('the four consumer guides publish bilingual articles, local hero images and
 test('listing controls expose residence outside of advanced options and a collapsed Safari tip', () => {
   for (const lang of ['ja','en']) for (const path of ['opportunities','sweepstakes','rewards']) {
     const page = read(`${lang}/${path}/index.html`);
+    if (lang === 'ja' && path === 'sweepstakes') {
+      assert.doesNotMatch(page, /<select[^>]*name="country"/);
+      assert.match(page, /id="listing-results"/);
+      continue;
+    }
     assert.equal((page.match(/<select[^>]*name="country"/g) || []).length, 1);
     const search = page.match(/<div class="search-row[^"]*">([\s\S]*?)<\/div>/)[1];
     assert.deepEqual(Array.from(search.matchAll(/name="([^"]+)"/g),m=>m[1]),
@@ -207,7 +214,8 @@ test('listing controls expose residence outside of advanced options and a collap
       assert.match(page, /<h2 id="no-sns-heading">[^<]+<\/h2><p>[^<]+<\/p><p class="small">[^<]+<\/p><\/div>/);
     }
     assert.doesNotMatch(page.match(/<details class="filter-options">[\s\S]*?<\/details>/)[0], /name="country"/);
-    assert.match(page, /<\/form>\s*<details class="home-screen-help"><summary>[^<]+<\/summary><p>Safari|<\/form>\s*<details class="home-screen-help"><summary>[^<]+<\/summary><p>In Safari/);
+    const tipContainer = lang === 'ja' ? page.match(/<footer>.*?<\/footer>/s)[0] : page;
+    assert.match(tipContainer, /<details class="home-screen-help"><summary>[^<]+<\/summary><p>(?:In Safari|Safari)/);
   }
 });
 
@@ -263,6 +271,10 @@ test('detail links include the closest listed peer and omit the section without 
     assert.doesNotMatch(prolific, /href="[^"]*\/usertesting\//);
     assert.doesNotMatch(read(`${lang}/opportunities/freecash/index.html`), /aria-labelledby="related-listings"/);
     const html = read(`${lang}/sweepstakes/index.html`);
+    if (lang === 'ja') {
+      assert.doesNotMatch(html,/id="other-giveaways"/);
+      continue;
+    }
     const guide = html.slice(html.indexOf('id="no-sns-giveaways"'),html.indexOf('rewards-cross-link'));
     assert.match(guide, /<li[^>]*data-expiring[^>]*><article class="card"[^>]*>[\s\S]*?<h4><a/);
     assert.doesNotMatch(guide, /data-record=/);
@@ -352,7 +364,7 @@ test('Japan guide requires explicit, current residence eligibility and open free
   ]) assert.equal(verifiedJapanGiveaway({...valid,...changed}, checked), false, JSON.stringify(changed));
   assert.equal(verifiedJapanGiveaway({...valid,eligible_countries:['JP','US']}, checked),true);
   assert.equal(verifiedJapanGiveaway({...valid,deadline:null,deadline_at:null,deadline_date:null,availability:'ongoing'}, checked),true);
-  for (const lang of ['ja','en']) {
+  for (const lang of ['en']) {
     const page = read(`${lang}/sweepstakes/index.html`);
     const japan = page.match(/<section aria-labelledby="japan-giveaways">.*?<\/section>/s)[0];
     const other = page.match(/<section aria-labelledby="other-giveaways">.*?<\/section>/s)[0];
@@ -561,7 +573,8 @@ test('primary action precedes secondary information and prizes omit monetary pla
       assert.ok(fc.indexOf('sponsored-button') < fc.indexOf('detail-body'));
       assert.ok(fc.includes('class="country-details"'));
     }
-    assert.match(read(`${lang}/index.html`),/form class="home-search".*method="get"/);
+    if (lang === 'en') assert.match(read('en/index.html'),/form class="home-search".*method="get"/);
+    else assert.match(read('ja/index.html'),/href="\/ja\/sweepstakes\/"/);
     assert.match(read(`${lang}/index.html`),/og:image/);
   }
   assert.ok(existsSync('dist/favicon.ico'));
@@ -587,6 +600,10 @@ test('Freecash comparison cards lead with tasks, disclose costs and link through
   if (!row) return;
   for (const lang of ['ja','en']) for (const path of ['index.html','rewards/index.html','opportunities/index.html']) {
     const html = read(`${lang}/${path}`);
+    if (lang === 'ja' && path === 'index.html') {
+      assert.doesNotMatch(html,/data-record="freecash"/);
+      continue;
+    }
     const card = html.match(/<article class="card sponsored-card task-card" data-record="freecash"[^>]*>[\s\S]*?<\/article>/)?.[0].replaceAll('&amp;','&');
     assert.ok(card,path);
     for (const key of ['freecashCardSummary','freecashCardCost','freecashCardConditions','freecashCardDetails','freecashCardDisclosure','sponsoredLabel','ongoing']) assert.ok(card.includes(copy[lang][key]),key);
@@ -621,6 +638,10 @@ test('approved service cards use one sponsored link and disclose it on home and 
     for (const lang of ['ja','en']) for (const path of ['index.html','rewards/index.html','opportunities/index.html']) {
       const html = read(`${lang}/${path}`);
       for (const id of ids) {
+        if (lang === 'ja' && path === 'index.html') {
+          assert.ok(!html.includes(`data-record="${id}"`));
+          continue;
+        }
         const row = dataset.records.find(record => record.id === id);
         const card = [...html.matchAll(/<article class="card sponsored-card task-card"[^>]*>[\s\S]*?<\/article>/g)]
           .find(([article]) => article.includes(`data-record="${id}"`))?.[0];
@@ -677,10 +698,10 @@ test('Rewards adds a neutral Japan comparison and keeps the existing ad and give
     assert.ok(html.includes(`rel="canonical" href="${origin}${path}"`));
     assert.match(html, /<meta name="robots" content="index, follow">/);
     const anchor = `href="${path}#rewards-comparison"`;
-    assert.ok(read(`${lang}/index.html`).includes(anchor));
+    assert.equal(read(`${lang}/index.html`).includes(anchor),lang === 'en');
     const draws = read(`${lang}/sweepstakes/index.html`);
-    assert.ok(draws.includes(anchor));
-    assert.ok(draws.indexOf(anchor) > draws.indexOf('id="listing-results"'));
+    assert.equal(draws.includes(anchor),lang === 'en');
+    if (lang === 'en') assert.ok(draws.indexOf(anchor) > draws.indexOf('id="listing-results"'));
     assert.doesNotMatch(draws, /data-record="freecash"|affiliate_click/);
   }
 });

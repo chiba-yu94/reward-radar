@@ -4,7 +4,7 @@ import {chromium, devices, webkit} from 'playwright-core';
 const origin = new URL(process.argv[2] || 'http://127.0.0.1:8787');
 if (!['127.0.0.1','localhost'].includes(origin.hostname)) throw new Error('Use the local test server');
 const catalog = await (await fetch(new URL('/opportunities.json',origin))).json();
-const example = catalog.records.find(r => r.listing_type !== 'editorial' &&
+const example = catalog.records.find(r => r.category === 'sweepstakes' && r.required_expense?.kind === 'free' &&
   Array.isArray(r.eligibility_conditions.residence.countries) && r.eligibility_conditions.residence.countries.includes('JP'));
 assert.ok(example,'The local fixture needs a reviewed Japan listing');
 const now = Date.parse('2026-12-08T06:00:00Z');
@@ -22,7 +22,7 @@ function listing(id,added,deadline = now + 48*hour) {
     deadline_calendar_timezone:null};
 }
 
-const country = '/ja/jp/';
+const directory = '/ja/sweepstakes/';
 const selector = key => '[data-review-'+key+']';
 const ui = (page,key) => page.locator(selector(key)).filter({visible:true}).first();
 const visible = async (page,key) => ui(page,key).waitFor({state:'visible'});
@@ -42,7 +42,7 @@ async function open(page) {
   await ui(page,'start').click();
   await visible(page,'card');
 }
-async function fixture(records, {standalone=false,storage=true,locale='ja-JP',path=country,desktop=false,reducedMotion='no-preference'} = {}) {
+async function fixture(records, {standalone=false,storage=true,locale='ja-JP',path=directory,desktop=false,reducedMotion='no-preference'} = {}) {
   const device = desktop ? {viewport:{width:1280,height:800}} : devices['iPhone 13'];
   const context = await browser.newContext({...device,locale,reducedMotion});
   context.setDefaultTimeout(5500);
@@ -65,7 +65,7 @@ async function fixture(records, {standalone=false,storage=true,locale='ja-JP',pa
   await page.clock.setFixedTime(new Date(now));
   const lang = path.split('/')[1];
   await page.goto(new URL('/'+lang+'/',origin).href);
-  await page.locator('[data-residence-choice="JP"]').first().click();
+  await page.goto(new URL(path,origin).href);
   assert.equal(new URL(page.url()).pathname,path);
   return {context,page,live,async finish(){await context.close();assert.deepEqual(errors,[]);}};
 }
@@ -78,14 +78,22 @@ async function savedStatus(page,id,status) {
 
 async function rounds() {
   const recent = Array.from({length:7},(_,i)=>listing('round-'+i,now-(i+1)*hour));
-  const {page,context,live,finish} = await fixture([...recent,listing('older',now-8*24*hour)]);
+  recent[0].giveaway_ja = {...recent[0].giveaway_ja, prize:'テスト賞品詰め合わせ', winners:'20名'};
+  const skill = {...listing('different-category',now),category:'skill-bounty'};
+  const overseas = listing('overseas',now);
+  overseas.eligibility_conditions.residence = {status:'verified',countries:['US'],regions:{}};
+  const paid = {...listing('paid',now),required_expense:{kind:'purchase'}};
+  const {page,context,live,finish} = await fixture([...recent,skill,overseas,paid,listing('older',now-8*24*hour)]);
   await page.locator('[data-review-start][data-count="5"]').waitFor();
   await hiddenPanel(page);
-  assert.ok(await page.locator('main [data-country-record]').first().isVisible());
-  assert.match(await ui(page,'hub').innerText(),/最近追加/);
+  assert.ok(await page.locator('main [data-record]').first().isVisible());
+  assert.match(await ui(page,'hub').innerText(),/直近7日の新着は7件/);
   assert.equal(await ui(page,'start').getAttribute('data-count'),'5');
 
   await open(page); await card(page,'round-0');
+  assert.match(await ui(page,'card').innerText(),/テスト賞品詰め合わせ/);
+  assert.match(await ui(page,'card').innerText(),/20名/);
+  assert.doesNotMatch(await ui(page,'card').innerText(),/居住国|条件未確認|州・地域の条件/);
   const popup = context.waitForEvent('page');
   await ui(page,'official').click();
   const official = await popup;
@@ -110,13 +118,13 @@ async function rounds() {
   await page.clock.setFixedTime(new Date(live.now));
   live.records = [listing('arrived-mid-session',live.now),...live.records];
   await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
-  for (const id of ['round-2','round-3','round-4']) {
+  for (const id of ['round-2','round-3','round-4','round-5','round-6']) {
     await card(page,id); await ui(page,'skip').click();
   }
   await hiddenPanel(page);
-  await message(page,/残り\s*1|あと\s*1|未確認[^。]*1件/);
+  await message(page,/残り1件/);
   assert.doesNotMatch(await ui(page,'hub').innerText(),/すべて確認しました/);
-  await ui(page,'undo').click(); await card(page,'round-4');
+  await ui(page,'undo').click(); await card(page,'round-6');
   await ui(page,'skip').click(); await hiddenPanel(page);
   await open(page); await card(page,'arrived-mid-session');
   await ui(page,'skip').click(); await hiddenPanel(page);
@@ -196,7 +204,7 @@ async function emptyAndUnavailable() {
   assert.equal(await empty.page.locator(selector('card')).count(),0);
   await empty.finish();
   const denied = await fixture([listing('open',now-hour)],{storage:false});
-  const link = denied.page.locator('[data-country-record] a[href*="/ja/opportunities/"]').first();
+  const link = denied.page.locator('[data-record] a[href*="/ja/opportunities/"]').first();
   await link.click();
   assert.ok(await denied.page.locator('main h1').isVisible());
   await denied.finish();
@@ -251,7 +259,7 @@ async function nativeTouch(page,dx,dy) {
 
 async function gestures() {
   const records = [0,1,2].map(i=>listing('gesture-'+i,now-(1+i)*hour));
-  records[0].description_ja = '縦スクロールを確認するための長い応募条件です。'.repeat(140);
+  records[0].giveaway_ja = {...records[0].giveaway_ja,prize:'縦スクロールを確認するための長い賞品説明です。'.repeat(140)};
   const {page,finish} = await fixture(records,{standalone:true});
   await page.locator('[data-history-controls]').waitFor({state:'visible'});
   await open(page); await card(page,'gesture-0');

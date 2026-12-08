@@ -1,4 +1,4 @@
-import {deadlineExpiry, deadlineDay} from './deadlines.mjs';
+import {deadlineExpiry, deadlineDay, japanRemainingDays} from './deadlines.mjs';
 const DAY = 86_400_000;
 // Public timestamps must include an explicit zone. Reject rollover dates and naive values.
 export function timestamp(value) {
@@ -20,6 +20,11 @@ export const expiration = row => {
   return deadlineExpiry(row);
 };
 export const expired = (row, now) => Number.isFinite(now) && (row.availability === 'ended' || expiration(row) <= now);
+export function byClosingDay(a, b) {
+  const dayA = deadlineDay(a) || '9999-12-31';
+  const dayB = deadlineDay(b) || '9999-12-31';
+  return dayA.localeCompare(dayB) || expiration(a) - expiration(b) || a.id.localeCompare(b.id);
+}
 export function freshness(row, now) {
   const checked = timestamp(row.last_checked_at);
   if (!Number.isFinite(checked) || !Number.isFinite(now)) return {state:'unknown', days:null};
@@ -45,7 +50,7 @@ export function verifiedJapanGiveaway(row, now) {
     freshness(row, now).state === 'fresh' && ['dated', 'ongoing'].includes(listingState(row, now));
 }
 
-export function matches(row, query, lang, now) {
+export function matches(row, query, lang, now, japanDirectory = false) {
   const ended = expired(row, now);
   if (row.editorial) {
     if (ended ? !['ended','all'].includes(query.status)
@@ -73,7 +78,10 @@ export function matches(row, query, lang, now) {
   if (query.effort && (row.estimated_effort_minutes === null || row.estimated_effort_minutes > Number(query.effort))) return false;
   if (query.deadline && (!Number.isFinite(expiration(row)) || (query.deadline !== 'any' && (ended || expiration(row) > now + Number(query.deadline) * DAY)))) return false;
   if (query.freeEntry && row.required_expense.kind !== 'free') return false;
-  if (query.closingSoon && (ended || !Number.isFinite(expiration(row)) || expiration(row) > now + 7 * DAY)) return false;
+  if (query.closingSoon) {
+    const days = japanDirectory ? japanRemainingDays(row,now) : (expiration(row) - now) / DAY;
+    if (ended || !Number.isFinite(days) || days < 0 || days > 7) return false;
+  }
   const q = normalize(query.q || '');
   if (/sns不要|no social (?:media|account)/.test(q) && row.application?.sns_required !== false) return false;
   const text = searchText(row);
@@ -96,10 +104,12 @@ const concepts = {
 };
 export function searchText(row) {
   const parts = [row.provider, row.title_ja, row.title_en, row.description_ja, row.description_en,
-    row.reward_conditions.ja, row.reward_conditions.en, row.editorial?.search, concepts[row.category], row.reward_type,
+    row.giveaway_ja?.prize, row.reward_conditions.ja, row.reward_conditions.en, row.editorial?.search, concepts[row.category], row.reward_type,
     ({collectibles:'カード フィギュア cards collectibles', food:'食品 飲料 food drinks', 'cash-gift':'現金 ギフトカード cash gift card', household:'日用品 household', electronics:'家電 ゲーム electronics games', digital:'デジタル digital'})[row.prize_category]];
   if (row.category === 'affiliate' && !row.commission) parts.push('ポイ活 タスク報酬 タスク型報酬 rewards tasks');
   if (row.application?.sns_required === false) parts.push('SNS不要 no social media no social account required');
+  const region = row.eligibility_conditions?.residence?.regions?.JP;
+  if (region?.included.length) parts.push(...region.included.map(area => area.ja));
   if (row.required_expense.kind === 'free') parts.push('無料応募 free entry no purchase');
   if (row.eligibility_verified && Array.isArray(row.eligible_countries)) {
     for (const locale of ['ja','en']) {

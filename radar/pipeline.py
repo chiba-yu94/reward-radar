@@ -171,6 +171,19 @@ def validate(row, source, now):
     require(set(row["reward_conditions"]) == {"ja", "en"}, "Missing conditions translation")
     for value in row["reward_conditions"].values():
         plain(value)
+    if "giveaway_ja" in row:
+        guide = row["giveaway_ja"]
+        lists = {"steps", "rules", "cautions", "card_notes"}
+        require(row["category"] == "sweepstakes" and isinstance(guide, dict)
+                and {"prize", "steps"} <= guide.keys() <= lists | {"prize", "winners", "fulfillment"},
+                "Invalid Japanese giveaway summary")
+        for key, value in guide.items():
+            if key in lists:
+                require(isinstance(value, list) and len(value) > 0, "Invalid giveaway notes")
+                for item in value:
+                    plain(item)
+            else:
+                plain(value)
     enum(row["category"], CATEGORIES)
     enum(row["reward_type"], KINDS)
     enum(row["participation_method"], METHODS)
@@ -405,6 +418,8 @@ def publish(rows, sources, observation, output, database, now):
                 public["deadline_local_datetime"] = row["deadline_local_datetime"]
             public["application"] = application_profile(row.get("application"), row["required_expense"]["kind"] == "free")
             public["entry"] = row.get("entry", UNKNOWN_ENTRY)
+            if "giveaway_ja" in row:
+                public["giveaway_ja"] = row["giveaway_ja"]
             if "regional_terms" in row:
                 public["regional_terms"] = row["regional_terms"]
             public["prize_category"] = row.get("prize_category")

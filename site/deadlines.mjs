@@ -72,3 +72,27 @@ export function deadlineLabel(row,lang,now) {
   if (lang === 'ja') return label + (today ? '（本日締切・時刻未確認）' : '（時刻未確認）');
   return label + (today ? ' (closes today; time unconfirmed)' : ' (time unconfirmed)');
 }
+
+// A Japan-facing list compares calendar days. A wall clock without a zone
+// stays on the detail page where its precision can be explained.
+export function japanDeadlineLabel(row) {
+  const d = publicDeadline(row);
+  if (d.deadline_at) return deadlineLabel(d, 'ja');
+  const day = deadlineDay(d);
+  if (!day) return '';
+  return new Intl.DateTimeFormat('ja-JP', {dateStyle:'long', timeZone:'UTC'})
+    .format(Date.parse(day + 'T00:00:00Z'));
+}
+
+export function japanRemainingDays(row, now) {
+  const day = deadlineDay(row);
+  if (!day || Date.parse(row.deadline_at) <= now) return NaN;
+  const today = localDay(now, row.deadline_calendar_timezone || row.deadline_timezone || 'Asia/Tokyo');
+  return (Date.parse(day + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86_400_000;
+}
+
+export function japanDaysLeft(row, now) {
+  const days = japanRemainingDays(row, now);
+  if (!Number.isFinite(days) || days < 0) return '';
+  return days === 0 ? '本日締切' : 'あと' + days + '日';
+}

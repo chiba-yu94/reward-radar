@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createReviewStore} from '../site/review-state.mjs';
+import {createReviewStore, japanGiveawayScope} from '../site/review-state.mjs';
 
 const day = 86400000;
 const now = Date.parse('2026-12-08T05:00:00Z');
@@ -34,6 +34,18 @@ test('initial batch is the latest five in the seven-day window; older overflow n
   for (const row of session.records) assert.equal(state.decide(session,'skip',row),true);
   assert.equal(state.current(session),null);
   assert.equal(createReviewStore(storage).remaining('all',catalog,now+9*day),0);
+});
+
+test('Japan giveaway rounds count all recent giveaways and retain saves from older country pages', () => {
+  const storage = localStorageFixture(), rows = entries(8);
+  const previous = createReviewStore(storage);
+  previous.decide(previous.start('JP',rows,now),'save',rows[0]);
+  const current = createReviewStore(storage);
+  assert.deepEqual(current.offer(japanGiveawayScope,rows,now),{first:true,count:5,total:7});
+  const session = current.start(japanGiveawayScope,rows,now);
+  for (const row of session.records) assert.ok(current.decide(session,'skip',row));
+  assert.deepEqual(current.offer(japanGiveawayScope,rows,now),{first:false,count:2,total:2});
+  assert.deepEqual(current.saved(rows,now).map(item=>item.record.id),[rows[0].id]);
 });
 
 test('opening, leaving and following an official link never decide cards; progress survives refresh', () => {

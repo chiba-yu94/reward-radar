@@ -43,6 +43,11 @@ test('guide pages carry Article structured data and link to other guides and ope
 test('navigation and home page lead readers to the guides', () => {
   for (const lang of ['ja','en']) {
     const home = read(`${lang}/index.html`);
+    if (lang === 'ja') {
+      assert.ok(home.includes('href="/ja/guides/"'));
+      assert.ok(home.indexOf('id="closing-giveaways"') < home.lastIndexOf('href="/ja/guides/"'));
+      continue;
+    }
     assert.match(home,new RegExp(`<nav class="desktop-nav"[^>]*>.*href="/${lang}/guides/"`,'s'));
     assert.match(home,/id="home-guides"/);
     for (const guide of guides) assert.ok(home.includes(`href="/${lang}/guides/${guide.id}/"`) || guides.indexOf(guide) >= 6,guide.id);

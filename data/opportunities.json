@@ -1100,7 +1100,20 @@
     "shipping_countries": [
       "JP"
     ],
-    "geography_source_url": "https://www.calbee.co.jp/jagabee/hokkoricampaign/"
+    "geography_source_url": "https://www.calbee.co.jp/jagabee/hokkoricampaign/",
+    "giveaway_ja": {
+      "prize": "Jagabee うすしお味 365袋相当",
+      "winners": "全3回の抽選で計100名",
+      "steps": [
+        "公開設定のXアカウントで @calbee_PR をフォローします。",
+        "キャンペーン指定のハッシュタグを付けて通常の投稿をします。"
+      ],
+      "cautions": [
+        "リポスト・引用投稿は抽選の対象外です。",
+        "当選後は公式XのDMを確認し、カルビールビープログラムのスマートフォンアプリで指定アカウントを連携して送付先を登録します。"
+      ],
+      "fulfillment": "賞品は2回に分けて届きます。"
+    }
   },
   {
     "id": "ja-wakayama-rice-2026-11",
@@ -2101,7 +2114,6 @@
     "redemption_difficulty": null,
     "commission": null,
     "prize_category": "food",
-
     "entry": {
       "registration": "none",
       "application": null,
@@ -2142,6 +2154,24 @@
           }
         }
       }
+    },
+    "giveaway_ja": {
+      "prize": "ピルクル エイジングライフ 8本セット",
+      "winners": "1,000名",
+      "steps": [
+        "Web応募フォームを開き、国内の連絡先住所・電話番号などの必要事項を入力します。",
+        "アンケートは任意です。入力内容を確認して応募します。"
+      ],
+      "card_notes": [
+        "乳成分アレルギーのある方は対象外"
+      ],
+      "rules": [
+        "主催者関係者は応募できません。"
+      ],
+      "cautions": [
+        "Webとはがきの両方から応募すると無効です。掲載の締切はWeb応募のものです。"
+      ],
+      "fulfillment": "2027年1月に発送予定です。賞品の発送をもって当選発表となります。"
     }
   },
   {
@@ -2184,7 +2214,6 @@
     "redemption_difficulty": null,
     "commission": null,
     "prize_category": "cash-gift",
-
     "entry": {
       "registration": "none",
       "application": [
@@ -2219,7 +2248,22 @@
     "shipping_countries": [
       "JP"
     ],
-    "geography_source_url": "https://www.bakizaku-dandy.jp/"
+    "geography_source_url": "https://www.bakizaku-dandy.jp/",
+    "giveaway_ja": {
+      "prize": "ダンディーチョコレート オリジナルQUOカード 1,000円分",
+      "winners": "500名",
+      "steps": [
+        "公式フォームを開き、本人の連絡先、年齢、性別などを入力して応募します。"
+      ],
+      "rules": [
+        "応募は本人から1回までです。",
+        "主催者の社員・関係者は応募できません。"
+      ],
+      "cautions": [
+        "当選は1人につき1回、同じ住所でも1回までです。"
+      ],
+      "fulfillment": "2027年1月に応募時の住所へ発送予定です。"
+    }
   },
   {
     "id": "shinryo-calendar-2026",
@@ -2331,7 +2375,6 @@
     "redemption_difficulty": null,
     "commission": null,
     "prize_category": "food",
-
     "entry": {
       "registration": "none",
       "application": null,
@@ -2512,6 +2555,21 @@
     },
     "regional_terms": {
       "newsletter": "optional"
+    },
+    "giveaway_ja": {
+      "prize": "北海道 The プレミアムケーキ（フロマージュブリュレ）1箱",
+      "winners": "300名",
+      "steps": [
+        "公式フォームに氏名・ふりがな・郵便番号・住所・電話番号・メールアドレスを入力します。",
+        "内容を確認して応募します。メルマガの受信は任意です。"
+      ],
+      "rules": [
+        "応募は1人1回までです。"
+      ],
+      "cautions": [
+        "当選者の都道府県とイニシャルが主催者サイトに掲載されます。"
+      ],
+      "fulfillment": "賞品の発送をもって当選発表となります。"
     }
   },
   {
@@ -2592,6 +2650,22 @@
         "ja": "15歳未満は保護者の同意が必要",
         "en": "Guardian consent required under 15"
       }
+    },
+    "giveaway_ja": {
+      "prize": "ユースキン シソラの試供品セット（ローション・クリーム・UVミルク）",
+      "winners": "全3回で計3,000名",
+      "steps": [
+        "公式ページの「プロジェクトに応募」からWebフォームへ進みます。",
+        "アンケートと必要事項を入力して応募します。"
+      ],
+      "rules": [
+        "期間中は複数回応募できます。当選は1回までです。",
+        "主催者関係者は応募できません。"
+      ],
+      "cautions": [
+        "住所に不備があった場合、賞品は再発送されません。"
+      ],
+      "fulfillment": "第3弾は2027年1月中旬から順次発送予定です。賞品の発送をもって当選発表となります。"
     }
   },
   {
@@ -2671,7 +2745,23 @@
       "source_url": "https://www.baj.or.jp/public_relations/battery-quiz/index.html",
       "checked_at": "2026-12-01T07:06:00Z"
     },
-    "high_value": true
+    "high_value": true,
+    "giveaway_ja": {
+      "prize": "JCBギフトカード5万円分、またはQUOカード1,000円分",
+      "winners": "JCBギフトカード 5名、QUOカード 100名",
+      "steps": [
+        "公式ページで電池のクイズを読み、「応募はこちらから」を選びます。",
+        "フォームにクイズの答え、氏名、住所、メールアドレスを入力します。正解者が抽選の対象です。"
+      ],
+      "rules": [
+        "応募は1人1回です。複数回応募した場合は最後の応募だけが有効です。",
+        "主催者関係者は応募できません。"
+      ],
+      "cautions": [
+        "住所の不備などで賞品が届かない場合は当選が無効になります。"
+      ],
+      "fulfillment": "2027年2月下旬に発送予定です。賞品の発送をもって当選発表となります。"
+    }
   },
   {
     "id": "toycard-winter-toys-2026",
@@ -2756,6 +2846,21 @@
         "ja": "16歳未満は保護者の同意が必要",
         "en": "Guardian consent required under 16"
       }
+    },
+    "giveaway_ja": {
+      "prize": "10種類のおもちゃから選んだ1点",
+      "winners": "各賞5名、計50名",
+      "steps": [
+        "公式ページの「応募する」を開きます。通常抽選のみを希望する場合はWチャンスの質問で「いいえ」を選びます。",
+        "おもちゃを1点選び、アンケートと氏名・住所・電話番号・メールアドレスなどを入力して応募します。"
+      ],
+      "rules": [
+        "応募は1人1回です。"
+      ],
+      "cautions": [
+        "別枠のWチャンスに参加する場合のみ、LINEの友だち追加が必要です。"
+      ],
+      "fulfillment": "通常抽選の賞品は2027年2月下旬に発送予定です。"
     }
   },
   {
@@ -2911,6 +3016,18 @@
       "free_registration": false,
       "source_url": "https://www.hakatanoshio.co.jp/topics/12%e6%9c%88%e3%82%af%e3%82%a4%e3%82%bade%e3%83%97%e3%83%ac%e3%82%bc%e3%83%b3%e3%83%88%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%9a%e3%83%bc%e3%83%b3-2/",
       "checked_at": "2026-12-01T07:37:13Z"
+    },
+    "giveaway_ja": {
+      "prize": "かんきつの香りのバスソルト（入浴用）",
+      "winners": "10名",
+      "steps": [
+        "公式ページの「クイズに答える」から、塩釜焼きに関する選択式クイズに答えます。",
+        "氏名、賞品の送り先、電話番号、メールアドレス、年代、性別を入力します。正解者が抽選の対象です。"
+      ],
+      "rules": [
+        "応募は1人1回です。"
+      ],
+      "fulfillment": "賞品の送り先は応募時に登録します。発送時期は公式要項では確認できません。"
     }
   },
   {
@@ -2942,7 +3059,6 @@
     "participation_method": "form",
     "deadline": null,
     "deadline_local_datetime": "2027-01-18T23:59",
-
     "deadline_date_only": false,
     "official_url": "https://www.cemedine.co.jp/special/corp/campaign/c88.html",
     "affiliate_url": null,
@@ -2996,6 +3112,21 @@
         "ja": "未成年は保護者の同意が必要",
         "en": "Minors need guardian consent"
       }
+    },
+    "giveaway_ja": {
+      "prize": "接着剤など4品入りのセメダインC米寿記念セット",
+      "winners": "500名",
+      "steps": [
+        "公式ページの「セメダイン賞」のフォームで、3つの仮説から1つ選びます。",
+        "氏名・年齢・住所・電話番号を入力し、製品についての質問に答えます。"
+      ],
+      "rules": [
+        "主催者の社員・関係者は応募できません。"
+      ],
+      "cautions": [
+        "純金キャップの特別賞は、考察を書いて応募する別の賞です。"
+      ],
+      "fulfillment": "2027年2月中旬に発送予定です。賞品の発送をもって当選発表となります。"
     }
   },
   {
@@ -3023,7 +3154,6 @@
     "participation_method": "form",
     "deadline": null,
     "deadline_local_datetime": "2027-01-08T23:59",
-
     "deadline_date_only": false,
     "official_url": "https://www.ebarafoods.com/campaign/dekapocushioncp202611/",
     "affiliate_url": null,
@@ -3081,6 +3211,19 @@
           "scope": "all"
         }
       }
+    },
+    "giveaway_ja": {
+      "prize": "「プチッと鍋」のポーションをかたどったデカポクッション",
+      "winners": "300名",
+      "steps": [
+        "公式キャンペーンページの応募ボタンからクイズに答えます。",
+        "氏名・ふりがな、住所、電話番号を入力して応募します。"
+      ],
+      "rules": [
+        "当選は1人1回までです。",
+        "エバラの社員・関係者は応募できません。"
+      ],
+      "fulfillment": "2027年2月ごろ、応募時の住所へ発送予定です。賞品の発送をもって当選発表となります。"
     }
   },
   {
@@ -3184,7 +3327,6 @@
     "participation_method": "form",
     "deadline": null,
     "deadline_local_datetime": "2026-12-31T23:59",
-
     "deadline_date_only": false,
     "official_url": "https://chugokucgc.co.jp/2026/12/01/%EF%BC%91%EF%BC%92%E6%9C%88%E5%BA%A6%E3%83%97%E3%83%AC%E3%82%BC%E3%83%B3%E3%83%88%E3%82%AD%E3%83%A3%E3%83%B3%E3%83%9A%E3%83%BC%E3%83%B3/",
     "affiliate_url": null,
@@ -3265,6 +3407,18 @@
           ]
         }
       }
+    },
+    "giveaway_ja": {
+      "prize": "魚介だしのストレート鍋つゆ 5種セット",
+      "winners": "20名",
+      "steps": [
+        "公式ページから応募フォームを開き、クイズに答えます。",
+        "氏名・ふりがな、住所、電話番号、よく使うスーパー名を入力します。メールアドレスの記入は任意です。"
+      ],
+      "cautions": [
+        "郵送で応募する場合は郵送料がかかります。"
+      ],
+      "fulfillment": "締切後に抽選し、応募時の住所への発送をもって当選発表となります。"
     }
   },
   {
@@ -3292,7 +3446,6 @@
     "participation_method": "form",
     "deadline": null,
     "deadline_local_datetime": "2027-01-04T12:00",
-
     "deadline_date_only": false,
     "official_url": "https://www.visitbath.co.uk/competition",
     "affiliate_url": null,

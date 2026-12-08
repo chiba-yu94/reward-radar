@@ -84,6 +84,32 @@ export function matchesResidence(conditions, country) {
   return countries === 'worldwide' || countries.includes(country);
 }
 
+// Only reviewed restrictions that change what a Japan-based entrant must do.
+export function japanExceptions(record) {
+  const c = record.eligibility_conditions;
+  const regional = c.residence.regions.JP;
+  const exceptions = [];
+  if (regional?.included.length) exceptions.push(regional.included.map(area => area.ja).join('・') + '限定');
+  if (regional?.excluded.length) exceptions.push(regional.excluded.map(area => area.ja).join('・') + 'は対象外');
+  if (regional?.note?.ja) exceptions.push(regional.note.ja);
+  if (c.age?.ja) exceptions.push(c.age.ja);
+  if (c.social_media.required || c.registration === 'social') {
+    const platforms = c.social_media.platforms.map(code =>
+      ({x:'X', instagram:'Instagram', facebook:'Facebook', line:'LINE', tiktok:'TikTok', youtube:'YouTube'})[code] || code);
+    exceptions.push((platforms.join('・') || 'SNS') + 'アカウント必須');
+  }
+  if (c.purchase === 'required') exceptions.push('購入が必要');
+  if (c.shipping_fee === 'paid') exceptions.push('賞品の送料は自己負担');
+  if (c.registration === 'organizer') exceptions.push('会員登録が必要');
+  if (c.newsletter === 'required') exceptions.push('メルマガの登録が必要');
+  return [...exceptions, ...(record.giveaway_ja?.card_notes || [])];
+}
+
+export function isJapanGiveaway(record) {
+  return record.locales.includes('ja') && record.category === 'sweepstakes' && record.required_expense?.kind === 'free' &&
+    matchesResidence(record.eligibility_conditions, 'JP');
+}
+
 const copy = {
   ja: {
     unknown: '条件未確認', residence: '居住国', regions: '州・地域の条件', shipping: '配送先',

@@ -4,13 +4,14 @@ const prefix = 'freebie-trail.review.v1.';
 const decisionPrefix = prefix + 'decision.';
 const week = 7 * 86400000;
 const limit = 5;
+export const japanGiveawayScope = 'JP-GIVEAWAYS';
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const keyOf = row => row && typeof row.id === 'string' && typeof row.round_id === 'string' &&
   slug.test(row.id) && slug.test(row.round_id) ? row.id + '/' + row.round_id : null;
 
 function scopeKey(scope) {
   const name = scope.toUpperCase();
-  if (!['ALL','JP','US','GB'].includes(name)) throw new Error('Unknown review scope');
+  if (!['ALL','JP','US','GB',japanGiveawayScope].includes(name)) throw new Error('Unknown review scope');
   return prefix + 'scope.' + name;
 }
 
@@ -117,7 +118,8 @@ export function createReviewStore(storage) {
       unique.set(key, row);
     }
     const pending = [...unique.values()].sort((a,b) => Date.parse(b.added_at) - Date.parse(a.added_at) || keyOf(a).localeCompare(keyOf(b)));
-    return {first: !baseline, generation: baseline?.generation, rows: baseline ? pending : pending.slice(0,limit)};
+    const rows = baseline || scope === japanGiveawayScope ? pending : pending.slice(0,limit);
+    return {first: !baseline, generation: baseline?.generation, rows};
   }
 
   function offer(scope, records, now = Date.now()) {
@@ -130,7 +132,7 @@ export function createReviewStore(storage) {
     const batch = pending.rows.slice(0, limit);
     let generation = pending.generation;
     if (pending.first && batch.length) {
-      const initial = batch.map(keyOf);
+      const initial = pending.rows.map(keyOf);
       const selected = new Set(initial);
       const excluded = [...new Set(records.map(keyOf).filter(key => key && !selected.has(key)))];
       generation = instance + '/' + (++sequence);
