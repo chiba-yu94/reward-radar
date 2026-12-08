@@ -257,6 +257,19 @@ def validate(row, source, now):
             "Ongoing service cannot have a deadline")
     first, checked = stamp(row["first_seen_at"]), stamp(row["last_checked_at"])
     require(first <= checked <= now + CLOCK_SKEW, "Invalid verification dates")
+    if "domestic_audience_ja" in row:
+        review = row["domestic_audience_ja"]
+        require(isinstance(review, dict) and set(review) == {"basis", "page_url", "form_url", "checked_at"},
+                "Invalid Japanese audience review")
+        require(row["category"] == "sweepstakes" and consumer_public(row) and countries is None
+                and row["language"] in {"ja", "multiple"}
+                and (not row.get("shipping_countries") or "JP" in row["shipping_countries"]),
+                "Japanese audience review conflicts with listing facts")
+        plain(review["basis"])
+        official_links = [row["source_url"], row["official_url"], *source.get("supporting_urls", [])]
+        require(review["page_url"] in official_links and review["form_url"] in official_links
+                and first <= stamp(review["checked_at"]) <= now + CLOCK_SKEW,
+                "Japanese audience review requires reviewed page and form URLs and a check date")
     day, local, zone = (row.get(k) for k in ("deadline_date", "deadline_local_datetime", "deadline_timezone"))
     require(sum(x is not None for x in (row["deadline"], day, local)) <= 1, "Conflicting deadline formats")
     require(type(row.get("deadline_date_only", False)) is bool and
@@ -420,6 +433,8 @@ def publish(rows, sources, observation, output, database, now):
             public["entry"] = row.get("entry", UNKNOWN_ENTRY)
             if "giveaway_ja" in row:
                 public["giveaway_ja"] = row["giveaway_ja"]
+            if "domestic_audience_ja" in row:
+                public["domestic_audience_ja"] = row["domestic_audience_ja"]
             if "regional_terms" in row:
                 public["regional_terms"] = row["regional_terms"]
             public["prize_category"] = row.get("prize_category")

@@ -2166,12 +2166,14 @@
         "乳成分アレルギーのある方は対象外"
       ],
       "rules": [
-        "主催者関係者は応募できません。"
+        "主催者関係者は応募できません。",
+        "当選は1人1回までです。"
       ],
       "cautions": [
-        "Webとはがきの両方から応募すると無効です。掲載の締切はWeb応募のものです。"
+        "Webとはがきの両方から応募すると無効です。掲載の締切はWeb応募のものです。",
+        "応募内容に記入漏れや誤りがあると無効です。住所不明などで賞品を届けられない場合も、当選が無効になることがあります。"
       ],
-      "fulfillment": "2027年1月に発送予定です。賞品の発送をもって当選発表となります。"
+      "fulfillment": "2027年1月に発送予定です。賞品の発送をもって当選発表となります。再発送はありません。"
     }
   },
   {
@@ -2380,8 +2382,8 @@
       "application": null,
       "winner": null,
       "steps": {
-        "ja": "メールアドレスを認証し、届いたリンクから必要事項と希望賞品を入力します。応募は1人1回です。",
-        "en": "Verify your email address, follow the link and enter the required details and your choice of prize. One entry per person."
+        "ja": "メールアドレスを認証し、届いたリンクから必要事項と希望賞品を入力します。応募は1人1回です。送信後は応募内容を変更できません。別のメールアドレスで繰り返し応募すると抽選対象外です。虚偽の情報や他人の情報で応募すると当選が取り消される場合があります。",
+        "en": "Verify your email address, follow the link and enter the required details and your choice of prize. One entry per person. You cannot change your entry after submitting it. Repeat entries using different email addresses are excluded from the draw. The organizer may cancel a win if you submit false information or use someone else's details."
       }
     },
     "application": {
@@ -2937,6 +2939,27 @@
       "free_registration": false,
       "source_url": "https://hakatawagyudaro.net/",
       "checked_at": "2026-12-01T07:06:00Z"
+    },
+    "domestic_audience_ja": {
+      "basis": "公式案内と応募フォームは日本語で、フォームでは住んでいる都道府県を入力します。賞品の発送先は日本国内に限られます。",
+      "page_url": "https://hakatawagyudaro.net/",
+      "form_url": "https://i-moni.jp/enquete/1000800104/",
+      "checked_at": "2026-12-08T04:51:36Z"
+    },
+    "giveaway_ja": {
+      "prize": "博多和牛のステーキ",
+      "winners": "クイズ正解者から20名",
+      "steps": [
+        "公式フォームにクイズの答えを2文字で入力します。",
+        "当選連絡用のメールアドレスと住んでいる都道府県を入力して応募します。"
+      ],
+      "rules": [
+        "応募は1人1回までです。"
+      ],
+      "cautions": [
+        "当選メールに記載の期限までに、連絡先と届け先を知らせてください。連絡が取れない場合は当選が無効になります。"
+      ],
+      "fulfillment": "当選者には2027年1月下旬以降に事務局からメールが届く予定です。"
     }
   },
   {
@@ -3300,7 +3323,30 @@
     "shipping_countries": [
       "JP"
     ],
-    "geography_source_url": "https://sangaria.co.jp/campaign-top/present/"
+    "geography_source_url": "https://sangaria.co.jp/campaign-top/present/",
+    "domestic_audience_ja": {
+      "basis": "公式案内と応募フォームは日本語です。フォームには郵便番号・都道府県の欄があり、規約は賞品の発送先を日本国内に限っています。",
+      "page_url": "https://sangaria.co.jp/campaign-top/present/",
+      "form_url": "https://contact.sangaria.info/present_mail/?show=blank",
+      "checked_at": "2026-12-08T04:51:36Z"
+    },
+    "giveaway_ja": {
+      "prize": "まろやかココア 190g缶 1ケース",
+      "winners": "10名",
+      "steps": [
+        "公式フォームに氏名、メールアドレス、届け先の住所、電話番号を入力します。",
+        "商品への意見・感想を記入し、内容を確認して送信します。"
+      ],
+      "rules": [
+        "応募は1人1回までです。",
+        "サンガリアとグループ会社の社員・関係者は応募できません。"
+      ],
+      "cautions": [
+        "必須事項の記入漏れや虚偽の記載があると、応募は無効です。",
+        "住所や電話番号が不明で連絡が取れない場合は、当選が取り消されることがあります。"
+      ],
+      "fulfillment": "当選者には応募時の住所へ賞品が届きます。発送をもって当選発表となります。"
+    }
   },
   {
     "id": "chugoku-cgc-nabe-2026-12",

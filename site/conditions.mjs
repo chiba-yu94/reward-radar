@@ -84,11 +84,28 @@ export function matchesResidence(conditions, country) {
   return countries === 'worldwide' || countries.includes(country);
 }
 
+export const domesticAudienceLabel = '日本国内向け（居住条件未確認）';
+
+// A curator checked the official page and its entry form. This classification
+// never changes the residence facts used by country pages or their filters.
+export function inferredJapanAudience(record) {
+  const review = record.domestic_audience_ja;
+  return review?.basis && record.category === 'sweepstakes' && record.required_expense?.kind === 'free' &&
+    record.verification_status === 'verified' && record.published_status === 'approved' &&
+    record.eligibility_verified === false && record.eligibility_conditions.residence.status === unconfirmed
+    ? review : null;
+}
+
+export function hasJapanAudience(record) {
+  return matchesResidence(record.eligibility_conditions, 'JP') || Boolean(inferredJapanAudience(record));
+}
+
 // Only reviewed restrictions that change what a Japan-based entrant must do.
-export function japanExceptions(record) {
+export function japanExceptions(record, {includeAudience = true} = {}) {
   const c = record.eligibility_conditions;
   const regional = c.residence.regions.JP;
   const exceptions = [];
+  if (includeAudience && inferredJapanAudience(record)) exceptions.push(domesticAudienceLabel);
   if (regional?.included.length) exceptions.push(regional.included.map(area => area.ja).join('・') + '限定');
   if (regional?.excluded.length) exceptions.push(regional.excluded.map(area => area.ja).join('・') + 'は対象外');
   if (regional?.note?.ja) exceptions.push(regional.note.ja);
@@ -107,7 +124,7 @@ export function japanExceptions(record) {
 
 export function isJapanGiveaway(record) {
   return record.locales.includes('ja') && record.category === 'sweepstakes' && record.required_expense?.kind === 'free' &&
-    matchesResidence(record.eligibility_conditions, 'JP');
+    hasJapanAudience(record);
 }
 
 const copy = {

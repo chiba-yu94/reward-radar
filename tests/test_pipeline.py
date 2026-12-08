@@ -65,6 +65,31 @@ class TestPipeline(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate({**row, "giveaway_ja": {**guide, "steps": "手順"}}, self.sources[row["source_id"]], self.now)
 
+    def test_domestic_audience_keeps_residence_unconfirmed_and_requires_official_evidence(self):
+        row = next(r for r in self.rows if r["id"] == "obu-city-quiz-november-2026")
+        source = self.sources[row["source_id"]]
+        review = {"basis": "日本語の応募フォームで国内の住所を記入します。", "page_url": row["source_url"],
+                  "form_url": "https://forms.example.org/giveaway", "checked_at": utc(self.now)}
+        source.setdefault("supporting_urls", []).append(review["form_url"])
+        row["domestic_audience_ja"] = review
+        self.run_publish()
+        records = {r["id"]: r for r in json.loads(self.output.read_text())["records"]}
+        self.assertEqual(records[row["id"]]["domestic_audience_ja"], review)
+        self.assertIsNone(records[row["id"]]["eligible_countries"])
+        self.assertFalse(records[row["id"]]["eligibility_verified"])
+        self.assertNotIn("domestic_audience_ja", records["prolific"])
+        for changes in [
+            {"domestic_audience_ja": {**review, "basis": ""}},
+            {"domestic_audience_ja": {**review, "form_url": "http://forms.example.org/"}},
+            {"domestic_audience_ja": {**review, "form_url": "https://unrelated.example.org/"}},
+            {"domestic_audience_ja": {**review, "page_url": "https://unrelated.example.org/"}},
+            {"domestic_audience_ja": {**review, "checked_at": utc(self.now + timedelta(days=1))}},
+            {"eligible_countries": ["US"], "eligibility_verified": True},
+            {"shipping_countries": ["US"], "geography_source_url": row["source_url"]},
+        ]:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                validate({**row, **changes}, source, self.now)
+
     def test_deadline_timezone_is_validated_and_preserved(self):
         record = next(row for row in self.rows if row["id"] == "penguin-white-company-calendar-2026")
         source = self.sources[record["source_id"]]

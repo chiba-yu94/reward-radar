@@ -5,10 +5,15 @@ const origin = process.argv[2] || 'http://127.0.0.1:8787';
 const response = await fetch(origin + '/opportunities.json');
 assert.equal(response.status,200);
 const {records, generated_at} = await response.json();
+const domesticLabel = '日本国内向け（居住条件未確認）';
 const eligible = records.filter(row => row.locales.includes('ja') && row.category === 'sweepstakes' &&
-  row.required_expense?.kind === 'free' && row.eligibility_conditions?.residence.status === 'verified' &&
-  (row.eligible_countries === 'worldwide' || row.eligible_countries?.includes('JP')));
+  row.required_expense?.kind === 'free' && (
+    (row.eligibility_conditions?.residence.status === 'verified' &&
+      (row.eligible_countries === 'worldwide' || row.eligible_countries?.includes('JP'))) ||
+    (row.eligibility_conditions?.residence.status === 'unconfirmed' && row.domestic_audience_ja)
+  ));
 const eligibleIds = eligible.map(row => row.id).sort();
+const inferredIds = new Set(eligible.filter(row => row.domestic_audience_ja).map(row=>row.id));
 const browser = await chromium.launch({channel:'chrome'});
 try {
   for (const width of [390,1440]) for (const javaScriptEnabled of [false,true]) {
@@ -42,12 +47,16 @@ try {
       }
       const cards = main.locator('[data-record]');
       for (const el of await cards.all()) {
-        assert.doesNotMatch(await el.textContent(),/居住国[：:]?日本|景品の配送対象地域|応募可能な国・地域|州・地域の条件|タイムゾーン未確認|登録不要|SNS不要|購入不要|条件未確認/);
+        const text = await el.innerText();
+        const expected = inferredIds.has(await el.getAttribute('data-record'));
+        assert.equal(text.split(domesticLabel).length - 1,expected ? 1 : 0);
+        assert.doesNotMatch(text.replace(domesticLabel,''),/居住国[：:]?日本|景品の配送対象地域|応募可能な国・地域|州・地域の条件|タイムゾーン未確認|登録不要|SNS不要|購入不要|条件未確認/);
       }
       if (javaScriptEnabled && path === '/ja/sweepstakes/' && listed.length) {
         const search = page.locator('#filters input[name=q]');
-        await search.fill(eligible[0].title_ja);
-        assert.deepEqual(await main.locator('[data-record]:visible').evaluateAll(cards=>cards.map(card=>card.dataset.record)),[eligible[0].id]);
+        const target = eligible.find(row => inferredIds.has(row.id)) || eligible[0];
+        await search.fill(target.title_ja);
+        assert.deepEqual(await main.locator('[data-record]:visible').evaluateAll(cards=>cards.map(card=>card.dataset.record)),[target.id]);
         await search.fill('xyzzy-no-such-giveaway');
         assert.equal(await main.locator('[data-record]:visible').count(),0);
         await page.locator('#filters [type=reset]').click();
@@ -62,12 +71,26 @@ try {
       assert.equal(await article.locator('h1').textContent(),row.title_ja);
       assert.equal(await article.locator('.entry-action a').getAttribute('href'),row.official_url);
       assert.ok(await article.locator('time').evaluateAll((times,checked) => times.some(t => t.dateTime === checked),row.last_checked_at));
+      if (row.domestic_audience_ja) {
+        assert.equal(row.eligibility_conditions.residence.status,'unconfirmed');
+        assert.equal(row.eligibility_verified,false);
+        const text = await article.innerText();
+        assert.equal(text.split(domesticLabel).length - 1,1);
+        assert.ok(text.includes(row.domestic_audience_ja.basis));
+      }
       if (row.giveaway_ja) {
         const overview = await article.locator('.detail-overview').innerText();
         assert.ok(overview.includes(row.giveaway_ja.prize));
         if (row.giveaway_ja.winners) assert.ok(overview.includes(row.giveaway_ja.winners));
         assert.deepEqual(await article.locator('.detail-entry-steps li').allTextContents(),row.giveaway_ja.steps);
-        assert.deepEqual(await article.locator('.entry-cautions li').allTextContents(),row.giveaway_ja.cautions || []);
+        const action = await article.locator('.entry-action').boundingBox();
+        const notices = article.locator('.entry-rules, .entry-cautions');
+        for (const note of [...(row.giveaway_ja.rules || []), ...(row.giveaway_ja.cautions || [])]) {
+          const entry = notices.getByText(note,{exact:true});
+          assert.ok(await entry.isVisible(),row.id + ' ' + note);
+          const box = await entry.boundingBox();
+          assert.ok(box.y + box.height <= action.y,'Notice before application: ' + row.id);
+        }
       }
       if (row.deadline_date && !row.deadline_at && !row.deadline_local_datetime) {
         const deadline = article.locator('.detail-overview time');

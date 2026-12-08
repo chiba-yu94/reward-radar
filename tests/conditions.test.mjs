@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {conditionFields, japanExceptions, listingConditions, matchesResidence} from '../site/conditions.mjs';
+import {conditionFields, domesticAudienceLabel, inferredJapanAudience, isJapanGiveaway, japanExceptions, listingConditions, matchesResidence} from '../site/conditions.mjs';
 
 const reviewed = JSON.parse(readFileSync(new URL('../data/opportunities.json', import.meta.url)));
 const get = id => reviewed.find(row => row.id === id);
@@ -66,6 +66,24 @@ test('unknown states and historical metadata never establish full or verified co
   assert.equal(matchesResidence(candidate,'JP'),false);
   assert.throws(() => listing('US', {scope:'all', excluded:[{code:'US-FL',ja:'フロリダ州',en:'Florida'}]}), /excluded/);
   assert.throws(() => listing('GB', {scope:'only', included:[{code:'US-NY',ja:'ニューヨーク州',en:'New York'}]}), /codes/);
+});
+
+test('a reviewed domestic audience is separate from verified residence', () => {
+  const raw = get('sangaria-cocoa-2026-12');
+  const record = {...raw, locales:['ja','en'], eligibility_conditions:listingConditions(raw)};
+  const review = {basis:'日本語のフォームで応募し、発送先は国内に限られます。',
+    page_url:raw.source_url, form_url:raw.official_url, checked_at:raw.last_checked_at};
+  const inferred = {...record, domestic_audience_ja:review};
+  assert.equal(isJapanGiveaway({...record, domestic_audience_ja:undefined}),false);
+  assert.equal(isJapanGiveaway(inferred),true);
+  assert.equal(inferredJapanAudience(inferred),review);
+  assert.equal(matchesResidence(inferred.eligibility_conditions,'JP'),false);
+  assert.deepEqual(japanExceptions(inferred).filter(x => x === domesticAudienceLabel),[domesticAudienceLabel]);
+  assert.ok(!japanExceptions(inferred,{includeAudience:false}).includes(domesticAudienceLabel));
+  const overseas = {...inferred, eligibility_verified:true, eligible_countries:['GB']};
+  assert.equal(isJapanGiveaway({...overseas, eligibility_conditions:listingConditions(overseas)}),false);
+  assert.equal(isJapanGiveaway({...inferred, verification_status:'review'}),false);
+  assert.equal(isJapanGiveaway({...inferred, required_expense:{kind:'purchase'}}),false);
 });
 
 test('Japanese cards keep verified exceptions and omit routine and unknown conditions', () => {
