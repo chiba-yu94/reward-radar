@@ -71,6 +71,8 @@ python3 -m radar.review_preview queue var/routed-candidates.json --output var/se
 
 A discovery timestamp dates the search result. Each candidate records separately when its official page was checked. The fixed December 6 regression uses the original saved search and minimal December 8 page fixtures; the original artifact contained only URLs. For older artifacts, run the routing step before combining their queues. The queue can still combine already-routed artifacts offline.
 
+To add results to the normal Actions review queue, dispatch `discovery.yml` on main with `replay_discovery_run` set to the successful source run ID. This restores the current Discovery state, downloads the earlier search results and writes the normal candidate and state artifacts. It skips search and feed acquisition. If the request budget leaves work pending, a subsequent run resumes it.
+
 For a **separate human-reviewed decision**, create a JSON object with `lead_url`, `genre`, `official_evidence_checked: true`, `approved_for_preview: true`, and the reviewed bilingual `record`. Use the existing schema in `opportunities.json` and also supply a `source` in the existing `sources.json` schema for a giveaway or reward program. For a skill competition, use the editorial quest schema without a separate `source`; require confirmed non-security scope and both translations. The lead must match one of the reviewed first-party URLs. The existing publication and site validators still apply. Example:
 
 ```sh

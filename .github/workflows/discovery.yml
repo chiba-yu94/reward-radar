@@ -16,6 +16,10 @@ on:
         description: Benchmark normal Japan search only (requires include_source_search; no campaign names)
         type: boolean
         default: false
+      replay_discovery_run:
+        description: Optional completed main Discovery run ID to process without a new search
+        type: string
+        default: ''
 permissions:
   contents: read
   actions: read
@@ -45,10 +49,12 @@ jobs:
             fi
           done
       - name: Install the PDF reader in an isolated environment
+        if: github.event_name != 'workflow_dispatch' || inputs.replay_discovery_run == ''
         run: |
           python3 -m venv "$RUNNER_TEMP/freebietrail-discovery"
           "$RUNNER_TEMP/freebietrail-discovery/bin/python" -m pip install --require-hashes -r requirements-discovery.txt
       - name: Collect public candidate metadata
+        if: github.event_name != 'workflow_dispatch' || inputs.replay_discovery_run == ''
         env:
           KAGGLE_DISCOVERY_TOKEN: ${{ secrets.KAGGLE_DISCOVERY_TOKEN }}
           FREEBIE_SOURCE_SEARCH_ENABLED: ${{ vars.FREEBIE_SOURCE_SEARCH_ENABLED == 'true' && github.run_attempt == 1 && (github.event_name == 'schedule' || inputs.include_source_search == true) }}
@@ -56,6 +62,19 @@ jobs:
           FREEBIE_JP_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.jp_only == true }}
           FREEBIE_JP_SEARCH_FOCUS: ${{ github.event_name == 'workflow_dispatch' && inputs.jp_search_focus || '' }}
         run: '"$RUNNER_TEMP/freebietrail-discovery/bin/python" -m radar.discovery'
+      - name: Route a saved Discovery search into the review queue
+        if: github.event_name == 'workflow_dispatch' && inputs.replay_discovery_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.replay_discovery_run }}
+        run: |
+          [[ "$SOURCE_RUN" =~ ^[0-9]{1,18}$ ]]
+          test -s var/discovery-state.json
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" |
+            jq -e --arg repo "$GITHUB_REPOSITORY" '.path == ".github/workflows/discovery.yml" and .head_branch == "main" and .head_repository.full_name == $repo and .conclusion == "success"' > /dev/null
+          gh run download "$SOURCE_RUN" -n discovery-candidates -D "$RUNNER_TEMP/saved-search"
+          jq -e '.source_leads.links | type == "array"' "$RUNNER_TEMP/saved-search/candidates.json" > /dev/null
+          env -u GH_TOKEN python3 -m radar.discovery --replay-search "$RUNNER_TEMP/saved-search/candidates.json"
       - name: Summarize sources and candidate counts
         if: always()
         run: |
@@ -65,6 +84,8 @@ jobs:
           output = Path('var/candidates.json')
           if output.exists():
               data = json.loads(output.read_text())
+              if replay := data.get('search_replay'):
+                  print(f"Replayed the search recorded at {replay['search_observed_at']}. New search calls: 0. Feed and provider counts below come from the saved observation.\n")
               print(f"### {len(data['candidates'])} candidates awaiting editorial review\n")
               print('| Source | Status | Candidates | Bounded scan |\n|---|---|---|---|')
               for key, row in data['feeds'].items():

@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from .discovery_leads import discover_leads
 from .discovery_watch import collect, load_state
 from .net import https_url
-from .pipeline import ROOT, dump, inputs, read
+from .pipeline import ROOT, dump, inputs, read, utc
 from .publisher_watch import build_publisher_report
 from .roundup_intake import route_search
 from .search_intake import known_urls
@@ -39,6 +39,8 @@ def main():
     config = read(ROOT / 'data/roundup-sources.json')
     if args.replay_search:
         report = read(args.replay_search)
+        report['search_replay'] = {'search_observed_at': report['checked_at'], 'pages_checked_at': utc(now),
+                                   'new_search_calls': 0}
         previous.setdefault('version', 1)
         previous.setdefault('sources', {})
         previous['roundups'] = route_search(report, previous.get('roundups', {}), rows, sources, editorial, config, now)
