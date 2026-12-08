@@ -68,22 +68,50 @@ test('unknown states and historical metadata never establish full or verified co
   assert.throws(() => listing('GB', {scope:'only', included:[{code:'US-NY',ja:'ニューヨーク州',en:'New York'}]}), /codes/);
 });
 
-test('a reviewed domestic audience is separate from verified residence', () => {
+const catalogDraw = changes => {
+  const row = {...get('sangaria-cocoa-2026-12'), locales:['ja', 'en'], ...changes};
+  return {...row, eligibility_conditions:listingConditions(row)};
+};
+
+test('a reviewed Japanese organizer and campaign suffice with unknown shipping, form and residence', () => {
   const raw = get('sangaria-cocoa-2026-12');
-  const record = {...raw, locales:['ja','en'], eligibility_conditions:listingConditions(raw)};
-  const review = {basis:'日本語のフォームで応募し、発送先は国内に限られます。',
-    page_url:raw.source_url, form_url:raw.official_url, checked_at:raw.last_checked_at};
-  const inferred = {...record, domestic_audience_ja:review};
-  assert.equal(isJapanGiveaway({...record, domestic_audience_ja:undefined}),false);
+  const review = {organizer_country:'JP', basis:'国内の主催者が日本語で抽選を案内しています。',
+    page_url:raw.source_url, checked_at:raw.last_checked_at};
+  const inferred = catalogDraw({domestic_audience_ja:review, shipping_countries:null});
   assert.equal(isJapanGiveaway(inferred),true);
   assert.equal(inferredJapanAudience(inferred),review);
+  assert.equal(isJapanGiveaway(catalogDraw({domestic_audience_ja:review, excluded_countries:['GB']})),true);
   assert.equal(matchesResidence(inferred.eligibility_conditions,'JP'),false);
   assert.deepEqual(japanExceptions(inferred).filter(x => x === domesticAudienceLabel),[domesticAudienceLabel]);
   assert.ok(!japanExceptions(inferred,{includeAudience:false}).includes(domesticAudienceLabel));
-  const overseas = {...inferred, eligibility_verified:true, eligible_countries:['GB']};
-  assert.equal(isJapanGiveaway({...overseas, eligibility_conditions:listingConditions(overseas)}),false);
-  assert.equal(isJapanGiveaway({...inferred, verification_status:'review'}),false);
-  assert.equal(isJapanGiveaway({...inferred, required_expense:{kind:'purchase'}}),false);
+  const legacy = {...review, form_url:raw.official_url};
+  delete legacy.organizer_country;
+  for (const changes of [
+    {domestic_audience_ja:undefined}, {domestic_audience_ja:legacy},
+    {domestic_audience_ja:{...review, organizer_country:'US'}}, {language:'en'},
+    {shipping_countries:['GB']}, {service_countries:['GB']}, {promotion_countries:['US']}, {excluded_countries:['JP']},
+    {eligible_countries:['US'], eligibility_verified:true}, {verification_status:'review'},
+  ]) assert.equal(isJapanGiveaway(catalogDraw({domestic_audience_ja:review, ...changes})),false,JSON.stringify(changes));
+});
+
+test('overseas campaigns need explicit JP or worldwide residence and available fulfillment', () => {
+  const overseas = {domestic_audience_ja:undefined, language:'en', promotion_countries:['GB']};
+  assert.equal(isJapanGiveaway(catalogDraw(overseas)),false);
+  for (const countries of [['JP','GB'], 'worldwide']) {
+    const verified = {...overseas, eligible_countries:countries, eligibility_verified:true};
+    assert.equal(isJapanGiveaway(catalogDraw(verified)),true);
+    assert.equal(inferredJapanAudience(catalogDraw(verified)),null);
+    assert.equal(isJapanGiveaway(catalogDraw({...verified, shipping_countries:['GB']})),false);
+    assert.equal(isJapanGiveaway(catalogDraw({...verified, excluded_countries:['JP']})),false);
+  }
+});
+
+test('the Japan draw list excludes other activities even when eligibility is explicit', () => {
+  const verified = {eligibility_verified:true, eligible_countries:['JP']};
+  for (const changes of [
+    {giveaway_context:'competition'}, {giveaway_context:'points-program'}, {category:'points'},
+    {category:'registration'}, {required_expense:{kind:'purchase'}}, {required_expense:{kind:'unknown'}},
+  ]) assert.equal(isJapanGiveaway(catalogDraw({...verified, ...changes})),false,JSON.stringify(changes));
 });
 
 test('Japanese cards keep verified exceptions and omit routine and unknown conditions', () => {

@@ -21,7 +21,7 @@ export function validatePublic(dataset, taxonomy, now) {
       if (row.deadline_timezone || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(local) ||
           !Number.isFinite(timestamp(local + (local.length === 16 ? ':00Z' : 'Z')))) fail(`${row.id}: local deadline`);
     }
-    for (const key of ['eligible_countries','shipping_countries','service_countries','promotion_countries']) {
+    for (const key of ['eligible_countries','shipping_countries','service_countries','promotion_countries','excluded_countries']) {
       const countries = row[key];
       if (countries == null || key === 'eligible_countries' && countries === 'worldwide') continue;
       if (!Array.isArray(countries) || !countries.length || countries.some(code=>!taxonomy.countries.includes(code)) || new Set(countries).size !== countries.length) fail(`${row.id}: ${key}`);

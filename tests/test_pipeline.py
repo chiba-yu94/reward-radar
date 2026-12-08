@@ -68,9 +68,10 @@ class TestPipeline(unittest.TestCase):
     def test_domestic_audience_keeps_residence_unconfirmed_and_requires_official_evidence(self):
         row = next(r for r in self.rows if r["id"] == "obu-city-quiz-november-2026")
         source = self.sources[row["source_id"]]
-        review = {"basis": "日本語の応募フォームで国内の住所を記入します。", "page_url": row["source_url"],
-                  "form_url": "https://forms.example.org/giveaway", "checked_at": utc(self.now)}
-        source.setdefault("supporting_urls", []).append(review["form_url"])
+        review = {"organizer_country": "JP", "basis": "国内の主催者が公式サイトで日本語で案内しています。",
+                  "page_url": row["source_url"], "checked_at": utc(self.now)}
+        form = "https://forms.example.org/giveaway"
+        source.setdefault("supporting_urls", []).append(form)
         row["domestic_audience_ja"] = review
         self.run_publish()
         records = {r["id"]: r for r in json.loads(self.output.read_text())["records"]}
@@ -78,7 +79,22 @@ class TestPipeline(unittest.TestCase):
         self.assertIsNone(records[row["id"]]["eligible_countries"])
         self.assertFalse(records[row["id"]]["eligibility_verified"])
         self.assertNotIn("domestic_audience_ja", records["prolific"])
+        # A later explicit exclusion can supersede the audience review while the
+        # full set of eligible countries remains unknown.
+        row.update(excluded_countries=["JP"], geography_source_url=row["source_url"])
+        self.run_publish()
+        excluded = next(r for r in json.loads(self.output.read_text())["records"] if r["id"] == row["id"])
+        self.assertEqual(excluded["excluded_countries"], ["JP"])
+        self.assertEqual(excluded["geography_source_url"], row["source_url"])
+        self.assertIsNone(excluded["eligible_countries"])
+        row.pop("excluded_countries")
+        row.pop("geography_source_url")
+        validate({**row, "domestic_audience_ja": {**review, "form_url": form}}, source, self.now)
+        legacy = {key: value for key, value in review.items() if key != "organizer_country"}
+        validate({**row, "domestic_audience_ja": {**legacy, "form_url": form}}, source, self.now)
         for changes in [
+            {"domestic_audience_ja": legacy},
+            {"domestic_audience_ja": {**review, "organizer_country": "GB"}},
             {"domestic_audience_ja": {**review, "basis": ""}},
             {"domestic_audience_ja": {**review, "form_url": "http://forms.example.org/"}},
             {"domestic_audience_ja": {**review, "form_url": "https://unrelated.example.org/"}},
@@ -86,9 +102,41 @@ class TestPipeline(unittest.TestCase):
             {"domestic_audience_ja": {**review, "checked_at": utc(self.now + timedelta(days=1))}},
             {"eligible_countries": ["US"], "eligibility_verified": True},
             {"shipping_countries": ["US"], "geography_source_url": row["source_url"]},
+            {"service_countries": ["US"], "geography_source_url": row["source_url"]},
+            {"promotion_countries": ["GB"]},
+            {"language": "en"},
+            {"giveaway_context": "competition"},
+            {"giveaway_context": "points-program"},
         ]:
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 validate({**row, **changes}, source, self.now)
+
+    def test_excluded_countries_require_evidence_and_consistent_terms(self):
+        row = next(r for r in self.rows if r["id"] == "obu-city-quiz-november-2026")
+        source = {**self.sources[row["source_id"]], "worldwide_reviewed": True}
+        reviewed = {**row, "excluded_countries": ["JP"], "geography_source_url": row["source_url"]}
+        validate({**reviewed, "eligible_countries": ["GB"], "eligibility_verified": True}, source, self.now)
+        for changes in [
+            {"geography_source_url": None},
+            {"geography_source_url": "https://unrelated.example.org/rules"},
+            {"excluded_countries": ["ZZ"]},
+            {"excluded_countries": ["JP", "JP"]},
+            {"eligible_countries": ["GB", "JP"], "eligibility_verified": True},
+            {"eligible_countries": "worldwide", "eligibility_verified": True},
+        ]:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                validate({**reviewed, **changes}, source, self.now)
+
+    def test_giveaway_context_publishes_without_changing_entry_method(self):
+        row = next(r for r in self.rows if r["id"] == "obu-city-quiz-november-2026")
+        for context in ("competition", "points-program"):
+            row["giveaway_context"] = context
+            self.run_publish()
+            active = next(r for r in json.loads(self.output.read_text())["records"] if r["id"] == row["id"])
+            self.assertEqual(active["giveaway_context"], context)
+            self.assertEqual(active["participation_method"], row["participation_method"])
+        with self.assertRaisesRegex(ValueError, "giveaway context"):
+            validate({**row, "giveaway_context": "unknown"}, self.sources[row["source_id"]], self.now)
 
     def test_deadline_timezone_is_validated_and_preserved(self):
         record = next(row for row in self.rows if row["id"] == "penguin-white-company-calendar-2026")
@@ -142,6 +190,29 @@ class TestPipeline(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "personal information"):
             bad_entry = {**record["entry"], "application": ["credit-card"]}
             validate({**record, "entry": bad_entry}, source, self.now)
+
+    def test_enhanced_review_accepts_domestic_evidence_and_keeps_claim_safeguards(self):
+        row = next(r for r in self.rows if r["id"] == "yamazaki-nikuman-2026")
+        source = self.sources[row["source_id"]]
+        evidence = {"organizer_country": "JP", "page_url": row["source_url"], "checked_at": utc(self.now),
+                    "basis": "国内の主催者が日本語でキャンペーンを案内しています。"}
+        row.update(eligible_countries=None, eligibility_verified=False, domestic_audience_ja=evidence)
+        self.run_publish()
+        active = next(r for r in json.loads(self.output.read_text())["records"] if r["id"] == row["id"])
+        self.assertIsNone(active["eligible_countries"])
+        self.assertFalse(active["eligibility_verified"])
+        legacy = {key: value for key, value in evidence.items() if key != "organizer_country"}
+        for changes in [
+            {"domestic_audience_ja": {**legacy, "form_url": row["official_url"]}},
+            {"excluded_countries": ["JP"], "geography_source_url": row["source_url"]},
+            {"entry": {**row["entry"], "application": None}},
+            {"entry": {**row["entry"], "winner": None}},
+        ]:
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, "enhanced review"):
+                validate({**row, **changes}, source, self.now)
+        for flag in ("organizer_verified", "free_entry_reviewed", "privacy_reviewed", "enhanced_review"):
+            with self.subTest(flag=flag), self.assertRaisesRegex(ValueError, "review"):
+                validate(row, {**source, flag: False}, self.now)
 
     def test_duplicates_do_not_overwrite(self):
         self.run_publish()

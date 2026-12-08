@@ -10,7 +10,13 @@
 4. Add the bilingual record. Use a country list only where explicit, null for unverified, and `worldwide_reviewed: true` in the source registry only where the official source explicitly permits worldwide participation. When a country list is partial, explain that in both translations. Keep amounts, currency, cost or times null if missing. For purchase-only programs with a variable price, use `kind: purchase` and null amount.
 5. Review the changes and run `npm test`. Changed sources and destinations stay pending until the reviewed inputs are updated. For GitHub Contents, a new blob identifier requires review of the underlying file and any referenced conditions.
 
-For the Japanese giveaway list, a reviewer can record `domestic_audience_ja` when the organizer leaves residency unspecified. Check the Japanese-language campaign and entry form for domestic delivery or a domestic application route. Check that the terms neither target entrants abroad nor conflict with the domestic interpretation. Record the supporting detail in `basis`, the two official URLs in `page_url` and `form_url`, and the review time in `checked_at`. Keep `eligibility_verified` false and `eligible_countries` null. The Japanese list labels this case 日本国内向け（居住条件未確認）.
+### Japanese giveaway list
+
+A Japanese company or domestic organization running a Japanese-language giveaway can qualify even when the rules omit residency and shipping territory. Check the organizer and the actual campaign on an official page, including any restrictions in the terms. In `domestic_audience_ja`, set `organizer_country` to `JP`, name the organizer and explain the domestic context in `basis`, then record the official `page_url` and review time in `checked_at`. Include `form_url` when it provides additional evidence. The source market, a translated listing, or a Japanese delivery address alone cannot establish a domestic organizer. Keep `eligibility_verified` false and `eligible_countries` null. The list and detail show 日本国内向け（居住条件未確認）. Country-of-residence filters still use verified eligibility.
+
+Exclude campaigns that bar entrants in Japan or restrict delivery to other countries. If the rules explicitly exclude Japan without listing eligible countries, record `excluded_countries: ["JP"]` and cite the rules in `geography_source_url`. This exclusion takes precedence over an earlier domestic review. For a foreign organizer or a campaign aimed abroad, require explicit eligibility for Japan or verified worldwide participation.
+
+Restrict the list to free prize draws. Use the existing categories for registration benefits and point programs. For a draw within a points program or a contest with a random prize, keep the entry method and record `giveaway_context` as `points-program` or `competition`. A quiz drawn at random from correct answers can still qualify.
 
 ## Discovery and review
 
@@ -60,7 +66,7 @@ python3 -m radar.review_preview preview var/run-a/candidates.json --review var/r
 
 Open the generated `dist` through a local HTTP server. The command builds the full JA/EN directory and the approved detail in an isolated directory; it neither changes the tracked registry nor uploads anything. To propose publication, use only the reviewed registry changes from the preview, and use the usual release approval. The search queue, SQLite and raw API output are not deployment artifacts. Report funnel counts separately: raw URLs, new leads, official-conditions verified and actually added. Do not count leads as publishable listings.
 
-Free sweepstakes need documented organizer, cost and privacy checks. Cash, gift-card, electronics and other exceptional prizes additionally require explicit country eligibility and known data requirements for entry and claim. Check fees, impersonation indicators, official claim channel and prize details before setting the enhanced review flag. A shipping-only restriction never supplies missing evidence about residence.
+Free sweepstakes need documented organizer, cost and privacy checks. Cash, gift-card, electronics and other exceptional prizes also need an enhanced review and known data requirements for entry and claim. Establish the audience through explicit country eligibility or the documented Japanese domestic review above. Check fees, impersonation indicators, official claim channel and prize details before setting the enhanced review flag. A shipping-only restriction never supplies missing evidence about residence.
 
 ## November 5 expansion
 

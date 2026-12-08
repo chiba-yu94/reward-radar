@@ -143,7 +143,9 @@ def validate_entry(row, source):
             and source.get("free_entry_reviewed") is True
             and source.get("privacy_reviewed") is True, "Giveaway requires a documented consumer review")
     if row["reward_type"] in {"cash", "gift-card"} or row["prize_category"] == "electronics" or row.get("high_value"):
-        require(source.get("enhanced_review") is True and row["eligibility_verified"]
+        domestic = (row.get("domestic_audience_ja", {}).get("organizer_country") == "JP"
+                    and "JP" not in (row.get("excluded_countries") or []))
+        require(source.get("enhanced_review") is True and (row["eligibility_verified"] or domestic)
                 and entry["application"] is not None and entry["winner"] is not None,
                 "Cash, gift card or high-value giveaway requires enhanced review")
 
@@ -185,6 +187,9 @@ def validate(row, source, now):
             else:
                 plain(value)
     enum(row["category"], CATEGORIES)
+    if "giveaway_context" in row:
+        require(row["category"] == "sweepstakes" and row["giveaway_context"] in ("competition", "points-program"),
+                "Invalid giveaway context")
     enum(row["reward_type"], KINDS)
     enum(row["participation_method"], METHODS)
     enum(row["language"], {"ja", "en", "multiple", "unknown"})
@@ -243,12 +248,16 @@ def validate(row, source, now):
     else:
         require(isinstance(countries, list) and countries and all(c in COUNTRIES for c in countries)
                 and len(set(countries)) == len(countries) and row["eligibility_verified"], "Invalid countries")
-    for key in ("shipping_countries", "service_countries", "promotion_countries"):
+    for key in ("shipping_countries", "service_countries", "promotion_countries", "excluded_countries"):
         values = row.get(key)
         require(values is None or isinstance(values, list) and values
                 and all(isinstance(c, str) and c in COUNTRIES for c in values)
                 and len(values) == len(set(values)), f"Invalid {key}")
-    if any(row.get(key) for key in ("shipping_countries", "service_countries")):
+    excluded = row.get("excluded_countries")
+    if excluded:
+        require(countries != "worldwide" and set(excluded).isdisjoint(countries or []),
+                "Excluded countries conflict with verified eligibility")
+    if any(row.get(key) for key in ("shipping_countries", "service_countries", "excluded_countries")):
         evidence = row.get("geography_source_url")
         require(evidence in [row["source_url"], *source.get("supporting_urls", [])],
                 "Geography requires a reviewed source")
@@ -259,17 +268,24 @@ def validate(row, source, now):
     require(first <= checked <= now + CLOCK_SKEW, "Invalid verification dates")
     if "domestic_audience_ja" in row:
         review = row["domestic_audience_ja"]
-        require(isinstance(review, dict) and set(review) == {"basis", "page_url", "form_url", "checked_at"},
-                "Invalid Japanese audience review")
+        required = {"basis", "page_url", "checked_at"}
+        require(isinstance(review, dict) and required <= review.keys()
+                and review.keys() <= required | {"organizer_country", "form_url"}, "Invalid Japanese audience review")
+        if "organizer_country" in review:
+            require(review["organizer_country"] == "JP", "Domestic inference requires a reviewed Japanese organizer")
+        else:
+            require("form_url" in review, "Legacy Japanese audience review requires the form URL")
         require(row["category"] == "sweepstakes" and consumer_public(row) and countries is None
+                and not row.get("giveaway_context")
                 and row["language"] in {"ja", "multiple"}
-                and (not row.get("shipping_countries") or "JP" in row["shipping_countries"]),
+                and all(not row.get(key) or "JP" in row[key]
+                        for key in ("shipping_countries", "service_countries", "promotion_countries")),
                 "Japanese audience review conflicts with listing facts")
         plain(review["basis"])
         official_links = [row["source_url"], row["official_url"], *source.get("supporting_urls", [])]
-        require(review["page_url"] in official_links and review["form_url"] in official_links
+        require(review["page_url"] in official_links and ("form_url" not in review or review["form_url"] in official_links)
                 and first <= stamp(review["checked_at"]) <= now + CLOCK_SKEW,
-                "Japanese audience review requires reviewed page and form URLs and a check date")
+                "Japanese audience review requires official evidence URLs and a check date")
     day, local, zone = (row.get(k) for k in ("deadline_date", "deadline_local_datetime", "deadline_timezone"))
     require(sum(x is not None for x in (row["deadline"], day, local)) <= 1, "Conflicting deadline formats")
     require(type(row.get("deadline_date_only", False)) is bool and
@@ -420,6 +436,8 @@ def publish(rows, sources, observation, output, database, now):
                 public.update(round_id=row["round_id"], round_added_at=row["round_added_at"])
             for key in ("shipping_countries", "service_countries", "promotion_countries", "geography_source_url"):
                 public[key] = row.get(key)
+            if row.get("excluded_countries"):
+                public["excluded_countries"] = row["excluded_countries"]
             public["availability"] = row.get("availability", "unknown")
             public["deadline_timezone"] = row.get("deadline_timezone")
             public["deadline_date_only"] = bool(row.get("deadline_date") or row.get("deadline_date_only"))
@@ -433,6 +451,8 @@ def publish(rows, sources, observation, output, database, now):
             public["entry"] = row.get("entry", UNKNOWN_ENTRY)
             if "giveaway_ja" in row:
                 public["giveaway_ja"] = row["giveaway_ja"]
+            if "giveaway_context" in row:
+                public["giveaway_context"] = row["giveaway_context"]
             if "domestic_audience_ja" in row:
                 public["domestic_audience_ja"] = row["domestic_audience_ja"]
             if "regional_terms" in row:
