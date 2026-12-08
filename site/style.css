@@ -267,3 +267,25 @@ html[lang="en"] .masthead-residence { width:6.5rem; padding-left:.3rem; }
 .country-facts { margin:0 0 1rem; }
 .public-data { margin:1rem 0; overflow-wrap:anywhere; }
 .public-data span { color:var(--muted); font-size:var(--type-small); }
+
+[data-review-hub] { margin:1.25rem 0; padding:1rem; border:1px solid var(--line); border-radius:var(--radius); }
+[data-review-hub] > h2 { margin-bottom:.25rem; }
+[data-review-message] { margin:0 0 .6rem; font-size:.92rem; }
+.review-launch button:first-child, [data-review-later] { color:white; background:var(--accent); border-color:var(--accent); }
+.review-launch button:disabled, [data-review-later]:disabled { color:var(--muted); background:var(--surface); border-color:var(--line); }
+.review-settings { margin-top:.4rem; font-size:var(--type-small); }
+.review-settings summary, .review-terms summary { cursor:pointer; padding:.35rem 0; }
+[data-review-panel] { max-width:calc(100% - 2rem); width:36rem; max-height:88vh; max-height:88dvh; padding:0; color:var(--ink); background:var(--page); border:1px solid var(--line); border-radius:var(--radius); }
+[data-review-panel][open] { display:flex; flex-direction:column; }
+[data-review-panel]::backdrop { background:#20273366; }
+.review-panel-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem; padding:.65rem 1rem; border-bottom:1px solid var(--line); }
+.review-panel-heading h2 { margin:0; font-size:1rem; }
+.review-panel-content { min-height:0; overflow-y:auto; overscroll-behavior-y:contain; padding:1rem; }
+.review-card { touch-action:pan-y pinch-zoom; overflow-wrap:anywhere; }
+.review-card h3,.review-saved-item h3 { font-size:1.12rem; }
+.review-terms { margin-bottom:.75rem; }
+.review-panel-actions { display:flex; flex-wrap:wrap; gap:.45rem; padding:.65rem 1rem; border-top:1px solid var(--line); }
+.review-panel-actions > button { flex:1 1 auto; gap:.3rem; }
+.review-panel-actions p { flex:1 0 100%; margin:0; }
+.review-panel-actions [data-review-undo] { padding:.25rem .45rem; font-size:var(--type-small); }
+.review-saved-item { padding-block:.85rem; border-top:1px solid var(--line); overflow-wrap:anywhere; }

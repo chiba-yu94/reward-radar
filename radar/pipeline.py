@@ -152,10 +152,12 @@ def validate(row, source, now):
     missing = set(PUBLIC) - row.keys()
     require(not missing, f"Missing fields: {sorted(missing)}")
     require(ID.fullmatch(row["id"]) and len(row["id"]) <= 80, "Unsafe record ID")
+    revision = row.get("terms_revision", 1)
+    require(type(revision) is int and revision >= 1, "Invalid terms revision")
     if "round_id" in row:
         require(isinstance(row["round_id"], str) and ID.fullmatch(row["round_id"])
                 and len(row["round_id"]) <= 80, "Invalid round ID")
-        require(stamp(row["round_added_at"]) <= now + CLOCK_SKEW, "Invalid round addition date")
+        require(stamp(row.get("round_added_at")) <= now + CLOCK_SKEW, "Invalid round addition date")
     require(row["provider"] == source["provider"], "Provider mismatch")
     require(row["source_url"] == source["official_url"]
             and row["official_url"] == source["approved_destination"], "Destination requires review")
@@ -351,6 +353,7 @@ def publish(rows, sources, observation, output, database, now):
         sid for sid, src in sources.items() if src["active"] and src["method"] != "manual"
     }, "Incomplete observation")
     approved, active, seen, links = [], [], set(), set()
+    ended_rounds = []
     database.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(database)) as db, db:
         db.execute("CREATE TABLE IF NOT EXISTS opportunities (id TEXT PRIMARY KEY, record TEXT NOT NULL)")
@@ -380,9 +383,13 @@ def publish(rows, sources, observation, output, database, now):
                     and row["affiliate_approval_status"] in {"none", "approved"}):
                 continue
             expired = row.get("availability") == "ended" or (deadline_end(row) is not None and deadline_end(row) <= now)
+            if expired and row["category"] != "affiliate" and not row["affiliate_url"] and consumer_public(row):
+                ended_rounds.append({"id": row["id"], "round_id": row.get("round_id", row["id"])})
             if expired or (row["category"] != "affiliate" and not consumer_public(row)):
                 continue  # The reviewed snapshot and SQLite retain these entries.
             public = {key: row[key] for key in PUBLIC}
+            if "terms_revision" in row:
+                public["terms_revision"] = row["terms_revision"]
             if "round_id" in row:
                 public.update(round_id=row["round_id"], round_added_at=row["round_added_at"])
             for key in ("shipping_countries", "service_countries", "promotion_countries", "geography_source_url"):
@@ -419,7 +426,8 @@ def publish(rows, sources, observation, output, database, now):
             active.append(row["id"])
         require(any(row["category"] != "affiliate" for row in approved),
                 "Refusing to replace the dataset with an empty consumer directory")
-    dump(output, {"generated_at": utc(now), "records": sorted(approved, key=lambda item: item["id"])})
+    dump(output, {"generated_at": utc(now), "records": sorted(approved, key=lambda item: item["id"]),
+                  "ended_rounds": ended_rounds})
     return active
 
 

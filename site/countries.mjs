@@ -91,6 +91,10 @@ ${eligibilityFacts(record, lang)}
 <div class="actions card-footer"><a class="button" href="${escape(record.official_url)}" target="_blank" rel="noopener noreferrer">${t.official}</a><a href="${detail}">${t.detail}</a></div></article>`;
 }
 
+export function reviewHub(scope) {
+  return `<section data-review-hub data-review-scope="${scope}" hidden></section>`;
+}
+
 export function countryPage(lang, code, records, now, version, generated) {
   const t = labels[lang];
   const title = t.countryTitle(t.names[code]);
@@ -98,6 +102,7 @@ export function countryPage(lang, code, records, now, version, generated) {
     matchesResidence(record.eligibility_conditions, code) && deadlineExpiry(record) > now);
   const body = `<header class="intro"><h1>${title}</h1><p class="lead">${t.intro[code]}</p></header>
 ${countryNavigation(lang, code)}
+${reviewHub(code)}
 <section class="section country-opportunities" data-country="${code}" aria-labelledby="country-open"><h2 id="country-open">${t.open}</h2>
 <div class="cards" data-country-list>${open.map(row => countryCard(row, lang, now)).join('')}</div>
 <p class="notice" data-country-empty${open.length ? ' hidden' : ''}>${t.empty}</p></section>

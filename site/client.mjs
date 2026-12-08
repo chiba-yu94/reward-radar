@@ -33,6 +33,7 @@ if (residenceNav) {
     if (reset) (residenceNav.querySelector('[aria-current]') || choices[0]).focus();
   });
   window.addEventListener('pageshow', showSavedCountry);
+  window.addEventListener('freebietrail:residence-reset', showSavedCountry);
   showSavedCountry();
 }
 

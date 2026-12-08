@@ -39,6 +39,21 @@ class TestPipeline(unittest.TestCase):
         self.assertTrue(all(item["affiliate_url"] is None for item in public if item["id"] != "freecash"))
         self.assertEqual(next(item for item in public if item["id"] == "macromill")["reward_amount"], None)
 
+    def test_early_closure_and_edition_identity_are_public(self):
+        row = next(r for r in self.rows if r["id"] == "prolific")
+        row.update(round_id="winter-2026", round_added_at=utc(self.now), terms_revision=2)
+        self.run_publish()
+        active = next(r for r in json.loads(self.output.read_text())["records"] if r["id"] == row["id"])
+        self.assertEqual((active["round_id"], active["terms_revision"]), ("winter-2026", 2))
+        row.update(availability="ended", ended_source_url=row["source_url"], ended_checked_at=utc(self.now))
+        self.run_publish()
+        catalog = json.loads(self.output.read_text())
+        self.assertIn({"id": "prolific", "round_id": "winter-2026"}, catalog["ended_rounds"])
+        self.assertFalse(any(r["id"] == "prolific" for r in catalog["records"]))
+        row["verification_status"] = "review"
+        self.run_publish()
+        self.assertFalse(any(r["id"] == "prolific" for r in json.loads(self.output.read_text())["ended_rounds"]))
+
     def test_deadline_timezone_is_validated_and_preserved(self):
         record = next(row for row in self.rows if row["id"] == "penguin-white-company-calendar-2026")
         source = self.sources[record["source_id"]]
