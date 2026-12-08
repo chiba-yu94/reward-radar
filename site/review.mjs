@@ -17,7 +17,7 @@ const copy = {
     later:'あとで応募', skip:'今回は見送る', detail:'応募条件の詳細', official:'公式の応募先を開く',
     progress:(i,n) => `新着カード · ${i} / ${n}`, savedTitle:'あとで応募する案件',
     savedNote:'保存しても応募は完了しません。応募はご本人が公式ページで行ってください。当サイトやAIによる代理応募はありません。',
-    savedEmpty:'保存した案件はありません。', deadline:'締切', unknown:'締切未確認',
+    actionNote:'保存だけでは応募は完了しません。', savedEmpty:'保存した案件はありません。', deadline:'締切', unknown:'締切未確認',
     status:{open:'受付中',changed:'重要な応募条件が変更されました',ended:'受付終了',unavailable:'掲載状況を確認できません'},
     stored:'端末内のデータ',loadSaved:'保存済みの一覧を見る',
   },
@@ -35,7 +35,7 @@ const copy = {
     later:'Apply later', skip:'Skip this time', detail:'View entry requirements', official:'Open official entry page',
     progress:(i,n) => `New listings · ${i} / ${n}`, savedTitle:'Saved for later',
     savedNote:'Saving a listing does not submit an entry. Enter on the organizer’s official website yourself. Freebie Trail and AI tools do not enter on your behalf.',
-    savedEmpty:'You have no saved listings.', deadline:'Deadline', unknown:'Deadline unconfirmed',
+    actionNote:'Saving does not submit an entry.', savedEmpty:'You have no saved listings.', deadline:'Deadline', unknown:'Deadline unconfirmed',
     status:{open:'Open',changed:'Important entry terms have changed',ended:'Entries closed',unavailable:'Listing status unconfirmed'},
     stored:'On-device data',loadSaved:'View saved listings',
   },
@@ -103,7 +103,9 @@ function startHub(hub) {
   skip.setAttribute('aria-keyshortcuts','ArrowLeft');
   later.setAttribute('aria-keyshortcuts','ArrowRight');
   panelUndo.setAttribute('aria-keyshortcuts','Control+Z Meta+Z');
-  footer.append(skip,later,panelUndo);
+  skip.prepend(element('span','← ',{'aria-hidden':'true'}));
+  later.append(element('span',' →',{'aria-hidden':'true'}));
+  footer.append(skip,later,panelUndo,element('p',t.actionNote,{class:'small'}));
   panel.append(top,content,footer);
   hub.append(heading,message,actions,settings,storageMessage,panel);
   hub.hidden = false;
@@ -379,6 +381,13 @@ function startHub(hub) {
     settings.open = false;
     renderHub();
     message.focus();
+  });
+  hub.addEventListener('keydown',event => {
+    if (view === 'list' && !listUndo.hidden && !event.repeat &&
+        (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'z') {
+      event.preventDefault();
+      undo();
+    }
   });
   panel.addEventListener('cancel',event => { event.preventDefault(); closeReview(); });
   panel.addEventListener('keydown',event => {
