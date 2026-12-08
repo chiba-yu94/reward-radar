@@ -82,7 +82,7 @@ test('featured giveaways start at 72 hours and fill remaining slots with ongoing
   ];
   try {
     writeFileSync('var/published.json',JSON.stringify(dataset));
-    execFileSync(process.execPath,['site/build.mjs'],{env:{...process.env,SITE_ORIGIN:origin,QA_NOW:'2026-11-08T12:00:00Z'}});
+    execFileSync(process.execPath,['site/build.mjs'],{env:{...process.env,QA_LEGACY_AFFILIATE_FIXTURES:'1',SITE_ORIGIN:origin,QA_NOW:'2026-11-08T12:00:00Z'}});
     for (const lang of ['ja','en']) {
       const featured = read(`${lang}/index.html`).match(/<section class="section featured">.*?<\/section>/s)[0];
       const ids = [...featured.matchAll(/data-record="([^"]+)"/g)].map(([,id]) => id);
@@ -457,7 +457,7 @@ test('sponsored link attributes only after validated approval', () => {
     // Fixture for the renderer only. Python rejects links lacking an approval record.
     const fixture = JSON.stringify(dataset);
     execFileSync(process.execPath,['-e','require("node:fs").writeFileSync("var/published.json",process.argv[1])',fixture]);
-    execFileSync(process.execPath,['site/build.mjs'], {env:{...process.env,SITE_ORIGIN:origin,QA_NOW:'2026-11-08T12:00:00Z'}});
+    execFileSync(process.execPath,['site/build.mjs'], {env:{...process.env,QA_LEGACY_AFFILIATE_FIXTURES:'1',SITE_ORIGIN:origin,QA_NOW:'2026-11-08T12:00:00Z'}});
     const html = read('en/opportunities/' + sample.id + '/index.html');
     assert.match(html,/context=2" target="_blank" rel="sponsored nofollow noopener noreferrer"/);
     assert.match(html,/Affiliate link/);
@@ -610,7 +610,7 @@ test('approved service cards use one sponsored link and disclose it on home and 
       };
     }
     writeFileSync('var/published.json',JSON.stringify(dataset));
-    execFileSync(process.execPath,['site/build.mjs'],{env:{...process.env,SITE_ORIGIN:origin,QA_NOW:'2026-11-08T12:00:00Z'}});
+    execFileSync(process.execPath,['site/build.mjs'],{env:{...process.env,QA_LEGACY_AFFILIATE_FIXTURES:'1',SITE_ORIGIN:origin,QA_NOW:'2026-11-08T12:00:00Z'}});
     for (const lang of ['ja','en']) for (const path of ['index.html','rewards/index.html','opportunities/index.html']) {
       const html = read(`${lang}/${path}`);
       for (const id of ids) {
@@ -684,7 +684,7 @@ test('Rewards shortcut is omitted after approval expiry or stale verification', 
   const freecash = data.records.find(row => row.id === 'freecash');
   if (!freecash) return;
   const buildLater = () => execFileSync(process.execPath,['site/build.mjs'], {
-    env:{...process.env,SITE_ORIGIN:origin,QA_NOW:'2026-12-08T00:00:00Z'}
+    env:{...process.env,QA_LEGACY_AFFILIATE_FIXTURES:'1',SITE_ORIGIN:origin,QA_NOW:'2026-12-08T00:00:00Z'}
   });
   try {
     buildLater();

@@ -16,10 +16,16 @@ for (const lang of ['ja','en']) {
   if (process.env.SITE_ORIGIN) assert.ok(body.includes(`rel="canonical" href="${origin}/${lang}/"`));
   const directory = await fetch(`${origin}/${lang}/opportunities/`,{redirect:'error'});
   assert.equal(directory.status,200);
-  assert.match(await directory.text(), /id="filters"/);
+  const directoryBody = await directory.text();
+  assert.match(directoryBody, /id="filters"/);
+  for (const html of [body,directoryBody]) {
+    assert.doesNotMatch(html, /impact-site-verification|rel="sponsored |data-analytics-click="affiliate_click"/);
+  }
   console.log(`/${lang}/ and /${lang}/opportunities/: HTTP 200, HTML and CSP verified`);
 }
 const dataset = await fetch(origin + '/opportunities.json');
 assert.equal(dataset.status,200);
-assert.ok((await dataset.json()).records.length > 0);
+const {records} = await dataset.json();
+assert.ok(records.length > 0);
+assert.ok(records.every(row => row.category !== 'affiliate' && !row.affiliate_url));
 assert.equal((await fetch(origin + '/missing-smoke-page/')).status,404);

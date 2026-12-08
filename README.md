@@ -1,6 +1,6 @@
 # Freebie Trail
 
-A Japanese and English directory of free consumer giveaways and gifts. Consumer surveys and task rewards have a Rewards section; publisher affiliate programs have a separate page. Official terms, residence eligibility, spending and verification dates are visible on each listing. Any operating proceeds support independent game development, including PATCH_03.
+A Japanese and English directory of free consumer giveaways and gifts. Consumer surveys and task rewards have a Rewards section. Affiliate placements have been retired from public builds; historical review records are retained internally. Official terms, residence eligibility, spending and verification dates are visible on each listing. Any operating proceeds support independent game development, including PATCH_03.
 
 Production: [Japanese](https://freebietrail.com/ja/) · [English](https://freebietrail.com/en/)
 

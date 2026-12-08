@@ -19,7 +19,9 @@ const publisher = process.env.ADSENSE_VERIFICATION_ID || '';
 if (publisher && !/^ca-pub-\d{16}$/.test(publisher)) throw new Error('Invalid AdSense verification ID');
 const adsenseMeta = publisher && configured === productionOrigin
   ? `<meta name="google-adsense-account" content="${publisher}">` : '';
-const impactVerification = process.env.IMPACT_VERIFICATION_ID || '';
+// Archived behavior is only available to the explicitly marked, frozen QA fixtures.
+const legacyAffiliates = Boolean(process.env.QA_NOW && process.env.QA_LEGACY_AFFILIATE_FIXTURES === '1');
+const impactVerification = legacyAffiliates ? process.env.IMPACT_VERIFICATION_ID || '' : '';
 if (impactVerification && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(impactVerification)) {
   throw new Error('Invalid Impact verification ID');
 }
@@ -30,7 +32,7 @@ if (measurementId && !/^G-[A-Z0-9]{4,20}$/.test(measurementId)) throw new Error(
 const analytics = measurementId && process.env.GA4_PRIVACY_READY === 'true' ? measurementId : '';
 if (measurementId && !analytics) console.warn('GA4 is disabled pending the property privacy setup');
 const hapitasDeadline = '2026-11-30T15:00:00Z';
-const hapitasUrl = process.env.HAPITAS_REFERRAL_APPROVED === 'true' && process.env.HAPITAS_REFERRAL_URL
+const hapitasUrl = legacyAffiliates && process.env.HAPITAS_REFERRAL_APPROVED === 'true' && process.env.HAPITAS_REFERRAL_URL
   ? process.env.HAPITAS_REFERRAL_URL : '';
 if (hapitasUrl && !/^https:\/\/(?:sp\.)?hapitas\.jp\/register\?i=[A-Za-z0-9_-]{1,128}(?:&route=[A-Za-z0-9_-]{1,40})?$/.test(hapitasUrl)) {
   throw new Error('Invalid Hapitas referral URL');
@@ -51,8 +53,12 @@ function redirectPage(from, to) {
 const taskService = row => row.category === 'affiliate' && !row.commission;
 const sponsoredLink = row => row.affiliate_approval_status === 'approved' && row.affiliate_url &&
   Date.parse(row.affiliate_expires_at) > now;
+const affiliatePlacement = row => row.category === 'affiliate' || Boolean(row.affiliate_url);
+const retiredAffiliateIds = ['freecash','infoq','rakuten-insight','hubspot-affiliate','kit-affiliate'];
 const rows = ordered(dataset.records.filter(row => !expired(row, now) &&
-  (!(taskService(row) || row.affiliate_url) || sponsoredLink(row))), now);
+  (legacyAffiliates
+    ? (!(taskService(row) || row.affiliate_url) || sponsoredLink(row))
+    : !affiliatePlacement(row) && !retiredAffiliateIds.includes(row.id))), now);
 // Keep the originally shared Twinkii URLs after closing, without recycling
 // expired or unreviewed opportunities into the public dataset or directories.
 const twinkiiId = 'twinkii-high-score-contest-3';
@@ -102,7 +108,15 @@ export const escape = value => String(value).replace(/[&<>"']/g, char => ({
 }[char]));
 const e = escape;
 const url = (lang, page = '') => '/' + lang + '/' + (page ? page + '/' : '');
-for (const lang of languages) redirectPage(url(lang,'quests'),url(lang,'opportunities'));
+for (const lang of languages) {
+  redirectPage(url(lang,'quests'),url(lang,'opportunities'));
+  if (!legacyAffiliates) {
+    redirectPage(url(lang,'affiliates'),url(lang,'rewards'));
+    for (const id of new Set([...retiredAffiliateIds,...dataset.records.filter(affiliatePlacement).map(row => row.id)])) {
+      redirectPage(url(lang,'opportunities/' + id),url(lang,'rewards'));
+    }
+  }
+}
 const alternates = (page, locales = languages) => locales.length < 2 ? [] : [
   ...locales.map(lang => [lang, url(lang,page)]), ['x-default', page ? url('en',page) : '/'],
 ];
@@ -122,7 +136,7 @@ const address = `<a href="mailto:${email}">${email}</a>`;
 const iconLinks = `<link rel="icon" href="${versionedIcon('/favicon.ico')}"><link rel="icon" type="image/svg+xml" href="${versionedIcon('/assets/mark.svg')}"><link rel="apple-touch-icon" sizes="180x180" href="${versionedIcon('/apple-touch-icon.png')}">`;
 const brand = name => `<img src="${versionedIcon('/assets/mark.svg')}" alt="" width="32" height="32"><span>${e(name)}</span>`;
 const primary = ['opportunities', 'recent', 'sweepstakes', 'rewards', 'international'];
-const secondary = ['guaranteed', 'affiliates', 'ranking', 'about', 'contact', 'privacy', 'disclosure'];
+const secondary = ['guaranteed', ...(legacyAffiliates ? ['affiliates'] : []), 'ranking', 'about', 'contact', 'privacy', 'disclosure'];
 const maps = [];
 const localeFor = lang => lang === 'ja' ? 'ja-JP' : 'en';
 const name = (lang, country) => new Intl.DisplayNames(localeFor(lang), {type:'region'}).of(country);
@@ -227,7 +241,7 @@ ${page === '' ? `<meta itemprop="name" content="${name}"><meta itemprop="url" co
 ${content}</main>
 <footer><div class="wrap foot-inner"><a href="${url(lang)}" class="brand">${brand(t.copyright)}</a>${organizerContact}
 <nav aria-label="${e(t.footerNavigation)}">${links(['contact','privacy','disclosure'])}</nav>
-<details class="footer-more"><summary>${e(t.footerMore)}</summary><nav aria-label="${e(t.footerMore)}">${links([...(guideLocales.includes(lang) ? ['guides'] : []),'guaranteed','affiliates','ranking','about'])}${switcher}</nav></details>
+<details class="footer-more"><summary>${e(t.footerMore)}</summary><nav aria-label="${e(t.footerMore)}">${links([...(guideLocales.includes(lang) ? ['guides'] : []),'guaranteed',...(legacyAffiliates ? ['affiliates'] : []),'ranking','about'])}${switcher}</nav></details>
 ${consent?.settings || ''}<p class="muted">© ${t.copyright}</p></div></footer>
 <div class="history-controls" data-history-controls hidden><div class="wrap" role="group" aria-label="${e(t.pageHistory.label)}">
 <button type="button" aria-label="${e(t.pageHistory.back)}" title="${e(t.pageHistory.back)}">◀</button>
@@ -776,7 +790,7 @@ ${genreLinks(lang,consumer)}${rewardsPreview}${guidesPreview}${hapitasAd}`);
     sweepstakes: consumer.filter(row => row.category === 'sweepstakes'),
     guaranteed: consumer.filter(row => row.certainty === 'guaranteed'),
     international: consumer.filter(row => row.eligibility_verified && (row.eligible_countries === 'worldwide' || (Array.isArray(row.eligible_countries) && row.eligible_countries.some(code => code !== 'JP')))),
-    affiliates: rows.filter(row => row.category === 'affiliate' && !taskService(row)),
+    ...(legacyAffiliates ? {affiliates: rows.filter(row => row.category === 'affiliate' && !taskService(row))} : {}),
   };
   for (const [key, available] of Object.entries(pages)) {
     const [title, description] = t.pages[key];
