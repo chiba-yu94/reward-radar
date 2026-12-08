@@ -67,3 +67,30 @@ test('category vocabularies and bilingual labels agree without fallback reassign
     assert.ok(taxonomy.countries.every(code=>names.of(code)),lang);
   }
 });
+
+test('public deadlines preserve precision and keep local wall clocks distinct from instants', async () => {
+  const {publicDeadline,deadlineExpiry,deadlineLabel} = await import('../site/deadlines.mjs');
+  const exact = publicDeadline({deadline:'2027-01-01T04:59:59Z',deadline_timezone:'America/New_York'});
+  assert.equal(Date.parse(exact.deadline_at),Date.parse('2026-12-31T23:59:59-05:00'));
+  assert.equal(exact.deadline_timezone,'America/New_York');
+  assert.match(deadlineLabel(exact,'en',now),/23:59:59/);
+  const dateOnly = publicDeadline({deadline_date:'2026-11-01',deadline_timezone:'America/New_York'});
+  assert.equal(dateOnly.deadline_at,null);
+  assert.equal(dateOnly.deadline_time_status,'unconfirmed');
+  const boundary = Date.parse('2026-11-02T05:00:00Z'); // fall DST transition
+  assert.equal(deadlineExpiry(dateOnly),boundary);
+  assert.match(deadlineLabel(dateOnly,'ja',boundary-1),/本日締切・時刻未確認/);
+  assert.doesNotMatch(deadlineLabel(dateOnly,'ja',boundary),/本日締切|23:59/);
+  assert.equal(expired(dateOnly,boundary),true);
+
+  const local = publicDeadline({deadline_local_datetime:'2027-01-04T12:00'});
+  assert.equal(local.deadline_local_datetime,'2027-01-04T12:00');
+  assert.equal(local.deadline_at,null);
+  assert.equal(local.deadline_timezone,null);
+  assert.equal(local.deadline_timezone_status,'unconfirmed');
+  assert.match(deadlineLabel(local,'en',now),/2027-01-04 12:00 \(time zone unconfirmed\)/);
+  assert.equal(publicDeadline({deadline:'2026-11-08T14:59:00Z'}).deadline_at,null);
+  const legacy = publicDeadline({deadline:'2026-11-30T14:59:59Z',deadline_timezone:'Asia/Tokyo',deadline_date_only:true});
+  assert.equal(legacy.deadline_date,'2026-11-30');
+  assert.doesNotMatch(JSON.stringify(legacy),/14:59|23:59/);
+});

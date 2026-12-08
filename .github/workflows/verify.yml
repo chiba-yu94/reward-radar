@@ -37,7 +37,7 @@ jobs:
         run: |
           mkdir -p var
           start_dev() {
-            node node_modules/wrangler/bin/wrangler.js dev --ip 127.0.0.1 > var/dev.log 2>&1 &
+            node node_modules/wrangler/bin/wrangler.js dev --ip 127.0.0.1 "$@" > var/dev.log 2>&1 &
             dev_pid=$!
             if ! curl --silent --fail --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:8787/en/ -o /dev/null; then
               cat var/dev.log
@@ -54,10 +54,11 @@ jobs:
           trap stop_dev EXIT
           start_dev
           node site/smoke.mjs
+          node tests/country-browser.mjs
           npm run test:seo
           stop_dev
           npm run build:qa
-          start_dev
+          start_dev --var LOCAL_QA_NOW:2026-11-08T12:00:00Z
           npm run test:dates
           npm run test:browser
           npm run test:ux
@@ -66,7 +67,7 @@ jobs:
           stop_dev
           export HAPITAS_REFERRAL_URL='https://hapitas.jp/register?i=qa-fixture&route=qa'
           GA4_MEASUREMENT_ID=G-RRTEST0001 GA4_PRIVACY_READY=true HAPITAS_REFERRAL_APPROVED=true npm run build:qa
-          start_dev
+          start_dev --var LOCAL_QA_NOW:2026-11-08T12:00:00Z
           EXPECT_GA4=1 npm run test:analytics
         env:
           WRANGLER_SEND_METRICS: 'false'

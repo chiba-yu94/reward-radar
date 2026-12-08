@@ -51,6 +51,12 @@
       "application": null,
       "winner": null,
       "steps": null
+    },
+    "regional_terms": {
+      "age": {
+        "ja": "6歳以上。中学生以下は保護者の同意が必要",
+        "en": "6 and over. Guardian consent is required for junior-high students and younger."
+      }
     }
   },
   {
@@ -177,6 +183,12 @@
       "application": null,
       "winner": null,
       "steps": null
+    },
+    "regional_terms": {
+      "age": {
+        "ja": "6歳以上。16歳未満は保護者の同意が必要",
+        "en": "6 and over. Guardian consent is required under 16."
+      }
     }
   },
   {
@@ -356,6 +368,12 @@
       ],
       "winner": null,
       "steps": null
+    },
+    "regional_terms": {
+      "age": {
+        "ja": "18歳を超える方",
+        "en": "Over 18"
+      }
     }
   },
   {
@@ -995,7 +1013,13 @@
       "VN",
       "ZA"
     ],
-    "geography_source_url": "https://support.google.com/opinionrewards/answer/6322274?hl=en-GB"
+    "geography_source_url": "https://support.google.com/opinionrewards/answer/6322274?hl=en-GB",
+    "regional_terms": {
+      "age": {
+        "ja": "18歳を超える方",
+        "en": "Over 18"
+      }
+    }
   },
   {
     "id": "calbee-jagabee-2026",
@@ -1020,7 +1044,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "social",
-    "deadline": "2027-01-31T14:59:00Z",
+    "deadline": null,
+    "deadline_local_datetime": "2027-01-31T23:59",
     "official_url": "https://www.calbee.co.jp/jagabee/hokkoricampaign/",
     "affiliate_url": null,
     "affiliate_approval_status": "none",
@@ -1100,7 +1125,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2026-11-30T14:59:59Z",
+    "deadline": null,
+    "deadline_date": "2026-11-30",
     "official_url": "https://www.ja-town.com/shop/pages/5610/presentforyou.aspx",
     "affiliate_url": null,
     "affiliate_approval_status": "none",
@@ -1155,7 +1181,14 @@
     "shipping_countries": [
       "JP"
     ],
-    "geography_source_url": "https://www.ja-town.com/shop/pages/5610/presentforyou.aspx"
+    "geography_source_url": "https://www.ja-town.com/shop/pages/5610/presentforyou.aspx",
+    "regional_terms": {
+      "age": {
+        "ja": "18歳以上",
+        "en": "18 and over"
+      },
+      "newsletter": "required"
+    }
   },
   {
     "id": "yamazaki-nikuman-2026",
@@ -1253,7 +1286,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "social",
-    "deadline": "2026-11-16T14:59:59Z",
+    "deadline": null,
+    "deadline_date": "2026-11-16",
     "official_url": "https://www.pref.saitama.lg.jp/saitama-wassyoi/enjoy/news081027.html",
     "affiliate_url": null,
     "affiliate_approval_status": "none",
@@ -1634,7 +1668,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2026-11-30T14:59:59Z",
+    "deadline": null,
+    "deadline_date": "2026-11-30",
     "official_url": "https://www.club-sunstar.jp/campaign/osusowake2611/",
     "affiliate_url": null,
     "affiliate_approval_status": "none",
@@ -1704,7 +1739,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2026-11-15T14:59:59Z",
+    "deadline": null,
+    "deadline_date": "2026-11-15",
     "official_url": "https://www.city.obu.aichi.jp/shisei/koho/koho_obu/1016526.html",
     "affiliate_url": null,
     "affiliate_approval_status": "none",
@@ -1924,7 +1960,18 @@
     "description_ja": "アドベントカレンダー（参考価格195ポンド）が1名に当たります。",
     "description_en": "One winner receives a White Company advent calendar, listed at £195.",
     "eligibility_ja": "英国在住の18歳以上。主催者の従業員・家族・関係者は対象外。",
-    "eligibility_en": "UK residents aged 18+. Employees, their families, agents and others connected with the promotion are excluded."
+    "eligibility_en": "UK residents aged 18+. Employees, their families, agents and others connected with the promotion are excluded.",
+    "regional_terms": {
+      "age": {
+        "ja": "18歳以上",
+        "en": "18 and over"
+      },
+      "regions": {
+        "GB": {
+          "scope": "all"
+        }
+      }
+    }
   },
   {
     "id": "stanley-review-november-2026",
@@ -1999,7 +2046,20 @@
     "shipping_countries": [
       "US"
     ],
-    "geography_source_url": "https://www.stanleytools.com/en-us/stanley-november-product-review-giveaway-2026"
+    "geography_source_url": "https://www.stanleytools.com/en-us/stanley-november-product-review-giveaway-2026",
+    "regional_terms": {
+      "age": {
+        "ja": "18歳以上",
+        "en": "18 and over"
+      },
+      "regions": {
+        "US": {
+          "scope": "all",
+          "district_of_columbia": "included",
+          "territories": "excluded"
+        }
+      }
+    }
   },
   {
     "id": "pilkul-aginglife-monitor-2026",
@@ -2024,7 +2084,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2026-12-09T08:00:00Z",
+    "deadline": null,
+    "deadline_local_datetime": "2026-12-09T17:00",
     "official_url": "https://www.pilkul.jp/aginglife/campaign/",
     "affiliate_url": null,
     "affiliate_approval_status": "none",
@@ -2040,7 +2101,7 @@
     "redemption_difficulty": null,
     "commission": null,
     "prize_category": "food",
-    "deadline_timezone": "Asia/Tokyo",
+
     "entry": {
       "registration": "none",
       "application": null,
@@ -2070,7 +2131,18 @@
     "shipping_countries": [
       "JP"
     ],
-    "geography_source_url": "https://www.pilkul.jp/aginglife/campaign/"
+    "geography_source_url": "https://www.pilkul.jp/aginglife/campaign/",
+    "regional_terms": {
+      "regions": {
+        "JP": {
+          "scope": "limited",
+          "note": {
+            "ja": "クール便の配送対象地域",
+            "en": "Chilled-delivery areas"
+          }
+        }
+      }
+    }
   },
   {
     "id": "futaba-dandy-quo-2026",
@@ -2095,7 +2167,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2026-12-13T14:59:00Z",
+    "deadline": null,
+    "deadline_local_datetime": "2026-12-13T23:59",
     "official_url": "https://www.bakizaku-dandy.jp/",
     "affiliate_url": null,
     "affiliate_approval_status": "none",
@@ -2111,7 +2184,7 @@
     "redemption_difficulty": null,
     "commission": null,
     "prize_category": "cash-gift",
-    "deadline_timezone": "Asia/Tokyo",
+
     "entry": {
       "registration": "none",
       "application": [
@@ -2241,7 +2314,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2026-12-31T08:00:00Z",
+    "deadline": null,
+    "deadline_local_datetime": "2026-12-31T17:00",
     "official_url": "https://social.ja-kyosai.or.jp/qa-cp/",
     "affiliate_url": null,
     "affiliate_approval_status": "none",
@@ -2257,7 +2331,7 @@
     "redemption_difficulty": null,
     "commission": null,
     "prize_category": "food",
-    "deadline_timezone": "Asia/Tokyo",
+
     "entry": {
       "registration": "none",
       "application": null,
@@ -2386,7 +2460,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2026-12-24T14:59:59Z",
+    "deadline": null,
+    "deadline_date": "2026-12-24",
     "deadline_timezone": "Asia/Tokyo",
     "deadline_date_only": true,
     "official_url": "https://www.marinfood.co.jp/present_m/",
@@ -2434,6 +2509,9 @@
       "free_registration": false,
       "source_url": "https://www.marinfood.co.jp/campaign/monthly/",
       "checked_at": "2026-12-01T06:18:12Z"
+    },
+    "regional_terms": {
+      "newsletter": "optional"
     }
   },
   {
@@ -2463,7 +2541,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2026-12-15T14:59:59Z",
+    "deadline": null,
+    "deadline_date": "2026-12-15",
     "deadline_timezone": "Asia/Tokyo",
     "deadline_date_only": true,
     "official_url": "https://binkanhada.yuskin.co.jp/",
@@ -2507,6 +2586,12 @@
       "free_registration": false,
       "source_url": "https://binkanhada.yuskin.co.jp/common/pdf/enter.pdf",
       "checked_at": "2026-12-01T06:18:12Z"
+    },
+    "regional_terms": {
+      "age": {
+        "ja": "15歳未満は保護者の同意が必要",
+        "en": "Guardian consent required under 15"
+      }
     }
   },
   {
@@ -2536,7 +2621,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2026-12-31T14:59:59Z",
+    "deadline": null,
+    "deadline_date": "2026-12-31",
     "deadline_timezone": "Asia/Tokyo",
     "deadline_date_only": true,
     "official_url": "https://www.baj.or.jp/public_relations/battery-quiz/index.html",
@@ -2614,7 +2700,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2027-01-31T14:59:59Z",
+    "deadline": null,
+    "deadline_date": "2027-01-31",
     "deadline_timezone": "Asia/Tokyo",
     "deadline_date_only": true,
     "official_url": "https://toycard.net/index.html",
@@ -2663,6 +2750,12 @@
       "free_registration": false,
       "source_url": "https://toycard.net/apply_web/",
       "checked_at": "2026-12-01T07:06:00Z"
+    },
+    "regional_terms": {
+      "age": {
+        "ja": "16歳未満は保護者の同意が必要",
+        "en": "Guardian consent required under 16"
+      }
     }
   },
   {
@@ -2690,7 +2783,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2026-12-31T14:59:59Z",
+    "deadline": null,
+    "deadline_date": "2026-12-31",
     "deadline_timezone": "Asia/Tokyo",
     "deadline_date_only": true,
     "official_url": "https://hakatawagyudaro.net/",
@@ -2767,7 +2861,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2026-12-31T14:59:59Z",
+    "deadline": null,
+    "deadline_date": "2026-12-31",
     "deadline_timezone": "Asia/Tokyo",
     "deadline_date_only": true,
     "official_url": "https://www.hakatanoshio.co.jp/topics/12%e6%9c%88%e3%82%af%e3%82%a4%e3%82%bade%e3%83%97%e3%83%ac%e3%82%bc%e3%83%b3%e3%83%88%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%9a%e3%83%bc%e3%83%b3-2/",
@@ -2845,8 +2940,9 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2027-01-18T14:59:00Z",
-    "deadline_timezone": "Asia/Tokyo",
+    "deadline": null,
+    "deadline_local_datetime": "2027-01-18T23:59",
+
     "deadline_date_only": false,
     "official_url": "https://www.cemedine.co.jp/special/corp/campaign/c88.html",
     "affiliate_url": null,
@@ -2894,6 +2990,12 @@
       "free_registration": false,
       "source_url": "https://www.cemedine.co.jp/special/corp/campaign/c88.html",
       "checked_at": "2026-12-01T07:37:13Z"
+    },
+    "regional_terms": {
+      "age": {
+        "ja": "未成年は保護者の同意が必要",
+        "en": "Minors need guardian consent"
+      }
     }
   },
   {
@@ -2919,8 +3021,9 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2027-01-08T14:59:00Z",
-    "deadline_timezone": "Asia/Tokyo",
+    "deadline": null,
+    "deadline_local_datetime": "2027-01-08T23:59",
+
     "deadline_date_only": false,
     "official_url": "https://www.ebarafoods.com/campaign/dekapocushioncp202611/",
     "affiliate_url": null,
@@ -2971,7 +3074,14 @@
     "shipping_countries": [
       "JP"
     ],
-    "geography_source_url": "https://www.ebarafoods.com/campaign/dekapocushioncp202611/"
+    "geography_source_url": "https://www.ebarafoods.com/campaign/dekapocushioncp202611/",
+    "regional_terms": {
+      "regions": {
+        "JP": {
+          "scope": "all"
+        }
+      }
+    }
   },
   {
     "id": "sangaria-cocoa-2026-12",
@@ -2994,7 +3104,8 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2026-12-31T14:59:59Z",
+    "deadline": null,
+    "deadline_date": "2026-12-31",
     "deadline_timezone": "Asia/Tokyo",
     "deadline_date_only": true,
     "official_url": "https://sangaria.co.jp/campaign-top/present/",
@@ -3071,8 +3182,9 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2026-12-31T14:59:00Z",
-    "deadline_timezone": "Asia/Tokyo",
+    "deadline": null,
+    "deadline_local_datetime": "2026-12-31T23:59",
+
     "deadline_date_only": false,
     "official_url": "https://chugokucgc.co.jp/2026/12/01/%EF%BC%91%EF%BC%92%E6%9C%88%E5%BA%A6%E3%83%97%E3%83%AC%E3%82%BC%E3%83%B3%E3%83%88%E3%82%AD%E3%83%A3%E3%83%B3%E3%83%9A%E3%83%BC%E3%83%B3/",
     "affiliate_url": null,
@@ -3119,6 +3231,40 @@
       "free_registration": false,
       "source_url": "https://chugokucgc.co.jp/2026/12/01/%EF%BC%91%EF%BC%92%E6%9C%88%E5%BA%A6%E3%83%97%E3%83%AC%E3%82%BC%E3%83%B3%E3%83%88%E3%82%AD%E3%83%A3%E3%83%B3%E3%83%9A%E3%83%BC%E3%83%B3/",
       "checked_at": "2026-12-07T14:08:28Z"
+    },
+    "regional_terms": {
+      "regions": {
+        "JP": {
+          "scope": "only",
+          "included": [
+            {
+              "code": "JP-31",
+              "ja": "鳥取県",
+              "en": "Tottori"
+            },
+            {
+              "code": "JP-32",
+              "ja": "島根県",
+              "en": "Shimane"
+            },
+            {
+              "code": "JP-33",
+              "ja": "岡山県",
+              "en": "Okayama"
+            },
+            {
+              "code": "JP-34",
+              "ja": "広島県",
+              "en": "Hiroshima"
+            },
+            {
+              "code": "JP-35",
+              "ja": "山口県",
+              "en": "Yamaguchi"
+            }
+          ]
+        }
+      }
     }
   },
   {
@@ -3144,8 +3290,9 @@
     },
     "estimated_effort_minutes": null,
     "participation_method": "form",
-    "deadline": "2027-01-04T12:00:00Z",
-    "deadline_timezone": "Europe/London",
+    "deadline": null,
+    "deadline_local_datetime": "2027-01-04T12:00",
+
     "deadline_date_only": false,
     "official_url": "https://www.visitbath.co.uk/competition",
     "affiliate_url": null,
@@ -3191,6 +3338,18 @@
       "free_registration": false,
       "source_url": "https://www.visitbath.co.uk/information/competition-terms-and-conditions",
       "checked_at": "2026-12-07T14:08:28Z"
+    },
+    "regional_terms": {
+      "age": {
+        "ja": "18歳以上",
+        "en": "18 and over"
+      },
+      "regions": {
+        "GB": {
+          "scope": "all"
+        }
+      },
+      "newsletter": "optional"
     }
   },
   {
@@ -3265,6 +3424,27 @@
       "free_registration": false,
       "source_url": "https://port-tackle.com/2026/11/12/port-tackle-golden-ticket-holiday-giveaway/",
       "checked_at": "2026-12-07T14:08:28Z"
+    },
+    "regional_terms": {
+      "age": {
+        "ja": "18歳以上",
+        "en": "18 and over"
+      },
+      "regions": {
+        "US": {
+          "scope": "only",
+          "included": [
+            {
+              "code": "US-NY",
+              "ja": "ニューヨーク州",
+              "en": "New York State"
+            }
+          ],
+          "district_of_columbia": "excluded",
+          "territories": "excluded"
+        }
+      },
+      "shipping_fee": "free"
     }
   }
 ]

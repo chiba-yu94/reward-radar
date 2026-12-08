@@ -60,7 +60,7 @@ try {
     assert.ok(await homeCards.count() > 3, 'Fixture needs a fourth giveaway');
     assert.equal(await home.locator('[data-record]:visible').count(),3);
     assert.equal(await homeEmpty.isVisible(),false);
-    const firstEnd = await homeCards.first().getAttribute('data-deadline');
+    const firstEnd = await homeCards.first().getAttribute('data-expiring');
     await page.clock.setFixedTime(new Date(Date.parse(firstEnd)+1000));
     await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
     assert.equal(await homeCards.first().isVisible(),false);

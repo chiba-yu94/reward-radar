@@ -1,5 +1,52 @@
+import {deadlineLabel, deadlineExpiry} from './deadlines.mjs';
+
 const canonical = 'https://freebietrail.com';
 const aliases = new Set(['www.freebietrail.com', 'reward-radar.rewardradar42.workers.dev']);
+
+function liveHeaders(response) {
+  const headers = new Headers(response.headers);
+  for (const name of ['etag','last-modified','content-length','content-encoding']) headers.delete(name);
+  headers.set('cache-control','no-store');
+  return headers;
+}
+
+function liveAsset(response, path, lang, now) {
+  if (response.status !== 200) return response;
+  if (path === '/opportunities.json') {
+    return response.json().then(data => {
+      data.records = data.records.filter(row => deadlineExpiry(row) > now && row.availability !== 'ended');
+      return Response.json(data,{headers:liveHeaders(response)});
+    });
+  }
+  if (!lang || !response.headers.get('content-type')?.includes('text/html')) return response;
+  let countryCount = 0;
+  const html = new HTMLRewriter()
+    .on('[data-country-record]',{element(el) {
+      const until = el.getAttribute('data-country-until');
+      if (until && Number(until) <= now) el.remove();
+      else countryCount++;
+    }})
+    .on('[data-country-empty]',{element(el) {
+      if (countryCount) el.setAttribute('hidden','');
+      else el.removeAttribute('hidden');
+    }})
+    .on('[data-expiring], [data-record][data-deadline]',{element(el) {
+      const end = el.getAttribute('data-expiring') || el.getAttribute('data-deadline');
+      if (end && Date.parse(end) <= now) el.remove();
+    }})
+    .on('[data-deadline-date]',{element(el) {
+      const spec = {deadline_date:el.getAttribute('data-deadline-date'),deadline_timezone:el.getAttribute('data-deadline-zone')};
+      el.setInnerContent(deadlineLabel(spec,lang,now));
+    }})
+    .on('[data-closed-at], [data-quest-ended-notice]',{element(el) {
+      const end = el.getAttribute('data-closed-at') || el.getAttribute('data-quest-ended-notice');
+      if (Date.parse(end) <= now) {
+        el.removeAttribute('hidden');
+        if (el.hasAttribute('data-closed-at')) el.setInnerContent(lang === 'ja' ? '受付終了' : 'Entries closed');
+      }
+    }});
+  return html.transform(new Response(response.body,{headers:liveHeaders(response)}));
+}
 
 export default {
   fetch(request, env) {
@@ -15,13 +62,26 @@ export default {
       url.pathname += '/';
       return Response.redirect(url.href,308);
     }
-    const result = env.ASSETS.fetch(request);
-    if (!url.search) return result;
-    const noindex = response => {
+    const lang = /^\/(ja|en)\/(?:[^.]*\/)?$/.exec(url.pathname)?.[1];
+    const isLive = request.method === 'GET' && (lang || url.pathname === '/opportunities.json');
+    let input = request;
+    if (isLive && (request.headers.has('if-none-match') || request.headers.has('if-modified-since'))) {
+      input = new Request(request);
+      input.headers.delete('if-none-match');
+      input.headers.delete('if-modified-since');
+    }
+    const finish = response => {
+      if (!url.search) return response;
       const output = new Response(response.body,response);
       output.headers.set('X-Robots-Tag','noindex, follow');
       return output;
     };
-    return result instanceof Promise ? result.then(noindex) : noindex(result);
+    const transform = response => {
+      const localClock = ['127.0.0.1','localhost'].includes(url.hostname) && env.LOCAL_QA_NOW;
+      const output = isLive ? liveAsset(response,url.pathname,lang,localClock ? Date.parse(localClock) : Date.now()) : response;
+      return output instanceof Promise ? output.then(finish) : finish(output);
+    };
+    const asset = env.ASSETS.fetch(input);
+    return asset instanceof Promise ? asset.then(transform) : transform(asset);
   },
 };

@@ -255,3 +255,15 @@ html[lang="en"] .masthead-residence { width:6.5rem; padding-left:.3rem; }
 .reading-notes li { margin:.4rem 0; overflow-wrap:anywhere; }
 .related-guides { margin-top:1.75rem; border-top:1px solid var(--line); }
 .related-guides h2 { margin-top:1rem; }
+
+.residence-navigation { gap:.35rem .65rem; margin:1rem 0; }
+.residence-navigation strong { flex-basis:100%; font-size:.92rem; }
+.residence-navigation > a { padding:.4rem .7rem; border:1px solid var(--line); border-radius:var(--radius); }
+.residence-navigation > a[aria-current] { background:var(--accent-soft); border-color:var(--accent); }
+[data-residence-memory] { flex-basis:100%; font-size:var(--type-small); color:var(--muted); }
+[data-residence-reset] { margin-inline-start:.5rem; min-height:36px; padding:.2rem .5rem; font-size:inherit; }
+.country-opportunities > h2 { margin-bottom:1rem; }
+.country-deadline { font-size:.92rem; }
+.country-facts { margin:0 0 1rem; }
+.public-data { margin:1rem 0; overflow-wrap:anywhere; }
+.public-data span { color:var(--muted); font-size:var(--type-small); }

@@ -1,0 +1,71 @@
+// A wall clock without an official zone is never parsed as an instant.
+const dayFormatters = new Map();
+const dayBoundaries = new Map();
+export function localDay(at,zone) {
+  if (!dayFormatters.has(zone)) dayFormatters.set(zone,new Intl.DateTimeFormat('sv-SE',{
+    timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',
+  }));
+  return dayFormatters.get(zone).format(at);
+}
+
+export function publicDeadline(row) {
+  const zone = row.deadline_timezone || null;
+  const legacy = row.deadline;
+  const at = zone && !row.deadline_date_only && !row.deadline_date && !row.deadline_local_datetime
+    ? row.deadline_at || legacy || null : null;
+  const local = row.deadline_local_datetime || null;
+  const day = row.deadline_date || (row.deadline_date_only && legacy && zone ? localDay(Date.parse(legacy),zone) : null);
+  return {
+    deadline_at:at, deadline_date:day, deadline_local_datetime:local, deadline_timezone:zone,
+    deadline_time_status:at || local ? 'confirmed' : 'unconfirmed',
+    deadline_timezone_status:zone ? 'confirmed' : 'unconfirmed',
+  };
+}
+
+export function deadlineDay(row) {
+  const d = publicDeadline(row);
+  return d.deadline_date || d.deadline_local_datetime?.slice(0,10) ||
+    (d.deadline_at && localDay(Date.parse(d.deadline_at),d.deadline_timezone));
+}
+
+// Find the first instant after the source's calendar day, including DST transitions.
+// With an unconfirmed zone we can establish only the day has passed everywhere (UTC-12).
+export function deadlineExpiry(row) {
+  const d = publicDeadline(row);
+  const day = d.deadline_date || d.deadline_local_datetime?.slice(0,10);
+  if (!day) {
+    const exact = Date.parse(d.deadline_at);
+    return Number.isFinite(exact) ? exact : Infinity;
+  }
+  const next = Date.parse(day + 'T00:00:00Z') + 86_400_000;
+  if (!d.deadline_timezone) return next + 12 * 3_600_000;
+  const key = d.deadline_timezone + '/' + day;
+  if (dayBoundaries.has(key)) return dayBoundaries.get(key);
+  let low = next - 15 * 3_600_000, high = next + 13 * 3_600_000;
+  while (high - low > 1) {
+    const mid = low + Math.floor((high-low)/2);
+    if (localDay(mid,d.deadline_timezone) <= day) low = mid;
+    else high = mid;
+  }
+  if (dayBoundaries.size >= 256) dayBoundaries.clear();
+  dayBoundaries.set(key,high);
+  return high;
+}
+
+export function deadlineLabel(row,lang,now) {
+  const d = publicDeadline(row);
+  const locale = lang === 'ja' ? 'ja-JP' : 'en-GB';
+  const options = {year:'numeric',month:'short',day:'numeric'};
+  if (d.deadline_at) return new Intl.DateTimeFormat(locale,{...options,timeZone:d.deadline_timezone,
+    hour:'2-digit',minute:'2-digit',...(Number(d.deadline_at.slice(17,19)) ? {second:'2-digit'} : {}),
+    hourCycle:'h23',timeZoneName:'short',
+  }).format(Date.parse(d.deadline_at));
+  if (d.deadline_local_datetime) {
+    return d.deadline_local_datetime.replace('T',' ') + (lang === 'ja' ? '（タイムゾーン未確認）' : ' (time zone unconfirmed)');
+  }
+  if (!d.deadline_date) return '';
+  const today = d.deadline_timezone && localDay(now,d.deadline_timezone) === d.deadline_date;
+  const label = new Intl.DateTimeFormat(locale,{...options,timeZone:'UTC'}).format(Date.parse(d.deadline_date+'T00:00:00Z'));
+  if (lang === 'ja') return label + (today ? '（本日締切・時刻未確認）' : '（時刻未確認）');
+  return label + (today ? ' (closes today; time unconfirmed)' : ' (time unconfirmed)');
+}

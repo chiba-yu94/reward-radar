@@ -70,7 +70,7 @@ class ApiSmokeTest(unittest.TestCase):
         sample = json.loads(request['input'])
         self.assertEqual(sample['organizer_rules'], api_smoke.OFFICIAL)
         self.assertEqual(set(sample['titles']), {'ja', 'en'})
-        self.assertEqual(sample['facts'][1]['value'], '2026-12-25T14:59:00Z')
+        self.assertEqual(sample['facts'][1]['value'], {'local_datetime': '2026-12-25T23:59', 'timezone_status': 'unconfirmed'})
         self.assertEqual(sample['facts'][2]['value']['amount'], 100_000)
         self.assertNotIn('mock-credential', request['input'])
         self.assertNotIn('korezo', request['input'])

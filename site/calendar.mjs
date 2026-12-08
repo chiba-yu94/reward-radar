@@ -1,3 +1,4 @@
+import {deadlineLabel, publicDeadline} from './deadlines.mjs';
 import {date, expired, freshness, timestamp} from './domain.mjs';
 
 const utc = value => new Date(value).toISOString().replace(/[-:]/g,'').replace('.000','');
@@ -19,20 +20,19 @@ function fold(line) {
 }
 
 export function calendarEvent(row, {scope, lang, title, zone, detailUrl, now}) {
-  const at = timestamp(row.deadline);
+  const d = publicDeadline(row);
   const checked = timestamp(row.last_checked_at);
-  if (!zone || !Number.isFinite(at) || expired(row,now) || freshness(row,now).state !== 'fresh') return null;
-  const description = [date(row.deadline,lang,!row.deadline_date_only,zone) + ' (' + zone + ')'];
-  let dates = ['DTSTART:' + utc(at)];
-  if (row.deadline_date_only) {
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US',{
-      timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',
-    }).formatToParts(at).map(({type,value}) => [type,value]));
-    const day = Date.UTC(+parts.year,+parts.month - 1,+parts.day);
-    dates = ['DTSTART;VALUE=DATE:' + utc(day).slice(0,8),
+  if (!zone || !d.deadline_timezone || (!d.deadline_at && !d.deadline_date) ||
+      expired(row,now) || freshness(row,now).state !== 'fresh') return null;
+  const description = [deadlineLabel(d,lang,now) + ' (' + d.deadline_timezone + ')'];
+  let dates;
+  if (d.deadline_date) {
+    const day = Date.parse(d.deadline_date + 'T00:00:00Z');
+    dates = ['DTSTART;VALUE=DATE:' + d.deadline_date.replaceAll('-',''),
       'DTEND;VALUE=DATE:' + utc(day + 86_400_000).slice(0,8)];
-  } else if (zone !== 'Asia/Tokyo') {
-    description.push(date(row.deadline,lang,true,'Asia/Tokyo') + ' (JST)');
+  } else {
+    dates = ['DTSTART:' + utc(timestamp(d.deadline_at))];
+    if (d.deadline_timezone !== 'Asia/Tokyo') description.push(date(d.deadline_at,lang,true,'Asia/Tokyo') + ' (JST)');
   }
   description.push(detailUrl);
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Freebie Trail//Application deadlines//EN',

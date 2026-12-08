@@ -179,12 +179,11 @@ publish(rows, sources, {}, folder / 'published.json', folder / 'operations.sqlit
       assert.ok(detail.includes(notice));
       assert.ok(detail.includes('href="https://note.com/info/n/n3cd095e43966"'));
       assert.ok(detail.includes('hreflang="' + alternate + '" href="' + canon + '/' + alternate + '/' + timeePath + '"'));
-      assert.ok(detail.includes('datetime="2026-12-25T14:59:00Z"'));
-      assert.match(read(base + timeePath + 'deadline.ics'),/DTSTART:20261225T145900Z/);
-      assert.match(read(base + timeePath + 'deadline.ics'),/UID:quests-timee-note-work-contest-2026@freebietrail\.com/);
-      assert.ok(read('_redirects').includes('/' + base + 'quests/' + timee.id + '/deadline.ics /' + base + timeePath + 'deadline.ics 301'));
+      assert.ok(detail.includes('datetime="2026-12-25T23:59"'));
+      assert.equal(exists(base + timeePath + 'deadline.ics'),false);
+      assert.ok(read('_redirects').includes('/' + base + 'quests/' + timee.id + '/deadline.ics /' + base + timeePath + ' 301'));
       assert.ok(feed.includes('<guid isPermaLink="false">urn:freebietrail:' + lang + ':quests/' + timee.id + '</guid>'));
-      assert.match(detail,/23:59 (JST|GMT\+9)/);
+      assert.match(detail,/23:59(?:（タイムゾーン未確認）| \(time zone unconfirmed\))/);
       assert.ok(detail.includes('#あの日の仕事をきっかけに'));
       assert.match(detail,/Amazon\.co\.jp/);
       assert.ok(read('sitemap.xml').includes('<loc>' + canon + '/' + base + timeePath + '</loc>'));
@@ -196,7 +195,7 @@ publish(rows, sources, {}, folder / 'published.json', folder / 'operations.sqlit
     // A review close to the deadline keeps the test focused on expiration.
     timee.last_checked_at = '2026-12-24T12:00:00Z';
     writeFileSync(join(folder,'data/editorial.json'),JSON.stringify(content));
-    const timeeCutoff = Date.parse('2026-12-25T14:59:00Z');
+    const timeeCutoff = Date.parse('2026-12-26T12:00:00Z');
     build(timeeCutoff - 1);
     assert.ok(exists('ja/' + timeePath + 'index.html'));
     assert.ok(exists('en/' + timeePath + 'index.html'));
@@ -221,7 +220,7 @@ publish(rows, sources, {}, folder / 'published.json', folder / 'operations.sqlit
       assert.ok(read('_redirects').includes('/' + lang + '/quests/' + newQuest.id + '/ /' + lang + '/' + path + ' 301'));
     }
 
-    const timedCutoff = Date.parse('2027-02-28T14:59:00Z');
+    const timedCutoff = Date.parse('2027-03-01T12:00:00Z');
     // Recheck in the fixture so the deadline, independent of review freshness, controls removal.
     newQuest.last_checked_at = '2027-02-27T00:00:00Z';
     writeFileSync(join(folder,'data/editorial.json'),JSON.stringify(content));

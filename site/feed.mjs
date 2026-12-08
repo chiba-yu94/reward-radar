@@ -1,4 +1,5 @@
-import {date, timestamp} from './domain.mjs';
+import {timestamp} from './domain.mjs';
+import {deadlineLabel as formatDeadline} from './deadlines.mjs';
 import {languages} from './locales.mjs';
 
 export const feedType = 'application/rss+xml';
@@ -41,22 +42,21 @@ export function renderFeed({lang, origin, now, rows, quests, dates, copy, deadli
     ...rows.filter(row => row.category !== 'affiliate' && row.affiliate_approval_status === 'none' && !row.affiliate_url)
       .map(row => ({
         key:'opportunities/' + row.id,row,title:row['title_' + lang],
-        eligibility:row['eligibility_' + lang],steps:row.entry?.steps?.[lang],zone:row.deadline_timezone || 'UTC',
+        eligibility:row['eligibility_' + lang],steps:row.entry?.steps?.[lang],
       })),
     ...quests.filter(entry => entry.locales.includes(lang)).map(row => ({
       key:'quests/' + row.id,row,title:row.copy[lang].title,
-      eligibility:row.copy[lang].eligibility,steps:row.copy[lang].task,zone:row.deadline_timezone || 'Asia/Tokyo',
+      eligibility:row.copy[lang].eligibility,steps:row.copy[lang].task,
     })),
   ];
   const items = entries.map(entry => ({...entry,published:dates.get(lang + '/' + entry.key)}))
     .filter(({published}) => Number.isFinite(published) && published <= now && published >= now - maxAge)
     .sort((a,b) => b.published - a.published || a.key.localeCompare(b.key))
-    .slice(0,maxItems).map(({key,row,title,eligibility,steps,zone,published}) => {
+    .slice(0,maxItems).map(({key,row,title,eligibility,steps,published}) => {
       const link = `${origin}/${lang}/opportunities/${row.id}/`;
       const description = [summary(eligibility,145),summary(steps,135)];
-      if (row.deadline) {
-        description.push(deadlineLabel + ' · ' + date(row.deadline,lang,!row.deadline_date_only,zone));
-      }
+      const deadline = formatDeadline(row,lang,now);
+      if (deadline) description.push(deadlineLabel + ' · ' + deadline);
       // RSS readers may interpret the description as HTML after decoding XML.
       return `<item><title>${xml(title)}</title><link>${xml(link)}</link>
 <guid isPermaLink="false">${xml('urn:freebietrail:' + lang + ':' + key)}</guid>

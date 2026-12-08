@@ -54,7 +54,7 @@ try {
       assert.equal(await page.locator('[name=q]').inputValue(),homeQuery);
       assert.deepEqual(await page.locator('[data-record]:visible').evaluateAll(items=>items.map(x=>x.dataset.record)),[hasFreecash ? 'freecash' : 'prolific']);
       const editorial = await page.locator('[data-editorial]').evaluateAll(cards => cards.map(card => JSON.parse(card.dataset.editorial)));
-      const searchable = [...records.filter(row => row.category !== 'affiliate' || !row.commission),...editorial];
+      const searchable = [...records.filter(row => row.listing_type !== 'editorial' && (row.category !== 'affiliate' || !row.commission)),...editorial];
       const cases=lang==='ja'?['懸賞','お米','米','Freecash','SNS不要','タスク報酬']:['sweepstakes','rice','United States','Freecash','no social media'];
       for(const q of cases) {
         await page.locator('[name=q]').fill(q);

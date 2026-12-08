@@ -1,3 +1,4 @@
+import {deadlineLabel} from './deadlines.mjs';
 import {expiration, freshness, timestamp} from './domain.mjs';
 
 export const dateCopy = {
@@ -8,6 +9,9 @@ export const dateCopy = {
 // The initial HTML and cached pages use the same state and elapsed-time rules.
 export function updateDates(root, now, lang) {
   const t = dateCopy[lang] || dateCopy.en;
+  for (const time of root.querySelectorAll('[data-deadline-date]')) {
+    time.textContent = deadlineLabel({deadline_date:time.dataset.deadlineDate,deadline_timezone:time.dataset.deadlineZone},lang,now);
+  }
   for (const element of root.querySelectorAll('[data-last-checked]')) {
     const status = freshness({last_checked_at:element.dataset.lastChecked}, now);
     if (element.hasAttribute('data-age')) element.textContent = status.days === null ? '' : t.age(status.days);
@@ -44,7 +48,7 @@ export function updateDates(root, now, lang) {
   const ended = root.querySelector('[data-ended]');
   if (ended) {
     const action = root.querySelector('.entry-action[data-expiring]');
-    const isEnded = action && expiration({deadline:action.dataset.expiring}) <= now;
+    const isEnded = timestamp(ended.dataset.closedAt || action?.dataset.expiring) <= now;
     ended.hidden = !isEnded;
     ended.textContent = isEnded ? t.ended : '';
   }
