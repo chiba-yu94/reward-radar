@@ -1,4 +1,4 @@
-import {deadlineLabel} from './deadlines.mjs';
+import {deadlineLabel, japanDaysLeft} from './deadlines.mjs';
 import {expiration, freshness, timestamp} from './domain.mjs';
 
 export const dateCopy = {
@@ -9,6 +9,14 @@ export const dateCopy = {
 // The initial HTML and cached pages use the same state and elapsed-time rules.
 export function updateDates(root, now, lang) {
   const t = dateCopy[lang] || dateCopy.en;
+  for (const remaining of root.querySelectorAll('[data-remaining-day]')) {
+    const {remainingDay, remainingZone, remainingAt} = remaining.dataset;
+    const spec = remainingAt ? {deadline_at:remainingAt, deadline_timezone:remainingZone}
+      : {deadline_date:remainingDay, deadline_calendar_timezone:remainingZone};
+    const label = japanDaysLeft(spec, now);
+    remaining.textContent = label;
+    remaining.hidden = !label;
+  }
   for (const time of root.querySelectorAll('[data-deadline-date]')) {
     time.textContent = deadlineLabel({deadline_date:time.dataset.deadlineDate,deadline_calendar_timezone:time.dataset.deadlineZone},lang,now);
   }

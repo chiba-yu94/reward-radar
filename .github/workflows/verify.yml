@@ -54,6 +54,7 @@ jobs:
           trap stop_dev EXIT
           start_dev
           node site/smoke.mjs
+          node tests/japan-browser.mjs
           node tests/country-browser.mjs
           node tests/review-browser.mjs
           npm run test:seo

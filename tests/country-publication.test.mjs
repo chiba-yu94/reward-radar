@@ -69,7 +69,8 @@ publish(rows, sources, {}, Path('var/published.json'), Path('var/operations.sqli
         for (const key of ['included','excluded']) assert.deepEqual(region[key],c.rule[key] || []);
         assert.ok(card.includes(c.text[lang]));
         assert.ok(card.includes('href="' + record.official_url + '"'));
-        assert.ok(read(lang + '/opportunities/' + c.id + '/index.html').includes(c.text[lang]));
+        const detailTerm = lang === 'ja' && country === 'JP' ? '島根県限定' : c.text[lang];
+        assert.ok(read(lang + '/opportunities/' + c.id + '/index.html').includes(detailTerm));
         if (country === 'US') {
           assert.equal(region.territories,'unconfirmed');
           assert.ok(card.includes(lang === 'ja' ? '米領土：条件未確認' : 'US territories: Conditions unconfirmed'));

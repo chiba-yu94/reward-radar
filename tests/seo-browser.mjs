@@ -31,7 +31,6 @@ try {
     assert.ok(!expired(row,now) && paths.has(`/${lang}/opportunities/${row.id}/`),row.id);
   }
   const unique = {title:new Set(),description:new Set(),h1:new Set()};
-  const localizedLinks = new Map();
   const links = new Set();
   const outbound = new Set();
   const schema = {site:0, breadcrumbs:0};
@@ -58,6 +57,7 @@ try {
       alternates:Array.from(document.querySelectorAll('link[rel=alternate][hreflang]')).map(x=>[x.hreflang,x.href]),
       local:Array.from(document.links).filter(a=>a.origin===location.origin).map(a=>[a.pathname,a.search,!!a.closest('[data-archive], [data-closed-example]')]),
       categories:Array.from(document.querySelectorAll('.detail .breadcrumbs li:nth-child(2) a'), a=>a.pathname),
+      japanDetail:!!document.querySelector('.giveaway-detail'),
       directory:Array.from(document.querySelectorAll('.detail > p > a.text-link:not(.genre-return)'), a=>a.pathname),
       related:Array.from(document.querySelectorAll('[aria-labelledby="related-listings"] li'), li=>
         [li.querySelector('a').pathname, li.dataset.expiring, li.dataset.affiliateExpires || '']),
@@ -84,6 +84,10 @@ try {
     assert.deepEqual(info.alternates,entry.alternates);
     for (const [,alt] of info.alternates) {
       const alternate = entries.find(x => x.url === alt);
+      if (alt === canonical + '/') {
+        assert.equal((await get('/')).status(),200);
+        continue;
+      }
       assert.ok(alternate,alt);
       assert.deepEqual(alternate.alternates,info.alternates);
     }
@@ -102,7 +106,7 @@ try {
       const category = row.commission ? 'affiliates' : row.category === 'sweepstakes' ? 'sweepstakes' :
         row.certainty === 'guaranteed' ? 'guaranteed' : 'rewards';
       assert.deepEqual(info.categories,[`/${lang}/${category}/`],path);
-      assert.deepEqual(info.directory,[`/${lang}/opportunities/`],path);
+      assert.deepEqual(info.directory,[info.japanDetail ? '/ja/sweepstakes/' : `/${lang}/opportunities/`],path);
       assert.equal(info.relatedSection,info.related.length > 0,path);
       assert.ok(info.related.length <= 3,path);
       const seen = new Set([path]);
@@ -116,7 +120,7 @@ try {
         assert.equal(affiliateEnd,candidate.affiliate_url ? candidate.affiliate_expires_at : '',href);
       }
     }
-    if (path === `/${lang}/sweepstakes/`) {
+    if (path === '/en/sweepstakes/') {
       assert.ok(info.guideHeading,path);
       const expected = records.filter(row => row.category === 'sweepstakes' && row.required_expense.kind === 'free' &&
         row.application?.sns_required === false && row.application.web_only === true && !expired(row,now));
@@ -127,8 +131,7 @@ try {
         assert.equal(end,Number.isFinite(expiration(row)) ? new Date(expiration(row)).toISOString() : '',href);
       }
     }
-    if (path === `/${lang}/`) assert.equal(info.guideShortcut,`/${lang}/sweepstakes/#no-sns-giveaways`);
-    if (details.has(id) || path === `/${lang}/sweepstakes/`) localizedLinks.set(path,[...info.related,...info.guide].map(([href]) => href.slice(3)));
+    if (path === '/en/') assert.equal(info.guideShortcut,`/${lang}/sweepstakes/#no-sns-giveaways`);
     for (const [href, search, archived] of info.local) {
       const linkedId = /^\/(?:ja|en)\/opportunities\/([^/]+)\/$/.exec(href)?.[1];
       assert.doesNotMatch(href,/^\/(ja|en)\/quests\//);
@@ -137,10 +140,6 @@ try {
       links.add(href + search);
     }
     for (const link of info.outbound) outbound.add(link);
-  }
-  for (const [path, targets] of localizedLinks) {
-    const other = path.startsWith('/ja/') ? '/en' : '/ja';
-    assert.deepEqual(targets,localizedLinks.get(other + path.slice(3)),path);
   }
   for (const path of links) await get(path);
   for (const lang of ['ja','en']) {

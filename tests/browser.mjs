@@ -77,70 +77,81 @@ import assert from 'node:assert/strict';
         await page.locator('[name=q]').fill('Prolific');
       }
       await page.locator('[data-record="prolific"] h3 a').click();
-      await page.locator('header .language').click();
-      assert.match(page.url(),lang==='ja'?/\/en\/opportunities\/prolific\/$/:/\/ja\/opportunities\/prolific\/$/);
-      await page.goto(`${base}/${lang}/sweepstakes/`);
-      const sweepCountry = page.locator('header .header-inner > select[form=filters][name=country]');
-      const sweepGuide = page.locator('[data-unfiltered-guide]');
-      await page.locator('#filters[aria-busy=false]').waitFor({state:'visible'});
-      assert.equal(await page.locator('#filters [name=country]').count(),0);
-      assert.equal(await sweepCountry.evaluate(el => el.form?.id),'filters');
-      assert.equal(await sweepCountry.isEnabled(),true);
-      const residenceText = () => sweepCountry.evaluate(el => el.selectedOptions[0].text);
-      assert.equal(await residenceText(),lang === 'ja' ? '居住国' : 'Residence');
-      const checkHeader = async viewportWidth => {
-        const boxes = await Promise.all(['.header-inner .brand','.header-inner .language','.header-inner .masthead-residence']
-          .map(selector => page.locator('header ' + selector).boundingBox()));
-        for (const box of boxes) assert.ok(box.x >= 0 && box.x + box.width <= viewportWidth + 1);
-        for (const box of boxes) assert.ok(Math.abs(box.y + box.height / 2 - boxes[0].y - boxes[0].height / 2) < 3);
-        assert.ok(boxes[1].x + boxes[1].width <= boxes[2].x + 1);
-        assert.ok(await sweepCountry.evaluate(el => {
-          const css = getComputedStyle(el);
-          const canvas = document.createElement('canvas');
-          const context = canvas.getContext('2d');
-          context.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
-          const room = el.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
-          return context.measureText(el.selectedOptions[0].text).width <= room;
-        }),`${lang} residence label fits ${viewportWidth}px`);
-        assert.ok(await page.locator('header .header-inner .brand span')
-          .evaluate(el => el.scrollWidth <= el.clientWidth + 1),`${lang} brand fits ${viewportWidth}px`);
-      };
-      await checkHeader(width);
-      if (width === 375) {
-        await page.setViewportSize({width:320,height:850});
-        await checkHeader(320);
-        await page.setViewportSize({width,height:850});
-      }
-      assert.equal(await sweepGuide.isVisible(),true);
-      await sweepCountry.selectOption('JP');
-      assert.equal(new URL(page.url()).searchParams.get('country'),'JP');
-      assert.equal(await residenceText(),lang === 'ja' ? '日本' : 'Japan');
-      assert.equal(await sweepGuide.isVisible(),false);
-      assert.ok((await page.locator('[data-record]:visible').evaluateAll(items=>items.map(x=>x.dataset.record))).every(id=>{
-        const row=data.records.find(x=>x.id===id);
-        return row.eligibility_verified && (row.eligible_countries==='worldwide' || row.eligible_countries?.includes('JP'));
-      }));
-      await page.reload();
-      await page.locator('#filters[aria-busy=false]').waitFor({state:'visible'});
-      assert.equal(await sweepCountry.inputValue(),'JP');
-      assert.equal(await sweepGuide.isVisible(),false);
-      await page.locator('button[type=reset]').click();
-      await page.waitForFunction(() => !new URL(location.href).searchParams.has('country'));
-      assert.equal(await sweepGuide.isVisible(),true);
-      const snsFree = page.locator('[name=noSns]');
-      if (await snsFree.count()) {
-        const records = data.records.filter(row => row.category === 'sweepstakes' &&
-          (!row.deadline || Date.parse(row.deadline) > Date.parse(data.generated_at)) && row.application?.sns_required === false);
-        const visibleIds = () => page.locator('[data-record]:visible')
-          .evaluateAll(items => items.map(item => item.dataset.record).sort());
-        const sweepstakesOptions = page.locator('.filter-options summary');
-        if (await sweepstakesOptions.count()) await sweepstakesOptions.click();
-        await snsFree.check();
-        assert.deepEqual(await visibleIds(),records.map(row => row.id).sort());
-        await page.locator('[name=webOnly]').check();
-        await page.locator('[name=easyApply]').check();
-        assert.deepEqual(await visibleIds(),records.filter(row => row.application.web_only === true &&
-          row.application.difficulty === 'easy').map(row => row.id).sort());
+      if (lang === 'ja') {
+        assert.equal(await page.locator('header .language').count(),0);
+        await page.goto(base + '/ja/sweepstakes/');
+        await page.locator('#filters[aria-busy=false]').waitFor();
+        assert.equal(await page.locator('[name=country]').count(),0);
+        await page.locator('[name=q]').fill('xyzzy-never-matches');
+        assert.equal(await page.locator('[data-empty]').isVisible(),true);
+        await page.locator('button[type=reset]').click();
+        await page.locator('[data-record]:visible').first().waitFor();
+      } else {
+        await page.locator('header .language').click();
+        assert.match(page.url(),lang==='ja'?/\/en\/opportunities\/prolific\/$/:/\/ja\/opportunities\/prolific\/$/);
+        await page.goto(`${base}/${lang}/sweepstakes/`);
+        const sweepCountry = page.locator('header .header-inner > select[form=filters][name=country]');
+        const sweepGuide = page.locator('[data-unfiltered-guide]');
+        await page.locator('#filters[aria-busy=false]').waitFor({state:'visible'});
+        assert.equal(await page.locator('#filters [name=country]').count(),0);
+        assert.equal(await sweepCountry.evaluate(el => el.form?.id),'filters');
+        assert.equal(await sweepCountry.isEnabled(),true);
+        const residenceText = () => sweepCountry.evaluate(el => el.selectedOptions[0].text);
+        assert.equal(await residenceText(),lang === 'ja' ? '居住国' : 'Residence');
+        const checkHeader = async viewportWidth => {
+          const boxes = await Promise.all(['.header-inner .brand','.header-inner .language','.header-inner .masthead-residence']
+            .map(selector => page.locator('header ' + selector).boundingBox()));
+          for (const box of boxes) assert.ok(box.x >= 0 && box.x + box.width <= viewportWidth + 1);
+          for (const box of boxes) assert.ok(Math.abs(box.y + box.height / 2 - boxes[0].y - boxes[0].height / 2) < 3);
+          assert.ok(boxes[1].x + boxes[1].width <= boxes[2].x + 1);
+          assert.ok(await sweepCountry.evaluate(el => {
+            const css = getComputedStyle(el);
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            context.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+            const room = el.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+            return context.measureText(el.selectedOptions[0].text).width <= room;
+          }),`${lang} residence label fits ${viewportWidth}px`);
+          assert.ok(await page.locator('header .header-inner .brand span')
+            .evaluate(el => el.scrollWidth <= el.clientWidth + 1),`${lang} brand fits ${viewportWidth}px`);
+        };
+        await checkHeader(width);
+        if (width === 375) {
+          await page.setViewportSize({width:320,height:850});
+          await checkHeader(320);
+          await page.setViewportSize({width,height:850});
+        }
+        assert.equal(await sweepGuide.isVisible(),true);
+        await sweepCountry.selectOption('JP');
+        assert.equal(new URL(page.url()).searchParams.get('country'),'JP');
+        assert.equal(await residenceText(),lang === 'ja' ? '日本' : 'Japan');
+        assert.equal(await sweepGuide.isVisible(),false);
+        assert.ok((await page.locator('[data-record]:visible').evaluateAll(items=>items.map(x=>x.dataset.record))).every(id=>{
+          const row=data.records.find(x=>x.id===id);
+          return row.eligibility_verified && (row.eligible_countries==='worldwide' || row.eligible_countries?.includes('JP'));
+        }));
+        await page.reload();
+        await page.locator('#filters[aria-busy=false]').waitFor({state:'visible'});
+        assert.equal(await sweepCountry.inputValue(),'JP');
+        assert.equal(await sweepGuide.isVisible(),false);
+        await page.locator('button[type=reset]').click();
+        await page.waitForFunction(() => !new URL(location.href).searchParams.has('country'));
+        assert.equal(await sweepGuide.isVisible(),true);
+        const snsFree = page.locator('[name=noSns]');
+        if (await snsFree.count()) {
+          const records = data.records.filter(row => row.category === 'sweepstakes' &&
+            (!row.deadline || Date.parse(row.deadline) > Date.parse(data.generated_at)) && row.application?.sns_required === false);
+          const visibleIds = () => page.locator('[data-record]:visible')
+            .evaluateAll(items => items.map(item => item.dataset.record).sort());
+          const sweepstakesOptions = page.locator('.filter-options summary');
+          if (await sweepstakesOptions.count()) await sweepstakesOptions.click();
+          await snsFree.check();
+          assert.deepEqual(await visibleIds(),records.map(row => row.id).sort());
+          await page.locator('[name=webOnly]').check();
+          await page.locator('[name=easyApply]').check();
+          assert.deepEqual(await visibleIds(),records.filter(row => row.application.web_only === true &&
+            row.application.difficulty === 'easy').map(row => row.id).sort());
+        }
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
       assert.deepEqual(errors,[]);
@@ -163,7 +174,7 @@ import assert from 'node:assert/strict';
       await sendTouch('touchEnd');
     };
     const home = base + '/ja/';
-    const recent = home + 'recent/';
+    const recent = home + 'sweepstakes/';
     await app.goto(home);
     assert.equal(await toolbar.isVisible(),false);
     await sendTouch('touchStart',35,115);
@@ -177,7 +188,7 @@ import assert from 'node:assert/strict';
     assert.equal(Math.round(bar.y + bar.height),720,'history toolbar touches the bottom edge');
     assert.equal(await back.isDisabled(),true);
     assert.equal(await forward.isDisabled(),true);
-    await app.locator('.home-shortcuts a[href="/ja/recent/"]').click();
+    await app.locator('main a[href="/ja/sweepstakes/"]:visible').first().click();
     await app.waitForURL(recent);
     await Promise.all([app.waitForURL(home),back.click()]);
     await Promise.all([app.waitForURL(recent),forward.click()]);

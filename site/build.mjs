@@ -1,10 +1,11 @@
 import {readFile, mkdir, writeFile, copyFile, rm, cp, readdir, mkdtemp} from 'node:fs/promises';
 import {resolve, relative} from 'node:path';
 import {copy, email, languages, verifyLocales} from './locales.mjs';
-import {date, expiration, expired, money, ordered, stale, freshness, verifiedJapanGiveaway} from './domain.mjs';
+import {byClosingDay, date, expiration, expired, money, ordered, stale, freshness, verifiedJapanGiveaway} from './domain.mjs';
 
 import {dateCopy} from './status.mjs';
-import {publicDeadline, deadlineLabel} from './deadlines.mjs';
+import {publicDeadline, deadlineLabel, deadlineDay, japanDeadlineLabel, japanDaysLeft} from './deadlines.mjs';
+import {isJapanGiveaway, japanExceptions, matchesResidence} from './conditions.mjs';
 import {validatePublic} from './quality.mjs';
 import {catalogRecord, catalogVersion} from './catalog.mjs';
 import {countryCodes, countryNavigation, countryPage, dataLink, detailConditions, eligibilityFacts, organizerLink, organizerPage, reviewHub} from './countries.mjs';
@@ -225,7 +226,11 @@ function layout(lang, page, title, description, content, indexable, mastheadCont
   const hasTranslation = locales.includes(other);
   const switcher = `<a class="language" aria-label="${e(hasTranslation ? t.switchLanguage : t.otherHome)}" href="${url(other, hasTranslation ? page : '')}" lang="${other}"${hasTranslation ? ` hreflang="${other}"` : ''}>${t.otherLanguage}</a>`;
   const links = keys => keys.map(key => `<a href="${url(lang, key)}"${key === page ? ' aria-current="page"' : ''}>${e(key === 'opportunities' ? t.allListings : key === 'sweepstakes' && lang === 'en' ? 'Giveaways' : key === 'international' && lang === 'en' ? 'International' : t.pages[key][0])}</a>`).join('');
-  const mainNav = guideLocales.includes(lang) ? [...primary,'guides'] : primary;
+  const mainNav = lang === 'ja'
+    ? `<a href="/ja/sweepstakes/"${page === 'sweepstakes' ? ' aria-current="page"' : ''}>懸賞一覧</a><a href="/ja/recent/"${page === 'recent' ? ' aria-current="page"' : ''}>新着</a>${organizerLink('ja')}`
+    : links(guideLocales.includes(lang) ? [...primary,'guides'] : primary);
+  const showReview = page === 'opportunities' || countryCodes.includes(page.toUpperCase()) ||
+    (lang === 'ja' && (page === '' || page === 'sweepstakes'));
   const name = e(t.copyright);
   const fullTitle = e(page ? title + ' | ' + t.copyright : t.copyright + ' · ' + title);
   if (indexable) maps.push({path:current, page, locales});
@@ -244,11 +249,11 @@ ${alternates(page,locales).map(([locale,href]) => `<link rel="alternate" hreflan
 <meta property="og:image" content="${origin.origin}/assets/social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 ${iconLinks}<link rel="stylesheet" href="/assets/style.css">
 <script type="module" src="/assets/client.mjs"></script>
-${page === 'opportunities' || countryCodes.includes(page.toUpperCase()) ? '<script type="module" src="/assets/review.mjs"></script>' : ''}
+${showReview ? '<script type="module" src="/assets/review.mjs"></script>' : ''}
 ${consent ? '<script type="module" src="/assets/analytics.mjs"></script>' : ''}</head>
 <body><a class="skip" href="#main">${t.skip}</a><header class="masthead"><div class="wrap header-inner${mastheadControl ? ' header-inner--residence' : ''}">
-<a href="${url(lang)}" class="brand">${brand(t.copyright)}</a>${switcher}${mastheadControl}
-<nav class="desktop-nav" aria-label="${e(t.navigation)}">${links(mainNav)}</nav><details class="site-menu"><summary>${t.menu}</summary><nav aria-label="${e(t.navigation)}">${links(mainNav)}</nav></details></div></header>
+<a href="${url(lang)}" class="brand">${brand(t.copyright)}</a>${lang === 'en' ? switcher : ''}${mastheadControl}
+<nav class="desktop-nav" aria-label="${e(t.navigation)}">${mainNav}</nav><details class="site-menu"><summary>${t.menu}</summary><nav aria-label="${e(t.navigation)}">${mainNav}</nav></details></div></header>
 ${consent?.panel || ''}
 <main id="main" class="wrap"${page === '' ? ' itemscope itemtype="https://schema.org/WebSite"' : ''}>
 ${page === '' ? `<meta itemprop="name" content="${name}"><meta itemprop="url" content="${origin.origin}${current}"><meta itemprop="inLanguage" content="${lang}">
@@ -257,6 +262,7 @@ ${content}</main>
 <footer><div class="wrap foot-inner"><a href="${url(lang)}" class="brand">${brand(t.copyright)}</a>${organizerContact}
 <nav aria-label="${e(t.footerNavigation)}">${organizerLink(lang)}${links(['contact','privacy','disclosure'])}</nav>
 <details class="footer-more"><summary>${e(t.footerMore)}</summary><nav aria-label="${e(t.footerMore)}">${links([...(guideLocales.includes(lang) ? ['guides'] : []),'guaranteed',...(legacyAffiliates ? ['affiliates'] : []),'ranking','about'])}${switcher}</nav></details>
+${lang === 'ja' ? homeScreenHelp(t) : ''}
 ${consent?.settings || ''}<p class="muted">© ${t.copyright}</p></div></footer>
 <div class="history-controls" data-history-controls hidden><div class="wrap" role="group" aria-label="${e(t.pageHistory.label)}">
 <button type="button" aria-label="${e(t.pageHistory.back)}" title="${e(t.pageHistory.back)}">◀</button>
@@ -338,7 +344,42 @@ function personalFields(values, lang) {
     : t.noPersonal);
 }
 
+function japanDraw(row, lang) {
+  const record = catalogById.get(row.id);
+  return lang === 'ja' && row.category === 'sweepstakes' && record &&
+    matchesResidence(record.eligibility_conditions, 'JP') ? record : null;
+}
+
+function japanDeadline(row, detailPage = false) {
+  const day = deadlineDay(row);
+  if (!day) return row.availability === 'ongoing' ? '随時受付' : '公式ページをご確認ください';
+  const d = publicDeadline(row);
+  const local = detailPage && d.deadline_local_datetime;
+  const value = d.deadline_at || local || day;
+  const label = japanDeadlineLabel(row) + (local ? ' ' + local.slice(11) : '');
+  const days = japanDaysLeft(row,now);
+  const zone = d.deadline_calendar_timezone || d.deadline_timezone || 'Asia/Tokyo';
+  let precision = '';
+  if (detailPage && !d.deadline_at) {
+    precision = local ? '公式記載の時刻です。タイムゾーンは未確認です。' : '公式要項で確認できたのは日付までです。';
+  }
+  return `<time datetime="${e(value)}">${e(label)}</time> <span class="days-left" data-remaining-day="${e(day)}" data-remaining-zone="${e(zone)}"${d.deadline_at ? ` data-remaining-at="${e(d.deadline_at)}"` : ''}${days ? '' : ' hidden'}>${e(days)}</span>${precision ? `<small class="deadline-precision">${e(precision)}</small>` : ''}`;
+}
+
+function japanCard(row, initiallyHidden) {
+  const info = row.giveaway_ja;
+  const exceptions = japanExceptions(row);
+  const link = detail('ja', row);
+  return `<article class="card giveaway-card" data-record="${e(row.id)}" ${listingExpiry(row)}${initiallyHidden ? ' hidden' : ''}${analytics ? ` data-analytics-entry="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
+<h3><a href="${link}">${e(row.title_ja)}</a></h3><p class="card-summary">${e(info?.prize || row.description_ja)}</p>
+${fields([['当選人数', info?.winners && e(info.winners)], ['締切', japanDeadline(row)]])}
+${exceptions.length ? `<ul class="entry-exceptions" aria-label="応募前に確認する条件">${exceptions.map(item => `<li>${e(item)}</li>`).join('')}</ul>` : ''}
+<div class="card-footer"><a class="text-link" href="${link}" aria-label="${e(row.title_ja + 'の詳細を見る')}">詳細を見る <span aria-hidden="true">→</span></a></div></article>`;
+}
+
 function card(row, lang, guideSource = '', initiallyHidden = false) {
+  const jp = !guideSource && japanDraw(row,lang);
+  if (jp) return japanCard(jp, initiallyHidden);
   const affiliate = sponsoredLink(row);
   if (affiliate && !guideSource && !row.commission) return sponsoredServiceCard(row,lang);
   const t = copy[lang];
@@ -420,8 +461,26 @@ ${options('sns',browse.sns,{false:browse.optional,true:browse.required})}
 ${options('ai',browse.ai,{allowed:browse.allowed,required:browse.required,prohibited:browse.prohibited})}
 <label>${e(browse.deadline)}<input type="date" name="by"></label></div>` : ''}</div><button type="button" data-show-results>${t.showResults} <span data-result-count>${count}</span></button></details>
 <div class="active-filters sr-only" hidden><span>${t.activeFilters}</span><ul></ul></div></fieldset></form>
-<details class="home-screen-help"><summary>${e(t.addToHome)}</summary><p>${e(t.addToHomeSafari)}</p></details>
+${lang === 'en' ? homeScreenHelp(t) : ''}
 <noscript><p class="notice">${t.javascript}</p></noscript><p class="notice" data-filter-error hidden>${t.failure}</p>`;
+}
+
+function homeScreenHelp(t) {
+  return `<details class="home-screen-help"><summary>${e(t.addToHome)}</summary><p>${e(t.addToHomeSafari)}</p></details>`;
+}
+
+// The static list is the initial and fallback view. Search enhances these same records.
+function japanDirectory(available) {
+  return `<form class="filter japan-filter" id="filters" role="search" aria-label="懸賞を絞り込む" aria-busy="true" data-japan-filter hidden><fieldset disabled>
+<div class="search-row search-row--no-residence"><label class="search">賞品名・主催者名<input type="search" name="q" placeholder="例：食品" maxlength="150"></label>
+<label>並び順<select name="sort"><option value="">締切順</option><option value="newest">新着順</option></select></label></div>
+<div class="filter-toolbar"><div class="quick-filters"><label class="filter-chip"><input type="checkbox" name="closingSoon" value="yes"><span>7日以内に締切</span></label>
+<label class="filter-chip" id="no-sns-giveaways"><input type="checkbox" name="noSns" value="yes"><span>SNS不要</span></label></div><button type="reset" disabled>条件をクリア</button></div>
+<p class="result-status" role="status" aria-live="polite" aria-atomic="true"><span id="result-count">${available.length}</span>件</p>
+<div class="active-filters sr-only" hidden><span>選択中の条件</span><ul></ul></div></fieldset></form>
+<p class="notice" data-filter-error hidden>検索を読み込めませんでした。下の一覧から選べます。</p>
+<p class="notice" data-empty${available.length ? ' hidden' : ''}>${available.length ? '条件に合う懸賞がありません。' : '現在、受付中の懸賞はありません。'}</p>
+<section class="cards" aria-labelledby="listing-results"><h2 class="sr-only" id="listing-results" tabindex="-1">懸賞の検索結果</h2>${available.map(row => card(row,'ja')).join('')}</section>`;
 }
 
 function directory(lang, available, sweepstakes, merged = false) {
@@ -577,7 +636,41 @@ function relatedGuides(lang, row) {
 <ul class="source-links">${links.map(link => `<li>${link}</li>`).join('')}</ul></section>` : '';
 }
 
+function japanDetail(row, calendar) {
+  const t = copy.ja;
+  const info = row.giveaway_ja;
+  const rules = [...japanExceptions(row), ...(info?.rules || [])];
+  if (!info && row.eligibility_ja) rules.push(row.eligibility_ja);
+  const steps = info?.steps || [row.entry.steps?.ja].filter(Boolean);
+  const notes = info?.cautions || [];
+  const sources = [...new Set([row.source_url,...row.supporting_urls,row.application?.source_url].filter(Boolean))];
+  const items = lines => lines.map(line => `<li>${e(line)}</li>`).join('');
+  const related = relatedListings(row).filter(candidate => isJapanGiveaway(catalogById.get(candidate.id)));
+  const delivery = info ? info.fulfillment : row.reward_conditions.ja;
+  return `<article class="article detail giveaway-detail"${analytics ? ` data-analytics-opportunity="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
+${breadcrumbs('ja','sweepstakes',row.title_ja)}
+<header class="detail-heading"><h1>${e(row.title_ja)}</h1><p class="provider">主催 · ${e(row.provider)}</p></header>
+${freshnessNotice(row,'ja')}<p class="notice" data-ended data-closed-at="${e(expiryValue(row))}" hidden></p>
+<section class="detail-overview" aria-label="賞品と締切">${fields([
+    ['賞品内容',e(info?.prize || row.description_ja)],
+    ['当選人数',info?.winners && e(info.winners)],
+    ['応募締切',japanDeadline(row,true)],
+  ])}${calendar}</section>
+<div class="entry-action" data-expiring="${e(expiryValue(row))}"><div class="actions">${external(row.official_url,'公式の応募先を開く','application_click',row.title_ja)}</div></div>
+${steps.length ? `<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">応募方法</h2><ol>${items(steps)}</ol></section>` : ''}
+${rules.length ? `<section class="entry-rules"><h2>応募条件</h2><ul>${items(rules)}</ul></section>` : ''}
+${notes.length ? `<aside class="entry-cautions" aria-labelledby="entry-cautions"><h2 id="entry-cautions">応募前の注意点</h2><ul>${items(notes)}</ul></aside>` : ''}
+${delivery ? `<section><h2>当選発表・賞品の受け取り</h2><p>${e(delivery)}</p></section>` : ''}
+<section class="sources" id="official-sources"><h2>公式情報</h2><p class="stamp">最終確認日 · ${time(row.last_checked_at,'ja')}</p>
+<ul class="source-links">${sources.map(link => `<li><a href="${e(link)}" target="_blank" rel="noopener noreferrer">${e(sourceLabel(link,row,t))}</a></li>`).join('')}</ul></section>
+${related.length ? `<section class="sources" aria-labelledby="related-listings"><h2 id="related-listings">ほかの懸賞</h2><ul class="source-links" data-expiry-list>${related.map(candidate => `<li ${listingExpiry(candidate)}><a href="${detail('ja',candidate)}">${e(candidate.title_ja)}</a></li>`).join('')}</ul></section>` : ''}
+<p><a class="text-link" href="/ja/sweepstakes/">懸賞一覧へ戻る</a></p>
+${relatedGuides('ja',row)}<template id="adsense-slot"></template></article>`;
+}
+
 function details(lang, row, calendar) {
+  const jp = japanDraw(row,lang);
+  if (jp) return japanDetail(jp,calendar);
   const t = copy[lang];
   const sponsored = taskService(row);
   const section = row.commission ? 'affiliates' : row.category === 'sweepstakes' ? 'sweepstakes' :
@@ -704,7 +797,7 @@ async function editorialPages(lang) {
   const guideItems = guides.map(entry => `<li><h3>${link('guides/' + entry.id,entry.copy[lang].title)}</h3><p>${e(entry.copy[lang].description)}</p></li>`).join('');
   const guidesLink = guides.length ? link('guides') : '';
   if (guides.length) {
-    await page(lang,'guides',...t.pages.guides,`${intro('guides')}<ul class="giveaway-list">${guideItems}</ul><p>${link('opportunities')}</p>`, true, '', guideLocales);
+    await page(lang,'guides',...t.pages.guides,`${intro('guides')}<ul class="giveaway-list">${guideItems}</ul><p>${lang === 'ja' ? link('sweepstakes','懸賞一覧へ') : link('opportunities')}</p>`, true, '', guideLocales);
   }
 
   for (const entry of entries) {
@@ -756,7 +849,7 @@ ${image ? `<img class="guide-hero" src="/assets/guides/${e(image.file)}" alt="${
 ${content.sections.map(([heading,body]) => `<section><h2>${e(heading)}</h2><p>${e(body)}</p></section>`).join('')}
 <p class="stamp">${e(t.checked)} · ${time(entry.last_checked_at,lang,false,'Asia/Tokyo')}</p>
 <p><a href="${e(entry.source_url)}" rel="noopener noreferrer">${e(content.source_label)}</a></p>
-${moreGuides(entry)}<p>${[link('sweepstakes',t.guideExtras.browse),link('opportunities')].join(' · ')}</p>
+${moreGuides(entry)}<p>${[link('sweepstakes',t.guideExtras.browse),...(lang === 'en' ? [link('opportunities')] : [])].join(' · ')}</p>
 ${jsonLd({
   '@context':'https://schema.org', '@type':'Article', headline:content.title, description:content.description, inLanguage:lang,
   datePublished:entry.published_at || entry.last_checked_at, dateModified:entry.last_checked_at,
@@ -774,6 +867,15 @@ const rewardRows = consumer.filter(row => row.category !== 'sweepstakes');
 const recent = consumer.filter(row => Date.parse(row.first_seen_at) >= now - 30 * 86_400_000)
   .sort((a,b) => b.first_seen_at.localeCompare(a.first_seen_at) || a.id.localeCompare(b.id));
 const giveaways = consumer.filter(row => row.category === 'sweepstakes');
+const japanGiveaways = catalogRecords.filter(isJapanGiveaway).sort(byClosingDay);
+const addedDate = row => row.added_at || row.first_seen_at;
+const reviewShortcut = '<a class="review-shortcut" href="#new-cards">新着カード・保存済み</a>';
+const japanClosing = japanGiveaways.filter(row => deadlineDay(row));
+const japanRecent = japanGiveaways.filter(row => {
+  const added = Date.parse(addedDate(row));
+  return added >= now - 30 * 86_400_000 && added <= now;
+})
+  .sort((a,b) => Date.parse(addedDate(b)) - Date.parse(addedDate(a)) || a.id.localeCompare(b.id));
 const featuredLimit = 3;
 const featuredCutoff = now + 72 * 60 * 60 * 1000;
 const featured = [
@@ -796,7 +898,21 @@ ${external(hapitasUrl,t.hapitas.cta,'affiliate_click')}
   const guidesPreview = homeGuides.length ? `<section class="section" aria-labelledby="home-guides"><div class="section-heading"><h2 id="home-guides"><a href="${url(lang,'guides')}">${e(t.pages.guides[0])}</a></h2><p>${e(t.guideExtras.homeLead)}</p></div>
 <ul class="giveaway-list">${homeGuides.map(entry => `<li><h3><a href="${url(lang,'guides/' + entry.id)}">${e(entry.copy[lang].title)}</a></h3><p>${e(entry.copy[lang].description)}</p></li>`).join('')}</ul></section>` : '';
   const rewardsPreview = `<section class="section"><div class="section-heading"><h2><a href="${url(lang,'rewards')}#rewards-comparison">${t.pages.rewards[0]}</a></h2><p>${t.rewardsLead}</p></div><div class="cards">${['freecash','infoq','rakuten-insight','research-panel','prolific'].map(id => rewardRows.find(row => row.id === id)).filter(Boolean).map(row => card(row,lang)).join('')}</div></section>`;
-  await page(lang,'',t.tagline,t.lead,`<section class="hero"><div class="hero-copy"><p class="eyebrow">${t.cap}</p><h1>${t.tagline}</h1><p class="lead">${t.lead}</p>
+  if (lang === 'ja') {
+    const section = (id, title, entries, link, linkLabel, empty) => `<section class="section japan-featured" aria-labelledby="${id}"><div class="section-heading"><h2 id="${id}">${title}</h2><a href="${link}">${linkLabel} →</a></div>
+<div class="cards" data-expiry-list data-expiry-limit="${featuredLimit}"${entries.length ? '' : ' hidden'}>${entries.map((row,i) => card(row,lang,'',i >= featuredLimit)).join('')}</div>
+<p data-expiry-empty${entries.length ? ' hidden' : ''}>${empty}</p></section>`;
+    const title = '無料で応募できる懸賞';
+    const description = '日本から無料で応募できる懸賞を、賞品と締切から探せます。';
+    const home = `<header class="japan-home-heading"><h1>${title}</h1>
+<div class="home-shortcuts"><a class="button" href="/ja/sweepstakes/">懸賞一覧をみる</a><a href="#new-giveaways">新着の懸賞へ ↓</a>${reviewShortcut}</div></header>
+${section('closing-giveaways', t.closing, japanClosing, '/ja/sweepstakes/', '締切順にみる', '現在、締切日が分かっている懸賞はありません。')}
+${section('new-giveaways', '新着の懸賞', japanRecent, '/ja/recent/', '新着をもっとみる', t.recentEmpty)}
+${!japanClosing.length && !japanRecent.length && japanGiveaways.length ? section('open-giveaways', '受付中の懸賞', japanGiveaways, '/ja/sweepstakes/', '一覧をみる', '') : ''}
+${reviewHub('JP',true)}
+${guidesPreview}${hapitasAd}`;
+    await page(lang,'',title,description,home);
+  } else await page(lang,'',t.tagline,t.lead,`<section class="hero"><div class="hero-copy"><p class="eyebrow">${t.cap}</p><h1>${t.tagline}</h1><p class="lead">${t.lead}</p>
 <form class="home-search" role="search" action="${url(lang,'opportunities')}" method="get"><label class="sr-only" for="home-query">${t.search}</label><input id="home-query" type="search" name="q" maxlength="150" placeholder="${e(t.placeholder)}"><button type="submit">${t.searchSubmit}</button></form>
 <div class="home-shortcuts"><a href="${url(lang,'sweepstakes')}#no-sns-giveaways">${e(t.sweepstakesGuide.shortcut)}</a><a href="${url(lang,'sweepstakes')}?easyApply=yes">${t.application.easyApply}</a><a href="${url(lang,'international')}">${t.pages.international[0]}</a><a href="${url(lang,'opportunities')}">${e(t.allListings)}</a><a href="${url(lang,'recent')}">${e(t.pages.recent[0])}</a>${guideLocales.includes(lang) ? `<a href="${url(lang,'guides')}">${e(t.pages.guides[0])}</a>` : ''}<a href="#browse-by-residence">${lang === 'ja' ? '居住国で探す' : 'Browse by country'}</a>${organizerLink(lang)}</div></div></section>
 <section class="section featured"><div class="section-heading"><h2>${t.closing}</h2><a href="${url(lang,'sweepstakes')}">${t.browse} →</a></div>
@@ -805,11 +921,13 @@ ${external(hapitasUrl,t.hapitas.cta,'affiliate_click')}
 ${countryNavigation(lang)}
 ${dataLink(lang,catalogVersion,dataset.generated_at)}
 ${genreLinks(lang,consumer)}${rewardsPreview}${guidesPreview}${hapitasAd}`);
-  await page(lang,'recent',...t.pages.recent,`<header class="intro"><h1>${e(t.pages.recent[0])}</h1><p class="lead">${e(t.pages.recent[1])}</p>
+  const recentRows = lang === 'ja' ? japanRecent : recent;
+  const recentCopy = lang === 'ja' ? ['新着の懸賞','過去30日に追加した懸賞を、新しい順に掲載しています。'] : t.pages.recent;
+  await page(lang,'recent',...recentCopy,`<header class="intro"><h1>${e(recentCopy[0])}</h1><p class="lead">${e(recentCopy[1])}</p>
 <a class="text-link" href="${feedPath(lang)}">${e(t.rss.subscribe)}</a></header>
-<ul class="recent-list" data-expiry-list${recent.length ? '' : ' hidden'}>${recent.map(row => `<li ${listingExpiry(row)}><a href="${detail(lang,row)}">${e(row['title_' + lang])}</a>
-<span>${e(row.provider)}</span><span>${time(row.first_seen_at,lang)}</span></li>`).join('')}</ul>
-<p data-expiry-empty${recent.length ? ' hidden' : ''}>${e(t.recentEmpty)}</p>`,recent.length > 0);
+${lang === 'ja' ? `<div class="cards japan-recent-cards" data-expiry-list${recentRows.length ? '' : ' hidden'}>${recentRows.map(row => `<div ${listingExpiry(row)}><p class="added-date">${time(addedDate(row),lang)} 掲載</p>${card(row,lang)}</div>`).join('')}</div>` : `<ul class="recent-list" data-expiry-list${recentRows.length ? '' : ' hidden'}>${recentRows.map(row => `<li ${listingExpiry(row)}><a href="${detail(lang,row)}">${e(row['title_' + lang])}</a>
+<span>${e(row.provider)}</span><span>${time(row.first_seen_at,lang)}</span></li>`).join('')}</ul>`}
+<p data-expiry-empty${recentRows.length ? ' hidden' : ''}>${e(t.recentEmpty)}</p>`,recentRows.length > 0);
   await write(feedPath(lang).slice(1),renderFeed({lang,origin:origin.origin,now,rows,
     quests:editorial.quests,dates:rssDates,copy:t.rss,deadlineLabel:t.deadline}));
   await editorialPages(lang);
@@ -822,6 +940,14 @@ ${genreLinks(lang,consumer)}${rewardsPreview}${guidesPreview}${hapitasAd}`);
     ...(legacyAffiliates ? {affiliates: rows.filter(row => row.category === 'affiliate' && !taskService(row))} : {}),
   };
   for (const [key, available] of Object.entries(pages)) {
+    if (lang === 'ja' && key === 'sweepstakes') {
+      const title = '日本の無料懸賞一覧';
+      const description = '無料で応募できる懸賞を、賞品名や締切から絞り込めます。';
+      const guides = guidesFor(lang).length ? '<p class="section"><a href="/ja/guides/">応募ガイドを読む</a></p>' : '';
+      await page(lang,key,title,description,`<header class="japan-list-heading"><h1>${title}</h1>${reviewShortcut}</header>
+${japanDirectory(japanGiveaways)}${reviewHub('JP',true)}${guides}`);
+      continue;
+    }
     const [title, description] = t.pages[key];
     const sweepstakes = key === 'sweepstakes';
     const genres = key === 'opportunities'
@@ -858,19 +984,8 @@ ${fields([[t.deadline,deadlineText(twinkii,lang)]])}
     await page(lang,'opportunities/' + row.id,row['title_' + lang],row['description_' + lang],details(lang,row,calendar));
   }
 }
-await write('index.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Freebie Trail / 懸賞さんぽ | Choose a language</title>${adsenseMeta}${impactMeta}
-<meta name="description" content="Find giveaways you can enter without a purchase.">
-<meta property="og:image" content="${origin.origin}/assets/social.png"><meta name="twitter:card" content="summary_large_image">${iconLinks}<meta property="og:title" content="Freebie Trail / 懸賞さんぽ"><meta property="og:description" content="Find giveaways you can enter without a purchase."><meta property="og:url" content="${origin.origin}/"><link rel="canonical" href="${origin.origin}/">
-${languages.map(lang => `<link rel="alternate" hreflang="${lang}" href="${origin.origin}${url(lang)}">`).join('')}
-<link rel="alternate" hreflang="x-default" href="${origin.origin}/">
-${configured ? '' : '<meta name="robots" content="noindex">'}
-<link rel="stylesheet" href="/assets/style.css"></head><body><main class="wrap intro" itemscope itemtype="https://schema.org/WebSite">
-<meta itemprop="name" content="Freebie Trail"><meta itemprop="alternateName" content="懸賞さんぽ">
-<link itemprop="url" href="${origin.origin}/">
-<div class="brand">${brand("Freebie Trail / 懸賞さんぽ")}</div><h1>Free giveaways & rewards</h1><p lang="ja">無料で応募できる懸賞と、アンケート・タスク報酬の情報サイト。</p><p>Compare prizes, entry requirements and deadlines. Eligibility depends on where you live.</p><p lang="ja">日本・米国・英国の居住条件別に募集を掲載しています。</p>
-<div class="actions"><a class="button" href="/ja/" lang="ja" hreflang="ja">日本語</a>
-<a class="button secondary" href="/en/" hreflang="en">English</a></div><nav class="root-links" aria-label="Browse"><a href="/ja/sweepstakes/" lang="ja">懸賞・プレゼント</a><a href="/en/international/">International opportunities</a><a href="/en/rewards/">Surveys & task rewards</a><a href="/ja/organizers/" lang="ja">主催者の方へ</a><a href="/en/organizers/">For organizers</a></nav></main></body></html>`);
+// Keep both home URLs usable, with a single indexable Japanese canonical.
+await copyFile(dist + '/ja/index.html', dist + '/index.html');
 await write('404.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta name="robots" content="noindex"><link rel="stylesheet" href="/assets/style.css"><title>404 | Freebie Trail / 懸賞さんぽ</title></head>
 <body><main class="wrap intro"><h1>Page unavailable</h1><p lang="ja">ページを表示できません。</p>
@@ -879,7 +994,7 @@ await write('_redirects', redirects.join('\n') + '\n');
 await write('robots.txt', configured ? `User-agent: *\nAllow: /\nSitemap: ${origin.origin}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n');
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${[{path:'/',page:''}, ...maps].map(({path,page:key,locales}) => `<url><loc>${origin.origin}${path}</loc>${alternates(key,locales).map(([lang,href]) =>
+${maps.map(({path,page:key,locales}) => `<url><loc>${origin.origin}${path}</loc>${alternates(key,locales).map(([lang,href]) =>
   `<xhtml:link rel="alternate" hreflang="${lang}" href="${origin.origin}${href}"/>`).join('')}</url>`).join('\n')}
 </urlset>\n`);
 // Complete rendering before updating output. Preserve directories watched by Wrangler dev.

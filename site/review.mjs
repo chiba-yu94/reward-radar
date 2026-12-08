@@ -1,7 +1,7 @@
-import {createReviewStore} from './review-state.mjs';
+import {createReviewStore, japanGiveawayScope} from './review-state.mjs';
 import {createCardMotion} from './review-motion.mjs';
-import {conditionFields, matchesResidence} from './conditions.mjs';
-import {deadlineExpiry, deadlineLabel} from './deadlines.mjs';
+import {conditionFields, isJapanGiveaway, japanExceptions, matchesResidence} from './conditions.mjs';
+import {deadlineExpiry, deadlineLabel, japanDeadlineLabel, japanDaysLeft} from './deadlines.mjs';
 
 const copy = {
   ja:{
@@ -17,7 +17,7 @@ const copy = {
     local:'この環境では端末に保存できません。選択はこのページを開いている間だけ保持します。',
     later:'あとで応募', skip:'今回は見送る', detail:'応募条件の詳細', official:'公式の応募先を開く',
     progress:(i,n) => `新着カード · ${i} / ${n}`, savedTitle:'あとで応募する案件',
-    savedNote:'保存しても応募は完了しません。応募はご本人が公式ページで行ってください。当サイトやAIによる代理応募はありません。',
+    savedNote:'保存しても応募は完了しません。応募は各主催者の公式ページからお願いします。',
     actionNote:'保存だけでは応募は完了しません。', savedEmpty:'保存した案件はありません。', deadline:'締切', unknown:'締切未確認',
     status:{open:'受付中',changed:'重要な応募条件が変更されました',ended:'受付終了',unavailable:'掲載状況を確認できません'},
     stored:'端末内のデータ',loadSaved:'保存済みの一覧を見る',
@@ -67,6 +67,8 @@ function startHub(hub) {
   const lang = document.documentElement.lang === 'ja' ? 'ja' : 'en';
   const t = copy[lang];
   const scope = hub.dataset.reviewScope.toUpperCase();
+  const japanGiveaways = hub.hasAttribute('data-japan-giveaways');
+  const reviewScope = japanGiveaways ? japanGiveawayScope : scope;
   let storage;
   try { storage = window.localStorage; } catch { /* The store supports an in-memory session. */ }
   const store = createReviewStore(storage);
@@ -88,7 +90,7 @@ function startHub(hub) {
   const actions = element('div','',{class:'actions review-launch'});
   actions.append(start,saved,listUndo);
   const settings = element('details','',{class:'review-settings'});
-  const reset = button(t.reset,'data-review-reset');
+  const reset = button(japanGiveaways ? '確認履歴と保存を消去' : t.reset,'data-review-reset');
   settings.append(element('summary',t.stored),reset);
   const storageMessage = element('p',t.local,{class:'small'});
   const panel = element('dialog','',{'data-review-panel':'','aria-labelledby':'review-panel-title'});
@@ -120,7 +122,7 @@ function startHub(hub) {
 
   function visibleRecords() {
     return catalog.filter(record => record.locales.includes(lang) &&
-      (scope === 'ALL' || matchesResidence(record.eligibility_conditions,scope)));
+      (japanGiveaways ? isJapanGiveaway(record) : scope === 'ALL' || matchesResidence(record.eligibility_conditions,scope)));
   }
 
   async function refresh() {
@@ -146,18 +148,20 @@ function startHub(hub) {
 
   function renderHub() {
     const records = visibleRecords();
-    const offer = store.offer(scope,records);
+    const offer = store.offer(reviewScope,records);
     const history = session?.history.length || 0;
-    const remaining = () => store.remaining(scope,records);
+    const remaining = () => store.remaining(reviewScope,records);
     let text;
-    if (outcome === 'reset') text = t.resetDone;
+    if (outcome === 'reset') text = japanGiveaways ? 'この端末の確認履歴と保存を消去しました。' : t.resetDone;
     else if (outcome === 'done') {
       if (!verified) text = t.countUnknown(history);
       else text = remaining() ? t.some(history,remaining()) : t.all;
     } else if (!verified) text = t.failed;
     else if (outcome === 'exit') text = t.partial(remaining());
     else if (!offer.count) text = t.empty;
-    else text = offer.first ? t.first(offer.count) : t.next(offer.count,offer.total);
+    else if (offer.first && japanGiveaways) {
+      text = `直近7日の新着は${offer.total}件です。` + (offer.total > offer.count ? `まず${offer.count}件を表示します。` : '');
+    } else text = offer.first ? t.first(offer.count) : t.next(offer.count,offer.total);
     message.textContent = text;
     start.disabled = busy || (verified && offer.count === 0);
     start.dataset.count = offer.count;
@@ -186,16 +190,38 @@ function startHub(hub) {
     const name = row['title_' + recordLang];
     const description = row['description_' + recordLang];
     container.append(element('h3',name,{lang:recordLang}));
-    if (description) container.append(element('p',description,{lang:recordLang,class:'card-summary'}));
     const conditions = row.eligibility_conditions;
-    const eligibility = conditions?.eligibility_summary?.[recordLang];
-    if (eligibility) container.append(element('p',eligibility,{lang:recordLang}));
-    if (conditions && conditions.residence.status !== 'verified') {
-      container.append(element('p',lang === 'ja' ? '居住条件未確認' : 'Residence conditions unconfirmed',{class:'notice'}));
+    if (japanGiveaways && row.category === 'sweepstakes' && recordLang === 'ja') {
+      const prize = row.giveaway_ja?.prize || description;
+      if (prize) container.append(element('p',prize,{class:'card-summary'}));
+      if (row.giveaway_ja?.winners) container.append(element('p','当選人数 · ' + row.giveaway_ja.winners));
+      const date = japanDeadlineLabel(row);
+      const remaining = japanDaysLeft(row,Date.now());
+      container.append(element('p',[date ? '締切 ' + date : t.unknown,remaining].filter(Boolean).join(' · '),{class:'country-deadline'}));
+      if (conditions) {
+        const items = japanExceptions(row);
+        if (items.length) {
+          const exceptions = element('ul');
+          for (const item of items) exceptions.append(element('li',item));
+          container.append(exceptions);
+        }
+      }
+      if (status === 'open' || status === 'changed') {
+        const detail = element('p');
+        detail.append(element('a','応募手順と注意点',{href:'/ja/opportunities/' + encodeURIComponent(row.id) + '/'}));
+        container.append(detail);
+      }
+    } else {
+      if (description) container.append(element('p',description,{lang:recordLang,class:'card-summary'}));
+      const eligibility = conditions?.eligibility_summary?.[recordLang];
+      if (eligibility) container.append(element('p',eligibility,{lang:recordLang}));
+      if (conditions && conditions.residence.status !== 'verified') {
+        container.append(element('p',lang === 'ja' ? '居住条件未確認' : 'Residence conditions unconfirmed',{class:'notice'}));
+      }
+      const deadline = deadlineLabel(row,lang,Date.now()) || t.unknown;
+      container.append(element('p',t.deadline + ' · ' + deadline,{class:'country-deadline'}));
+      if (conditions) container.append(showFacts(row));
     }
-    const deadline = deadlineLabel(row,lang,Date.now()) || t.unknown;
-    container.append(element('p',t.deadline + ' · ' + deadline,{class:'country-deadline'}));
-    if (conditions) container.append(showFacts(row));
     if (status !== 'open') container.append(element('p',t.status[status],{class:'notice','data-review-status':status}));
     if (status === 'open' || status === 'changed') {
       const link = officialLink(row.official_url,t.official,marker);
@@ -253,7 +279,9 @@ function startHub(hub) {
       content.scrollTop = oldScroll;
       if (refocus) {
         const item = [...content.querySelectorAll('[data-id]')].find(el => el.dataset.id === focusId);
-        (item?.querySelector(active.matches('a') ? 'a' : 'summary') || title).focus({preventScroll:true});
+        const target = active.matches('a') ? Array.from(item?.querySelectorAll('a') || []).find(link => link.href === active.href)
+          : item?.querySelector('summary');
+        (target || title).focus({preventScroll:true});
       }
     }
   }
@@ -285,8 +313,8 @@ function startHub(hub) {
     renderHub();
     await refresh();
     busy = false;
-    if (verified && store.offer(scope,visibleRecords()).count) {
-      session = store.start(scope,visibleRecords());
+    if (verified && store.offer(reviewScope,visibleRecords()).count) {
+      session = store.start(reviewScope,visibleRecords());
       outcome = null;
       openPanel('cards');
     } else {
@@ -435,8 +463,10 @@ function startHub(hub) {
   listUndo.addEventListener('click',undo);
   reset.addEventListener('click',() => {
     store.reset();
-    try { storage?.removeItem('freebietrail.residence'); } catch { /* Storage may be unavailable. */ }
-    window.dispatchEvent(new Event('freebietrail:residence-reset'));
+    if (!japanGiveaways) {
+      try { storage?.removeItem('freebietrail.residence'); } catch { /* Storage may be unavailable. */ }
+      window.dispatchEvent(new Event('freebietrail:residence-reset'));
+    }
     session = null;
     outcome = 'reset';
     settings.open = false;

@@ -30,6 +30,13 @@ try {
       assert.equal(requests.length,1);
       assert.ok(requests[0].startsWith(tag + '?id='));
       assert.equal(await first.evaluate(() => window.dataLayer.filter(args => args[1] === 'page_view').length),1);
+      if (lang === 'ja') {
+        await first.goto(origin + '/?utm_source=review#new-giveaways');
+        await first.waitForFunction(() => window.analyticsTestTagLoaded === true);
+        const view = await first.evaluate(() => window.dataLayer.find(args => args[1] === 'page_view')[2]);
+        assert.equal(view.page_location,origin + '/ja/');
+        assert.equal(view.site_language,'ja');
+      }
       await fresh.close();
     }
     const calls = [];
@@ -199,7 +206,7 @@ try {
       await dialog.locator('[data-analytics-choice="accept"]').click();
       console.log(lang + ': Freecash link navigates before consent, after rejection and after withdrawal; consented event has only approved fields');
       // The same approved link appears on consumer cards without requiring a detail-page visit.
-      for (const path of ['', 'rewards/', 'opportunities/']) {
+      for (const path of (lang === 'ja' ? ['rewards/', 'opportunities/'] : ['', 'rewards/', 'opportunities/'])) {
         await page.goto(origin + '/' + lang + '/' + path);
         const card = page.locator('[data-record="freecash"]');
         const cardLink = card.locator('[data-analytics-click="affiliate_click"]');

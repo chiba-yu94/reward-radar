@@ -51,10 +51,16 @@ try {
           if (width === 390 && !javaScriptEnabled) {
             const detail = await ctx.request.get(origin + detailPath);
             assert.equal(detail.status(),200,detailPath);
+            const html = await detail.text();
+            if (lang === 'ja' && record.category === 'sweepstakes' && matchesResidence(record.eligibility_conditions,'JP')) {
+              assert.ok(html.includes('class="article detail giveaway-detail"'),detailPath);
+              assert.ok(!html.includes('class="facts country-facts"'),detailPath);
+              continue;
+            }
             const values = await page.evaluate(html => {
               const doc = new DOMParser().parseFromString(html,'text/html');
               return [...doc.querySelectorAll('.country-facts dt')].map(dt=>[dt.textContent,dt.nextElementSibling.textContent]);
-            }, await detail.text());
+            }, html);
             assert.deepEqual(values,item.facts,detailPath);
           }
         }

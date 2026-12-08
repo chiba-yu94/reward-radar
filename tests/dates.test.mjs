@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {date, expiration, expired, freshness, listingState, matches, timestamp} from '../site/domain.mjs';
 import {copy} from '../site/locales.mjs';
+import {japanDeadlineLabel, japanDaysLeft} from '../site/deadlines.mjs';
 
 const now = timestamp('2026-11-08T12:00:00Z');
 const DAY = 86400000;
@@ -46,6 +47,21 @@ test('date-only deadline remains open throughout the final local day', () => {
   assert.equal(expired(row,timestamp('2026-11-30T15:00:00Z')),true);
   assert.match(date(row.deadline,'ja',false,row.deadline_timezone),/30日/);
   assert.match(date(row.deadline,'en',false,row.deadline_timezone),/30 Nov/);
+});
+
+test('Japan cards compare calendar dates and omit clocks whose time zone is unconfirmed', () => {
+  const local = {deadline_local_datetime:'2026-12-09T17:00'};
+  const day = {deadline_date:'2026-12-09', deadline_calendar_timezone:'Asia/Tokyo'};
+  for (const row of [local,day]) {
+    assert.equal(japanDeadlineLabel(row),'2026年12月9日');
+    assert.equal(japanDaysLeft(row,Date.parse('2026-12-08T14:59:00Z')),'あと1日');
+    assert.equal(japanDaysLeft(row,Date.parse('2026-12-08T15:00:00Z')),'本日締切');
+    assert.equal(japanDaysLeft(row,Date.parse('2026-12-09T15:00:00Z')),'');
+  }
+  const exact = {deadline_at:'2026-12-09T08:00:00Z', deadline_timezone:'Asia/Tokyo'};
+  assert.match(japanDeadlineLabel(exact),/17:00/);
+  assert.equal(japanDaysLeft(exact,Date.parse(exact.deadline_at)), '');
+  assert.equal(japanDeadlineLabel({}), '');
 });
 
 test('unknown and continuous services never expire because verification is old', () => {

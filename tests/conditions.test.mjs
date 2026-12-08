@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
-import {conditionFields, listingConditions, matchesResidence} from '../site/conditions.mjs';
+import {conditionFields, japanExceptions, listingConditions, matchesResidence} from '../site/conditions.mjs';
 
 const reviewed = JSON.parse(readFileSync(new URL('../data/opportunities.json', import.meta.url)));
 const get = id => reviewed.find(row => row.id === id);
@@ -66,6 +66,21 @@ test('unknown states and historical metadata never establish full or verified co
   assert.equal(matchesResidence(candidate,'JP'),false);
   assert.throws(() => listing('US', {scope:'all', excluded:[{code:'US-FL',ja:'フロリダ州',en:'Florida'}]}), /excluded/);
   assert.throws(() => listing('GB', {scope:'only', included:[{code:'US-NY',ja:'ニューヨーク州',en:'New York'}]}), /codes/);
+});
+
+test('Japanese cards keep verified exceptions and omit routine and unknown conditions', () => {
+  const exceptions = id => {
+    const row = get(id);
+    return japanExceptions({...row, eligibility_conditions:listingConditions(row)});
+  };
+  assert.deepEqual(exceptions('marin-food-fromage-brulee-2026-12'), []);
+  assert.match(exceptions('chugoku-cgc-nabe-2026-12')[0], /鳥取県.*山口県限定/);
+  assert.deepEqual(exceptions('toycard-winter-toys-2026'), ['16歳未満は保護者の同意が必要']);
+  assert.ok(exceptions('pilkul-aginglife-monitor-2026').some(text => text.includes('乳成分アレルギー')));
+  assert.deepEqual(exceptions('calbee-jagabee-2026'), ['Xアカウント必須']);
+  const c = listingConditions(get('futaba-dandy-quo-2026'));
+  assert.deepEqual(japanExceptions({eligibility_conditions:{...c, purchase:'required',shipping_fee:'paid'}}),
+    ['購入が必要','賞品の送料は自己負担']);
 });
 
 test('editorial conditions use recorded confirmations and preserve unrelated geographic uncertainty', () => {

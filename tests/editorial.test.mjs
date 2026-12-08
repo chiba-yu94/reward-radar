@@ -106,7 +106,7 @@ publish(rows, sources, {}, folder / 'published.json', folder / 'operations.sqlit
     assert.ok(!read(questPath).includes('href="/ja/guides/"'));
     assert.ok(read('ja/opportunities/index.html').includes('href="/ja/opportunities/sample/"'));
     assert.doesNotMatch(read(questPath),/rel="alternate"|hreflang="en"/);
-    assert.match(read(questPath),/class="language"[^>]*href="\/en\/"/);
+    assert.doesNotMatch(read(questPath), /<header class="masthead">[^]*?class="language"[^]*?<\/header>/);
     assert.equal(exists('en/opportunities/sample/index.html'),false);
     assert.doesNotMatch(read('en/opportunities/index.html'),/opportunities\/sample\//);
     assert.ok(!exists('ja/quests/index.html'));
@@ -173,7 +173,7 @@ publish(rows, sources, {}, folder / 'published.json', folder / 'operations.sqlit
       const board = read(base + 'opportunities/index.html');
       const detail = read(base + timeePath + 'index.html');
       const feed = read(base + 'feed.xml');
-      assert.ok(read(base + 'index.html').includes('href="/' + base + 'opportunities/"'));
+      assert.equal(read(base + 'index.html').includes('href="/' + base + 'opportunities/"'), lang === 'en');
       assert.ok(board.includes('href="/' + base + timeePath + '"'));
       assert.equal(board.split(notice).length,2);
       assert.ok(detail.includes(notice));
@@ -244,7 +244,7 @@ publish(rows, sources, {}, folder / 'published.json', folder / 'operations.sqlit
     for (const lang of ['ja','en']) {
       const main = read(lang + '/opportunities/index.html');
       assert.ok(main.includes('href="/' + lang + '/guides/"'));
-      assert.ok(read(lang + '/' + guide + 'index.html').includes('href="/' + lang + '/opportunities/"'));
+      assert.ok(read(lang + '/' + guide + 'index.html').includes(lang === 'ja' ? 'href="/ja/sweepstakes/"' : 'href="/en/opportunities/"'));
       assert.ok(!main.split('data-archive')[0].includes(timeePath));
       assert.match(read(lang + '/' + timeePath + 'index.html'),/<p class="notice">(募集終了|Entries closed)<\/p>/);
       assert.doesNotMatch(read(lang + '/' + timeePath + 'index.html'),/data-quest-listing|deadline\.ics/);

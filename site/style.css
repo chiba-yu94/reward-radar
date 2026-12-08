@@ -119,6 +119,21 @@ dd { margin:0; overflow-wrap:anywhere; }
 .card .facts { font-size:.82rem; margin-bottom:.65rem; }
 .card .facts>div { grid-template-columns:5.5rem minmax(0,1fr); gap:.5rem; padding:.4rem 0; }
 .card dt { font-size:inherit; }
+.giveaway-card .card-summary { margin:.35rem 0 .85rem; }
+.giveaway-card .facts>div { grid-template-columns:4.1rem minmax(0,1fr); }
+.giveaway-card .facts dt { align-self:baseline; }
+.giveaway-card .facts dd { font-weight:550; }
+.days-left { display:inline-block; color:var(--accent); font-weight:650; white-space:nowrap; margin-inline-start:.25em; }
+.deadline-precision { display:block; margin-top:.25rem; color:var(--muted); font-size:.8rem; }
+.entry-exceptions { display:flex; flex-wrap:wrap; gap:.3rem .65rem; margin:.15rem 0 .4rem; padding:0; list-style:none; font-size:.8rem; }
+.entry-exceptions li { border-inline-start:2px solid #a26f34; padding-left:.45rem; }
+.giveaway-card .card-footer .text-link { padding-bottom:0; }
+.giveaway-detail .detail-overview dd { font-weight:600; }
+.giveaway-detail :is(.entry-rules,.detail-entry-steps,.entry-cautions) :is(ol,ul) { padding-inline-start:1.5rem; margin:.4rem 0; }
+.giveaway-detail :is(.entry-rules,.detail-entry-steps,.entry-cautions) li + li { margin-top:.3rem; }
+.entry-cautions { background:#fcf6eb; border-inline-start:3px solid #a26f34; padding:.8rem 1rem; margin:1.1rem 0; }
+.entry-cautions h2 { font-size:1rem; margin:0; }
+.giveaway-detail .entry-action { margin-top:1rem; }
 .entry-action { padding:.45rem 0 1rem; }
 .ad-action { padding:1rem; border:1px solid var(--ad-line); border-radius:var(--radius); background:var(--ad-surface); }
 .affiliate-banner { display:block; width:fit-content; max-width:min(100%,300px); }
@@ -290,3 +305,37 @@ html[lang="en"] .masthead-residence { width:6.5rem; padding-left:.3rem; }
 .review-panel-actions p { flex:1 0 100%; margin:0; }
 .review-panel-actions [data-review-undo] { padding:.25rem .45rem; font-size:var(--type-small); }
 .review-saved-item { padding-block:.85rem; border-top:1px solid var(--line); overflow-wrap:anywhere; }
+
+html[lang="ja"] {
+  --ink:#192f29; --muted:#52645d; --line:#d1ddd5;
+  --surface:#f4f7f3; --accent:#22614e; --accent-hover:#123f30; --accent-soft:#eaf3ec;
+}
+html[lang="ja"] .site-menu { margin-inline-start:auto; }
+html[lang="ja"] .brand img { border-radius:6px; }
+.japan-home-heading,.japan-list-heading {
+  display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between;
+  column-gap:1.5rem; padding-top:clamp(1.5rem,4vw,3.5rem);
+}
+.japan-home-heading h1,.japan-list-heading h1 { margin:0; }
+.japan-home-heading .home-shortcuts { align-items:center; column-gap:1rem; }
+.japan-home-heading .home-shortcuts a:not(.button),.japan-list-heading .review-shortcut {
+  min-height:44px; align-items:center; align-content:center; font-size:.86rem;
+}
+.review-shortcut { display:none; }
+body:has(#new-cards:not([hidden])) .review-shortcut { display:inline-flex; }
+.japan-featured { margin-block:clamp(1.5rem,3vw,2.5rem); }
+.japan-featured .section-heading { border-top:2px solid var(--accent); padding-top:.8rem; }
+.japan-featured .section-heading a { display:inline-flex; align-items:center; min-height:44px; }
+.japan-filter { margin-block:.75rem 1.25rem; }
+.japan-filter .filter-toolbar,.japan-filter .quick-filters { margin-top:0; }
+.japan-filter .result-status { font-size:.84rem; }
+.japan-filter .filter-toolbar { margin-block:.55rem .3rem; }
+.japan-recent-cards { margin-top:1.25rem; }
+.japan-recent-cards > div { display:flex; flex-direction:column; }
+.japan-recent-cards .card { flex:1; }
+.added-date { margin:0 0 .4rem; color:var(--muted); font-size:.82rem; }
+.foot-inner .home-screen-help { margin:0; align-self:start; }
+@media (max-width:40rem) {
+  .japan-filter .search-row { grid-template-columns:minmax(0,1fr) 6.5rem; }
+  .japan-home-heading .home-shortcuts { margin-top:.7rem; }
+}

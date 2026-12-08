@@ -36,10 +36,13 @@ function referrerGroup(referrer) {
 
 function start() {
   // Known navigation anchors can share the same page view. Arbitrary fragments remain excluded.
-  if (running || choice !== 'accept' || canonical.pathname !== location.pathname ||
-      document.querySelector('[data-country-list]') ||
-      (location.hash && location.hash !== '#main' &&
-        !(location.hash === '#no-sns-giveaways' && document.getElementById('no-sns-giveaways')))) return;
+  const japaneseHome = location.pathname === '/' && canonical.pathname === '/ja/';
+  const safeHash = ['', '#main'].includes(location.hash) ||
+    (['#new-giveaways','#new-cards','#no-sns-giveaways'].includes(location.hash) &&
+      document.getElementById(location.hash.slice(1))) ||
+    (location.hash === '#no-sns-giveaways' && location.pathname === '/ja/sweepstakes/');
+  if (running || choice !== 'accept' || (!japaneseHome && canonical.pathname !== location.pathname) ||
+      document.querySelector('[data-country-list]') || !safeHash) return;
   running = true;
   window[disableKey] = false;
   const safeUrls = {

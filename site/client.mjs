@@ -1,4 +1,5 @@
-import {matches, ordered, allowedFilters, expiration, expired, timestamp} from './domain.mjs';
+import {byClosingDay, matches, ordered, allowedFilters, expiration, expired, timestamp} from './domain.mjs';
+import {isJapanGiveaway} from './conditions.mjs';
 import {enableHomeScreenGestures} from './gestures.mjs';
 import {updateDates} from './status.mjs';
 
@@ -102,6 +103,7 @@ if (form) {
     }
     const parent = document.querySelector('.cards');
     const active = form.querySelector('.active-filters');
+    const japanDirectory = form.hasAttribute('data-japan-filter');
     const unfilteredGuide = document.querySelector('[data-unfiltered-guide]');
     const genreLinks = document.querySelectorAll('[data-genre-field]');
     const reset = form.querySelector('[type=reset]');
@@ -110,6 +112,10 @@ if (form) {
       input instanceof HTMLSelectElement ? Array.from(input.options).map(option => option.value) : input.type === 'checkbox' ? ['yes'] : []]));
     function restore() {
       const params = new URLSearchParams(location.search);
+      // Older home pages linked directly to the no-SNS section of this directory.
+      if (japanDirectory && location.hash === '#no-sns-giveaways' && !params.has('noSns')) {
+        params.set('noSns','yes');
+      }
       if (archive) {
         // Bookmarked filters from the former listing use these two names.
         if (!params.has('category') && params.has('genre')) params.set('category',params.get('genre'));
@@ -128,15 +134,20 @@ if (form) {
       const query = allowedFilters(new URLSearchParams(new FormData(form)),values);
       const now = Date.now();
       const sorted = ordered([...byId.keys()].map(id => records.get(id)).filter(Boolean),now);
+      if (japanDirectory && !query.sort) sorted.sort(byClosingDay);
       if (query.sort === 'deadline') sorted.sort((a,b) => expiration(a) - expiration(b));
-      if (query.sort === 'newest') sorted.sort((a,b) => b.first_seen_at.localeCompare(a.first_seen_at));
+      if (query.sort === 'newest') {
+        const added = row => japanDirectory ? row.added_at || row.first_seen_at : row.first_seen_at;
+        sorted.sort((a,b) => Date.parse(added(b)) - Date.parse(added(a)) || a.id.localeCompare(b.id));
+      }
       const order = sorted.map(row => (row.editorial && expired(row,now) ? '!' : '') + row.id).join(' ');
       let visible = 0;
       let matchingArchive = 0;
       for (const row of sorted) {
         const card = byId.get(row.id);
         const ended = row.editorial && expired(row,now);
-        const matchesFilters = !affiliateExpired(card,now) && matches(row,query,lang,now);
+        const matchesFilters = (!japanDirectory || isJapanGiveaway(row)) &&
+          !affiliateExpired(card,now) && matches(row,query,lang,now,japanDirectory);
         if (row.editorial) card.querySelector('[data-editorial-ended]').hidden = !ended;
         // Keep the archive browsable while the default result count covers open listings.
         const display = ended && query.status === 'open'
@@ -182,7 +193,7 @@ if (form) {
     form.addEventListener('submit',event => event.preventDefault());
     form.addEventListener('reset',() => window.requestAnimationFrame(() => { form.elements.q.focus(); filter(); }));
     window.addEventListener('popstate',() => { restore(); filter(false); });
-    form.querySelector('[data-show-results]').addEventListener('click',() => {
+    form.querySelector('[data-show-results]')?.addEventListener('click',() => {
       form.querySelector('details').open = false;
       document.querySelector('#listing-results').focus();
     });

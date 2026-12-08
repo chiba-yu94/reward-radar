@@ -42,17 +42,27 @@ try {
       await page.screenshot({path:`${out}/${phase}-${lang}-${width}-${name}.png`,fullPage:['detail','freecash','contact','about'].includes(name)});
     }
     if(phase!=='before') {
-      const directoryPath = `${base}/${lang}/opportunities/`;
+      const homeRoute = lang === 'ja' ? '/ja/sweepstakes/' : '/en/opportunities/';
       await page.goto(`${base}/${lang}/`);
-      await page.locator(`.home-shortcuts a[href="/${lang}/opportunities/"]`).click();
-      assert.equal(page.url(),directoryPath);
-      await page.goto(`${base}/${lang}/`);
-      const homeQuery = hasFreecash ? 'Freecash' : 'Prolific';
-      await page.locator('#home-query').fill(homeQuery);
-      await page.locator('.home-search button').click();
-      await page.locator('#filters').waitFor({state:'visible'}); if(phase!=='before') await page.waitForFunction(()=>document.querySelector('#filters').getAttribute('aria-busy')==='false');
-      assert.equal(await page.locator('[name=q]').inputValue(),homeQuery);
-      assert.deepEqual(await page.locator('[data-record]:visible').evaluateAll(items=>items.map(x=>x.dataset.record)),[hasFreecash ? 'freecash' : 'prolific']);
+      await page.locator(`main a[href="${homeRoute}"]:visible`).first().click();
+      assert.equal(page.url(),base + homeRoute);
+      const target = lang === 'ja'
+        ? records.find(row => row.category === 'sweepstakes' && row.eligible_countries?.includes('JP') && row.required_expense.kind === 'free')
+        : records.find(row => row.id === (hasFreecash ? 'freecash' : 'prolific'));
+      assert.ok(target);
+      if (lang === 'en') {
+        await page.goto(base + '/en/');
+        await page.locator('#home-query').fill(target.title_en);
+        await page.locator('.home-search button').click();
+      } else {
+        await page.locator('#filters input[name=q]').fill(target.title_ja);
+      }
+      await page.locator('#filters[aria-busy=false]').waitFor();
+      assert.equal(new URL(page.url()).pathname,homeRoute);
+      assert.equal(await page.locator('[name=q]').inputValue(),target['title_' + lang]);
+      assert.deepEqual(await page.locator('[data-record]:visible').evaluateAll(items=>items.map(x=>x.dataset.record)),[target.id]);
+      await page.goto(`${base}/${lang}/opportunities/`);
+      await page.locator('#filters[aria-busy=false]').waitFor();
       const editorial = await page.locator('[data-editorial]').evaluateAll(cards => cards.map(card => JSON.parse(card.dataset.editorial)));
       const searchable = [...records.filter(row => row.listing_type !== 'editorial' && (row.category !== 'affiliate' || !row.commission)),...editorial];
       const cases=lang==='ja'?['懸賞','お米','米','Freecash','SNS不要','タスク報酬']:['sweepstakes','rice','United States','Freecash','no social media'];
