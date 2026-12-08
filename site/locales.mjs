@@ -152,7 +152,6 @@ export const copy = {
         ['一覧の読み方', '日本在住者向けの絞り込みは、対象地域に日本が明記された掲載だけを表示します。対象地域が未確認の掲載は国別の結果から外します。'],
         ['条件達成型の比較', '確認が古い掲載は後ろに表示します。条件達成型は、通貨・費用を確認できる案件を優先し、同じ通貨内で報酬から費用を引いた額を比較します。次に費用、所要時間、受け取りやすさ、確認済みの対象地域、期限を参照します。通貨換算は行いません。'],
         ['懸賞の掲載順と難易度', 'SNS不要・Web完結の無料応募を優先し、手順数と締切で並べます。「簡単」はWeb完結・SNS不要で3操作以内、またはSNSのフォロー・リポスト・いいねで2操作以内。「手間あり」は投稿作成・引用投稿・商品レビュー・アカウント連携を含むもの。それ以外は「標準」です。所要時間を保証する区分ではありません。締切順・新着順にも変更できます。'],
-        ['SaaS 提携の比較', '消費者向け特典と分け、手数料体系、料率、継続期間、受取基準、申請・宣伝条件を示します。体系ごとに分け、公開料率と継続期間を優先します。広告リンクの有無は掲載順に影響しません。'],
       ],
       about: [
         ['運営目的', '個人で運営し、懸賞や特典の応募資格・費用・締切を比べられるようにまとめています。運営収益は個人ゲーム開発に充てます。'],
@@ -161,7 +160,7 @@ export const copy = {
         ['情報の確認', '主催者の公式資料をもとに、応募資格、参加費、登録やSNSの要否、賞品の受け取り条件を確認します。候補を見つける段階では公開RSSや検索などの自動処理を使うことがありますが、掲載内容は人が公式ページで確認してから反映します。根拠を確認できない条件は未確認と表示し、応募対象地域と配送先を区別します。'],
         ['締切と更新', '確認日を掲載し、30日以上経過した情報には再確認を促す表示を出します。締切を過ぎた募集は受付中の一覧から外します。誤りや条件変更の連絡も受け付けます。'],
         ['応募ガイドについて', '応募ガイドは、消費者庁、国税庁、国民生活センター、個人情報保護委員会などの公的機関と、主催者・サービス提供元の公開資料を出典に、運営者が書いています。各ガイドに出典と確認日を載せています。法律や税金の個別の判断を示すものではないため、必要に応じて公式の相談窓口や専門家に確認してください。'],
-        ['収益と中立性', '広告や紹介リンクから収益を得ることがあり、運営収益は個人ゲーム開発に充てます。掲載順は公開した確認方法に基づき、紹介リンクの有無は掲載順に影響しません。詳しくは「掲載順と確認方法」と「広告・アフィリエイトの開示」をご覧ください。'],
+        ['収益と中立性', '現在、成果報酬型の紹介リンクは掲載していません。掲載順は公開した確認方法に基づきます。将来広告を導入した場合も、広告の有無は掲載順に影響しません。運営収益は個人ゲーム開発に充てます。'],
         ['誤りを見つけたら', '掲載内容の誤りや条件変更、主催者からの訂正のご依頼は、お問い合わせ先のメールでお知らせください。主催者の公式情報を確認して、必要な修正を行います。'],
       ],
       contact: [
@@ -173,12 +172,12 @@ export const copy = {
         ['サイトの利用', '利用者アカウントは使用していません。広告用 Cookie は現在使用していません。絞り込みはブラウザー内で行います。ホスティング事業者が配信と安全対策のために接続情報を処理する場合があります。'],
         ['任意のアクセス解析', '計測が設定されている場合、許可を選んだ後に Google Analytics 4 が読み込まれます。ページ、表示言語、参照元の種類、応募・広告リンクのクリックをサイト改善に使います。検索語、氏名、メールアドレス、外部リンク先の URL は送信しません。Google は計測用の Cookie 識別子と接続・端末情報を処理します。選択はブラウザーに保存され、フッターの設定から取り消せます。取り消すとこのサイトの計測用 Cookie を消去し、以降の計測を停止します。'],
         ['広告について', '現在、このサイトでは Google AdSense の広告を配信していません。今後 Google AdSense などの第三者配信の広告を掲載する場合は、配信を始める前にこのページを更新します。第三者配信事業者（Google を含む）は、Cookie などを使って、ユーザーが過去にこのサイトや他のサイトにアクセスした情報に基づく広告を配信することがあります。Google による広告 Cookie の使用は、Google の広告設定（https://adssettings.google.com/）で無効にできます。aboutads.info（https://optout.aboutads.info/）から、第三者配信事業者による Cookie の使用を無効にできる場合もあります。'],
-        ['紹介リンクと外部リンク', '紹介リンクや広告リンクを使って提携先のサイトへ移動すると、成果を確認するために提携先やアフィリエイト事業者が Cookie などを使うことがあります。第三者サイトに移動すると、移動先の規約とプライバシー方針が適用されます。広告バナーを表示する際は提供元のサーバーから画像を読み込むため、提供元にIPアドレスなどの接続情報が送信されます。'],
+        ['外部リンク', '現在、紹介報酬を計測するリンクや第三者の広告バナーは掲載していません。第三者サイトへ移動すると、移動先の規約とプライバシー方針が適用されます。'],
         ['お問い合わせ', 'メールでご連絡いただいた場合、返信と掲載の確認に必要な範囲で内容を取り扱います。法令に基づく場合を除き、いただいた氏名やメールアドレスを、ご本人の同意なく第三者に提供しません。'],
         ['改定について', 'このポリシーは、サイトの機能や広告の掲載方法を変えるときなどに改定します。最終改定日：2026年12月2日。'],
       ],
       disclosure: [
-        ['紹介リンク', '運営者が提携先の承認を得た場合、広告リンクから対象の申込みや購入が成立すると、手数料を受け取ることがあります。該当リンクのそばに広告と表示し、公式ページへのリンクも掲載します。'],
+        ['紹介リンク', '現在、成果報酬型のアフィリエイトリンクは掲載していません。応募先へのリンクは主催者や提供元の公式ページへ案内します。'],
         ['掲載順と広告', '掲載順は公開した確認方法に基づきます。広告リンクや有料掲載を使う場合は、通常の掲載と区別します。Google AdSense は有効にしていません。'],
         ['広告を表示するとき', 'Google AdSense などの広告を導入する場合は、記事や掲載情報と区別できる位置に「広告」と表示し、掲載情報の確認や並び順に影響させません。導入前にプライバシーポリシーを更新します。'],
       ],
@@ -334,7 +333,6 @@ export const copy = {
         ['Residency filters', 'The explicit Japan filter shows listings whose source names Japan among the eligible places of residence. Country filters exclude listings with unverified residency rules.'],
         ['Guaranteed rewards', 'Older checks appear lower in the list. For guaranteed rewards, we prefer known values and costs, then compare net value within the same currency. We consider cost, time, redemption difficulty, verified eligibility and deadlines after that. We keep currencies separate.'],
         ['Sweepstakes order and entry difficulty', 'Free web entries without social accounts come first, followed by entry steps and deadlines. Easy means up to three web-only steps without social media, or up to two follow/repost/like actions. More involved means creating or quoting a post, writing a product review, or linking accounts. Other known steps are Standard. These labels do not estimate time. You can also sort by closing date or newest.'],
-        ['SaaS affiliate programs', 'Affiliate programs have their own directory with commission structure, rate, term, payment threshold and promotional conditions. Programs are grouped by commission structure, then compared using the published rate and term. Affiliate links do not affect order.'],
       ],
       about: [
         ['About this directory', 'Freebie Trail is independently run. It helps readers compare eligibility, costs and deadlines for giveaways and rewards. Operating proceeds support independent game development.'],
@@ -343,7 +341,7 @@ export const copy = {
         ['How we check listings', 'We use official organizer materials to check eligibility, costs, account or social media requirements, and prize claims. We may use public RSS feeds and searches to find candidates, but a person checks the official page before anything is published. We mark terms we cannot verify and distinguish entrant residence from prize delivery.'],
         ['Deadlines and updates', 'Each listing shows when it was checked. After 30 days, we prompt readers to confirm current terms. Listings past their deadline are removed from the open directory. We welcome corrections when terms change.'],
         ['About the entry guides', 'The entry guides are written by the site operator from public materials published by government agencies such as the Consumer Affairs Agency, the National Tax Agency, the National Consumer Affairs Center and the Personal Information Protection Commission, and by organizers and service providers. Each guide shows its source and the date it was checked. They are not individual legal or tax advice, so check with an official consultation desk or a professional when needed.'],
-        ['Revenue and neutrality', 'We may earn revenue from advertising and referral links, and operating proceeds support independent game development. Listings follow our published ranking method, and referral links do not affect the order. See Ranking and verification and the Advertising and affiliate disclosure for details.'],
+        ['Revenue and neutrality', 'We do not currently publish commission-earning referral links. Listings follow our published ranking method, regardless of any ads we may introduce in the future. Operating proceeds support independent game development.'],
         ['If you find a mistake', 'Email us about errors, changed terms or correction requests from organizers. We will check the organizer’s official information and make any changes needed.'],
       ],
       contact: [
@@ -355,12 +353,12 @@ export const copy = {
         ['Using this site', 'The site has no user accounts and does not currently use advertising cookies. Filtering runs in your browser. Our hosting provider may process connection data to deliver the site and protect it from abuse.'],
         ['Optional analytics', 'When analytics is configured, Google Analytics 4 loads after you choose Accept. We use page visits, site language, broad referral categories and application or affiliate link clicks to improve the site. We do not send search terms, names, email addresses or external link URLs. Google processes analytics cookie identifiers and connection and device information. Your choice is stored in your browser. You can withdraw it in the footer settings. This clears the site’s analytics cookies and stops future measurement.'],
         ['Advertising', 'We do not currently serve Google AdSense ads on this site. If we add third-party advertising such as Google AdSense, we will update this page before ads begin. Third-party vendors, including Google, may use cookies to serve ads based on a user’s previous visits to this site or other sites. You can opt out of Google’s use of advertising cookies in Google Ads Settings (https://adssettings.google.com/). You may also be able to opt out of some third-party vendors’ cookies at aboutads.info (https://optout.aboutads.info/).'],
-        ['Referral and external links', 'If you follow a referral or advertising link to a partner’s site, the partner or affiliate network may use cookies to confirm the referral. External providers apply their own terms and privacy policies when you visit them. Ad banners load directly from their providers, who receive connection information such as your IP address.'],
+        ['External links', 'We do not currently publish tracked referral links or third-party ad banners. External providers apply their own terms and privacy policies when you visit them.'],
         ['Contacting us', 'If you email us, we use the message to respond and check the listing where needed. Except where the law requires it, we do not give your name or email address to third parties without your consent.'],
         ['Changes to this policy', 'We revise this policy when we change site features or how we show advertising. Last revised: December 2, 2026.'],
       ],
       disclosure: [
-        ['Affiliate links', 'When a provider approves us, we may earn a commission from a qualifying application or purchase. We label the link as advertising and also provide a link to the official page.'],
+        ['Affiliate links', 'We do not currently publish affiliate links. Our listings link to the official pages of organizers or providers.'],
         ['Editorial order', 'Listings follow our published ranking method. Any paid placements would be identified separately. Google AdSense is disabled.'],
         ['When ads appear', 'If we introduce ads such as Google AdSense, they will be labeled “Advertisement” and placed apart from articles and listing information. They will not influence how we check or order listings. We will update the privacy policy before they begin.'],
       ],
