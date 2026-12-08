@@ -10,7 +10,9 @@ function identity(row, firstPublication) {
   if (typeof round !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(round)) {
     throw new Error('Invalid publication round: ' + row.id);
   }
-  return {round_id:round, added_at:row.round_added_at ?? firstPublication ?? row.first_seen_at ?? null};
+  const revision = row.terms_revision ?? 1;
+  if (!Number.isSafeInteger(revision) || revision < 1) throw new Error('Invalid terms revision: ' + row.id);
+  return {terms_revision:revision, round_id:round, added_at:row.round_added_at ?? firstPublication ?? row.first_seen_at ?? null};
 }
 
 function publicationTime(dates, path, locales) {

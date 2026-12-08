@@ -29,8 +29,12 @@ export function enableHomeScreenGestures(back, forward, indicator) {
         !(event.target instanceof Element) || event.target.closest(controls) ||
         window.getSelection()?.isCollapsed === false) return;
     const touch = event.touches[0];
+    // The panel uses its interior for card choices and scrolling. Edge drags
+    // remain available for Home Screen history.
+    const inReview = event.target.closest('[data-review-panel]');
+    if (inReview && touch.clientX > 32 && touch.clientX < innerWidth - 32) return;
     gesture = {id:touch.identifier, x:touch.clientX, y:touch.clientY, target:event.target,
-      atTop:Math.abs(window.scrollY) <= 1, axis:null};
+      atTop:!inReview && Math.abs(window.scrollY) <= 1, axis:null};
   }, {passive:true});
 
   document.addEventListener('touchmove', event => {

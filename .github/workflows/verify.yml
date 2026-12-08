@@ -55,6 +55,7 @@ jobs:
           start_dev
           node site/smoke.mjs
           node tests/country-browser.mjs
+          node tests/review-browser.mjs
           npm run test:seo
           stop_dev
           npm run build:qa

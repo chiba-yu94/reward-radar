@@ -14,7 +14,13 @@ function liveAsset(response, path, lang, now) {
   if (response.status !== 200) return response;
   if (path === '/opportunities.json') {
     return response.json().then(data => {
-      data.records = data.records.filter(row => deadlineExpiry(row) > now && row.availability !== 'ended');
+      // An early close and a temporarily missing entry have different meanings for saved rounds.
+      data.ended_rounds ??= [];
+      data.records = data.records.filter(row => {
+        if (deadlineExpiry(row) > now && row.availability !== 'ended') return true;
+        data.ended_rounds.push({id:row.id, round_id:row.round_id});
+        return false;
+      });
       return Response.json(data,{headers:liveHeaders(response)});
     });
   }

@@ -7,7 +7,7 @@ import {dateCopy} from './status.mjs';
 import {publicDeadline, deadlineLabel} from './deadlines.mjs';
 import {validatePublic} from './quality.mjs';
 import {catalogRecord, catalogVersion} from './catalog.mjs';
-import {countryCodes, countryNavigation, countryPage, dataLink, detailConditions, eligibilityFacts, organizerLink, organizerPage} from './countries.mjs';
+import {countryCodes, countryNavigation, countryPage, dataLink, detailConditions, eligibilityFacts, organizerLink, organizerPage, reviewHub} from './countries.mjs';
 import {publicEditorial} from './editorial.mjs';
 import {calendarEvent} from './calendar.mjs';
 import {feedPath, feedType, publicationDates, renderFeed} from './feed.mjs';
@@ -87,7 +87,7 @@ const iconVersion = '5cf2e8207d44';
 const versionedIcon = path => path.replace(/\.([^.]+)$/, `-${iconVersion}.$1`);
 const iconAssets = ['favicon.ico', 'apple-touch-icon.png', 'assets/mark.svg'];
 
-for (const asset of ['style.css', 'client.mjs', 'gestures.mjs', 'domain.mjs', 'deadlines.mjs', 'status.mjs', 'mark.svg', 'social.png', 'chevron.svg']) {
+for (const asset of ['style.css', 'client.mjs', 'review.mjs', 'review-state.mjs', 'conditions.mjs', 'gestures.mjs', 'domain.mjs', 'deadlines.mjs', 'status.mjs', 'mark.svg', 'social.png', 'chevron.svg']) {
   await copyFile('site/' + asset, dist + '/assets/' + asset);
 }
 for (const asset of ['favicon.ico', 'apple-touch-icon.png']) {
@@ -111,7 +111,11 @@ await write('_headers', analytics ? withImages
   .replace("connect-src 'self';", `connect-src 'self' ${collection} https://www.googletagmanager.com;`) : withImages);
 const catalogRecords = [...rows,...editorial.quests].map(row => catalogRecord(row,rssDates));
 const catalogById = new Map(catalogRecords.map(row => [row.id,row]));
-await write('opportunities.json', JSON.stringify({schema_version:catalogVersion, generated_at:dataset.generated_at, records:catalogRecords}));
+const endedRounds = [
+  ...(dataset.ended_rounds || []).filter(row => !retiredAffiliateIds.includes(row.id)),
+  ...editorial.endedQuests.map(row => ({id:row.id, round_id:row.round_id || row.id})),
+];
+await write('opportunities.json', JSON.stringify({schema_version:catalogVersion, generated_at:dataset.generated_at, records:catalogRecords, ended_rounds:endedRounds}));
 
 export const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
@@ -240,6 +244,7 @@ ${alternates(page,locales).map(([locale,href]) => `<link rel="alternate" hreflan
 <meta property="og:image" content="${origin.origin}/assets/social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 ${iconLinks}<link rel="stylesheet" href="/assets/style.css">
 <script type="module" src="/assets/client.mjs"></script>
+${page === 'opportunities' || countryCodes.includes(page.toUpperCase()) ? '<script type="module" src="/assets/review.mjs"></script>' : ''}
 ${consent ? '<script type="module" src="/assets/analytics.mjs"></script>' : ''}</head>
 <body><a class="skip" href="#main">${t.skip}</a><header class="masthead"><div class="wrap header-inner${mastheadControl ? ' header-inner--residence' : ''}">
 <a href="${url(lang)}" class="brand">${brand(t.copyright)}</a>${switcher}${mastheadControl}
@@ -823,7 +828,7 @@ ${genreLinks(lang,consumer)}${rewardsPreview}${guidesPreview}${hapitasAd}`);
       ? [...available,...editorial.quests.filter(entry => entry.locales.includes(lang)).map(entry => ({category:entry.type}))]
       : available;
     await page(lang,key,title,description,`<header class="intro"><h1>${e(title)}</h1>${sweepstakes ? `<a class="text-link" href="${url(lang,'opportunities')}">${e(t.sweepstakesGuide.allListings)}</a>` : `<p class="lead">${e(description)}</p>`}
-${key === 'opportunities' && guideLocales.includes(lang) ? `<a href="${url(lang,'guides')}">${e(t.pages.guides[0])}</a>` : ''}${key === 'affiliates' ? `<a href="${url(lang,'rewards')}">${t.pages.rewards[0]} →</a>` : ''}</header>${sweepstakes || key === 'opportunities' ? countryNavigation(lang) : ''}${sweepstakes || key === 'opportunities' ? genreLinks(lang,genres,sweepstakes) : ''}${key === 'rewards' ? rewardsGuide(lang,available) + rewardsSponsorLink(lang,available) : ''}${directory(lang,available,sweepstakes,key === 'opportunities')}${sweepstakes ? sweepstakesGuide(lang,available) + rewardsGuideLink(lang) : ''}`,key === 'rewards' || available.length > 0 || key === 'opportunities' && editorial.quests.some(entry => entry.locales.includes(lang)),
+${key === 'opportunities' && guideLocales.includes(lang) ? `<a href="${url(lang,'guides')}">${e(t.pages.guides[0])}</a>` : ''}${key === 'affiliates' ? `<a href="${url(lang,'rewards')}">${t.pages.rewards[0]} →</a>` : ''}</header>${sweepstakes || key === 'opportunities' ? countryNavigation(lang) : ''}${key === 'opportunities' ? reviewHub('all') : ''}${sweepstakes || key === 'opportunities' ? genreLinks(lang,genres,sweepstakes) : ''}${key === 'rewards' ? rewardsGuide(lang,available) + rewardsSponsorLink(lang,available) : ''}${directory(lang,available,sweepstakes,key === 'opportunities')}${sweepstakes ? sweepstakesGuide(lang,available) + rewardsGuideLink(lang) : ''}`,key === 'rewards' || available.length > 0 || key === 'opportunities' && editorial.quests.some(entry => entry.locales.includes(lang)),
       sweepstakes && available.length ? mastheadResidence(lang,available) : '');
   }
   for (const key of secondary.filter(key => !['affiliates','guaranteed'].includes(key))) {
