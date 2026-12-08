@@ -10,7 +10,7 @@ export const dateCopy = {
 export function updateDates(root, now, lang) {
   const t = dateCopy[lang] || dateCopy.en;
   for (const time of root.querySelectorAll('[data-deadline-date]')) {
-    time.textContent = deadlineLabel({deadline_date:time.dataset.deadlineDate,deadline_timezone:time.dataset.deadlineZone},lang,now);
+    time.textContent = deadlineLabel({deadline_date:time.dataset.deadlineDate,deadline_calendar_timezone:time.dataset.deadlineZone},lang,now);
   }
   const countryEmpty = root.querySelector('[data-country-empty]');
   if (countryEmpty) {

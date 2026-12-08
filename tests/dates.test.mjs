@@ -74,8 +74,10 @@ test('public deadlines preserve precision and keep local wall clocks distinct fr
   assert.equal(Date.parse(exact.deadline_at),Date.parse('2026-12-31T23:59:59-05:00'));
   assert.equal(exact.deadline_timezone,'America/New_York');
   assert.match(deadlineLabel(exact,'en',now),/23:59:59/);
-  const dateOnly = publicDeadline({deadline_date:'2026-11-01',deadline_timezone:'America/New_York'});
+  const dateOnly = publicDeadline({deadline_date:'2026-11-01',deadline_calendar_timezone:'America/New_York'});
   assert.equal(dateOnly.deadline_at,null);
+  assert.equal(dateOnly.deadline_timezone,null);
+  assert.equal(dateOnly.deadline_timezone_status,'unconfirmed');
   assert.equal(dateOnly.deadline_time_status,'unconfirmed');
   const boundary = Date.parse('2026-11-02T05:00:00Z'); // fall DST transition
   assert.equal(deadlineExpiry(dateOnly),boundary);

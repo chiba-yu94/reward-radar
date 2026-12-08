@@ -58,10 +58,15 @@ const sponsoredLink = row => row.affiliate_approval_status === 'approved' && row
   Date.parse(row.affiliate_expires_at) > now;
 const affiliatePlacement = row => row.category === 'affiliate' || Boolean(row.affiliate_url);
 const retiredAffiliateIds = ['freecash','infoq','rakuten-insight','hubspot-affiliate','kit-affiliate'];
-const rows = ordered(dataset.records.filter(row => !expired(row, now) &&
+const accepted = dataset.records.filter(row => !expired(row, now) &&
   (legacyAffiliates
     ? (!(taskService(row) || row.affiliate_url) || sponsoredLink(row))
-    : !affiliatePlacement(row) && !retiredAffiliateIds.includes(row.id))), now);
+    : !affiliatePlacement(row) && !retiredAffiliateIds.includes(row.id)));
+// Interpret historical precision once before rendering any public surface.
+const rows = ordered(accepted.map(row => {
+  const precision = publicDeadline(row);
+  return {...row, ...precision, deadline:precision.deadline_at};
+}), now);
 // Keep the originally shared Twinkii URLs after closing, without recycling
 // expired or unreviewed opportunities into the public dataset or directories.
 const twinkiiId = 'twinkii-high-score-contest-3';
@@ -265,7 +270,7 @@ const deadlineText = (row,lang,fallback = '') => {
   const d = publicDeadline(row);
   const value = d.deadline_at || d.deadline_local_datetime || d.deadline_date;
   if (!value) return row.availability === 'ongoing' ? copy[lang].ongoing : fallback;
-  const attrs = d.deadline_date ? ` data-deadline-date="${e(d.deadline_date)}" data-deadline-zone="${e(d.deadline_timezone || '')}"` : '';
+  const attrs = d.deadline_date ? ` data-deadline-date="${e(d.deadline_date)}" data-deadline-zone="${e(d.deadline_calendar_timezone || '')}"` : '';
   return `<time datetime="${e(value)}"${attrs}>${e(deadlineLabel(d,lang,now))}</time>`;
 };
 async function calendarLink(scope,row,lang,title,zone,uidScope = scope) {
@@ -788,11 +793,11 @@ ${external(hapitasUrl,t.hapitas.cta,'affiliate_click')}
   const rewardsPreview = `<section class="section"><div class="section-heading"><h2><a href="${url(lang,'rewards')}#rewards-comparison">${t.pages.rewards[0]}</a></h2><p>${t.rewardsLead}</p></div><div class="cards">${['freecash','infoq','rakuten-insight','research-panel','prolific'].map(id => rewardRows.find(row => row.id === id)).filter(Boolean).map(row => card(row,lang)).join('')}</div></section>`;
   await page(lang,'',t.tagline,t.lead,`<section class="hero"><div class="hero-copy"><p class="eyebrow">${t.cap}</p><h1>${t.tagline}</h1><p class="lead">${t.lead}</p>
 <form class="home-search" role="search" action="${url(lang,'opportunities')}" method="get"><label class="sr-only" for="home-query">${t.search}</label><input id="home-query" type="search" name="q" maxlength="150" placeholder="${e(t.placeholder)}"><button type="submit">${t.searchSubmit}</button></form>
-<div class="home-shortcuts"><a href="${url(lang,'sweepstakes')}#no-sns-giveaways">${e(t.sweepstakesGuide.shortcut)}</a><a href="${url(lang,'sweepstakes')}?easyApply=yes">${t.application.easyApply}</a><a href="${url(lang,'international')}">${t.pages.international[0]}</a><a href="${url(lang,'opportunities')}">${e(t.allListings)}</a><a href="${url(lang,'recent')}">${e(t.pages.recent[0])}</a>${guideLocales.includes(lang) ? `<a href="${url(lang,'guides')}">${e(t.pages.guides[0])}</a>` : ''}${organizerLink(lang)}</div></div></section>
-${countryNavigation(lang)}
+<div class="home-shortcuts"><a href="${url(lang,'sweepstakes')}#no-sns-giveaways">${e(t.sweepstakesGuide.shortcut)}</a><a href="${url(lang,'sweepstakes')}?easyApply=yes">${t.application.easyApply}</a><a href="${url(lang,'international')}">${t.pages.international[0]}</a><a href="${url(lang,'opportunities')}">${e(t.allListings)}</a><a href="${url(lang,'recent')}">${e(t.pages.recent[0])}</a>${guideLocales.includes(lang) ? `<a href="${url(lang,'guides')}">${e(t.pages.guides[0])}</a>` : ''}<a href="#browse-by-residence">${lang === 'ja' ? '居住国で探す' : 'Browse by country'}</a>${organizerLink(lang)}</div></div></section>
 <section class="section featured"><div class="section-heading"><h2>${t.closing}</h2><a href="${url(lang,'sweepstakes')}">${t.browse} →</a></div>
 <div class="cards" data-expiry-list data-expiry-limit="${featuredLimit}"${featured.length ? '' : ' hidden'}>${featured.map((row,index) => card(row,lang,'',index >= featuredLimit)).join('')}</div>
 <p class="notice" data-expiry-empty${featured.length ? ' hidden' : ''}>${e(t.homeGiveawaysEmpty)} <a href="${url(lang,'sweepstakes')}">${e(t.browse)} →</a></p></section>
+${countryNavigation(lang)}
 ${dataLink(lang,catalogVersion,dataset.generated_at)}
 ${genreLinks(lang,consumer)}${rewardsPreview}${guidesPreview}${hapitasAd}`);
   await page(lang,'recent',...t.pages.recent,`<header class="intro"><h1>${e(t.pages.recent[0])}</h1><p class="lead">${e(t.pages.recent[1])}</p>

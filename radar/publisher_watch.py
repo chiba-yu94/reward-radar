@@ -24,6 +24,20 @@ PAID = re.compile(r'購入して応募|購入のレシート|購入したレシ�
 ERRORS = (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError)
 
 
+def reviewed_monthly_day(row):
+    # Compare the organizer's printed calendar date, independently of time precision.
+    if row.get('deadline_date'):
+        return date.fromisoformat(row['deadline_date']).isoformat()
+    if row.get('deadline_local_datetime'):
+        return datetime.fromisoformat(row['deadline_local_datetime']).date().isoformat()
+    value = row.get('deadline_at') or row.get('deadline')
+    if value:
+        instant = datetime.fromisoformat(value)
+        require(instant.tzinfo is not None, 'Exact deadline requires a timezone')
+        return instant.astimezone(TOKYO).date().isoformat()
+    return None
+
+
 def publisher_key(name):
     return compact(unicodedata.normalize('NFKC', name)).casefold()
 
@@ -182,8 +196,8 @@ def build_publisher_report(config, rows, sources, editorial, publication_log, pr
                 # Reused link is not a duplicate if its reviewed prior period has ended.
                 known_round = any(
                     publisher_key(r['provider']) == key and
-                    r['published_status'] == 'approved' and r.get('deadline') and
-                    stamp(r['deadline']).astimezone(TOKYO).date().isoformat() == observed['deadline'] and
+                    r['published_status'] == 'approved' and
+                    reviewed_monthly_day(r) == observed['deadline'] and
                     url_key(url) in {url_key(r['official_url']), url_key(r['source_url'])}
                     for r in rows
                 )

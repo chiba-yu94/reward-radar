@@ -342,7 +342,7 @@ test('Japan guide requires explicit, current residence eligibility and open free
     {eligible_countries:['GB'], shipping_countries:['JP']},
     {eligibility_verified:false},
     {availability:'ended'},
-    {deadline_at:'2026-11-08T11:59:59Z', deadline_date:null, deadline_date_only:false},
+    {deadline_at:'2026-11-08T11:59:59Z', deadline_timezone:'Asia/Tokyo', deadline_date:null, deadline_date_only:false},
     {deadline:null, deadline_at:null, deadline_date:null, availability:'unknown'},
     {last_checked_at:'2026-10-09T12:00:00Z'},
     {last_checked_at:'2026-11-08T12:00:01Z'},

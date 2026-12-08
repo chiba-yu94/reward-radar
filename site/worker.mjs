@@ -35,7 +35,7 @@ function liveAsset(response, path, lang, now) {
       if (end && Date.parse(end) <= now) el.remove();
     }})
     .on('[data-deadline-date]',{element(el) {
-      const spec = {deadline_date:el.getAttribute('data-deadline-date'),deadline_timezone:el.getAttribute('data-deadline-zone')};
+      const spec = {deadline_date:el.getAttribute('data-deadline-date'),deadline_calendar_timezone:el.getAttribute('data-deadline-zone')};
       el.setInnerContent(deadlineLabel(spec,lang,now));
     }})
     .on('[data-closed-at], [data-quest-ended-notice]',{element(el) {

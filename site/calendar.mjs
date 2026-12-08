@@ -19,12 +19,12 @@ function fold(line) {
   return result;
 }
 
-export function calendarEvent(row, {scope, lang, title, zone, detailUrl, now}) {
+export function calendarEvent(row, {scope, lang, title, detailUrl, now}) {
   const d = publicDeadline(row);
   const checked = timestamp(row.last_checked_at);
-  if (!zone || !d.deadline_timezone || (!d.deadline_at && !d.deadline_date) ||
+  if ((!d.deadline_at && !(d.deadline_date && d.deadline_calendar_timezone)) ||
       expired(row,now) || freshness(row,now).state !== 'fresh') return null;
-  const description = [deadlineLabel(d,lang,now) + ' (' + d.deadline_timezone + ')'];
+  const description = [deadlineLabel(d,lang,now) + (d.deadline_at ? ' (' + d.deadline_timezone + ')' : '')];
   let dates;
   if (d.deadline_date) {
     const day = Date.parse(d.deadline_date + 'T00:00:00Z');

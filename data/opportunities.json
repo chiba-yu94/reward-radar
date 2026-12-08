@@ -1177,7 +1177,7 @@
       "source_url": "https://www.ja-town.com/shop/pages/5610/presentforyou.aspx",
       "checked_at": "2026-11-05T07:10:00Z"
     },
-    "deadline_timezone": "Asia/Tokyo",
+    "deadline_calendar_timezone": "Asia/Tokyo",
     "shipping_countries": [
       "JP"
     ],
@@ -1340,7 +1340,7 @@
       "source_url": "https://www.pref.saitama.lg.jp/saitama-wassyoi/enjoy/news081027.html",
       "checked_at": "2026-11-05T07:10:00Z"
     },
-    "deadline_timezone": "Asia/Tokyo"
+    "deadline_calendar_timezone": "Asia/Tokyo"
   },
   {
     "id": "doutor-latte-2026",
@@ -1716,7 +1716,7 @@
     "description_en": "Fifty entrants will win a toothbrush and interdental brush set.",
     "eligibility_ja": "日本国内に住むクラブサンスター会員。会員登録は無料です。",
     "eligibility_en": "Club Sunstar members residing in Japan. Membership is free.",
-    "deadline_timezone": "Asia/Tokyo"
+    "deadline_calendar_timezone": "Asia/Tokyo"
   },
   {
     "id": "obu-city-quiz-november-2026",
@@ -1786,7 +1786,7 @@
     "description_en": "Answer the newsletter quiz correctly and complete the survey for a chance to win items from local businesses.",
     "eligibility_ja": "市外からも応募可能。海外からの応募可否は未確認です。酒類は未成年者の応募不可。",
     "eligibility_en": "People outside Obu may enter. Eligibility from overseas is unverified. Minors may not enter for alcoholic prizes.",
-    "deadline_timezone": "Asia/Tokyo"
+    "deadline_calendar_timezone": "Asia/Tokyo"
   },
   {
     "id": "freecash",
@@ -2462,7 +2462,7 @@
     "participation_method": "form",
     "deadline": null,
     "deadline_date": "2026-12-24",
-    "deadline_timezone": "Asia/Tokyo",
+    "deadline_calendar_timezone": "Asia/Tokyo",
     "deadline_date_only": true,
     "official_url": "https://www.marinfood.co.jp/present_m/",
     "affiliate_url": null,
@@ -2543,7 +2543,7 @@
     "participation_method": "form",
     "deadline": null,
     "deadline_date": "2026-12-15",
-    "deadline_timezone": "Asia/Tokyo",
+    "deadline_calendar_timezone": "Asia/Tokyo",
     "deadline_date_only": true,
     "official_url": "https://binkanhada.yuskin.co.jp/",
     "affiliate_url": null,
@@ -2623,7 +2623,7 @@
     "participation_method": "form",
     "deadline": null,
     "deadline_date": "2026-12-31",
-    "deadline_timezone": "Asia/Tokyo",
+    "deadline_calendar_timezone": "Asia/Tokyo",
     "deadline_date_only": true,
     "official_url": "https://www.baj.or.jp/public_relations/battery-quiz/index.html",
     "affiliate_url": null,
@@ -2702,7 +2702,7 @@
     "participation_method": "form",
     "deadline": null,
     "deadline_date": "2027-01-31",
-    "deadline_timezone": "Asia/Tokyo",
+    "deadline_calendar_timezone": "Asia/Tokyo",
     "deadline_date_only": true,
     "official_url": "https://toycard.net/index.html",
     "affiliate_url": null,
@@ -2785,7 +2785,7 @@
     "participation_method": "form",
     "deadline": null,
     "deadline_date": "2026-12-31",
-    "deadline_timezone": "Asia/Tokyo",
+    "deadline_calendar_timezone": "Asia/Tokyo",
     "deadline_date_only": true,
     "official_url": "https://hakatawagyudaro.net/",
     "affiliate_url": null,
@@ -2863,7 +2863,7 @@
     "participation_method": "form",
     "deadline": null,
     "deadline_date": "2026-12-31",
-    "deadline_timezone": "Asia/Tokyo",
+    "deadline_calendar_timezone": "Asia/Tokyo",
     "deadline_date_only": true,
     "official_url": "https://www.hakatanoshio.co.jp/topics/12%e6%9c%88%e3%82%af%e3%82%a4%e3%82%bade%e3%83%97%e3%83%ac%e3%82%bc%e3%83%b3%e3%83%88%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%9a%e3%83%bc%e3%83%b3-2/",
     "affiliate_url": null,
@@ -3106,7 +3106,7 @@
     "participation_method": "form",
     "deadline": null,
     "deadline_date": "2026-12-31",
-    "deadline_timezone": "Asia/Tokyo",
+    "deadline_calendar_timezone": "Asia/Tokyo",
     "deadline_date_only": true,
     "official_url": "https://sangaria.co.jp/campaign-top/present/",
     "affiliate_url": null,

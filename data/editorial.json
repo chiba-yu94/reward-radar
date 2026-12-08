@@ -24,7 +24,7 @@
       "deadline": null,
       "deadline_date": "2026-11-29",
       "deadline_date_only": true,
-      "deadline_timezone": "Asia/Tokyo",
+      "deadline_calendar_timezone": "Asia/Tokyo",
       "last_checked_at": "2026-11-23T02:20:00Z",
       "official_url": "https://life-design-art.jp/competition/2nd/",
       "review": {

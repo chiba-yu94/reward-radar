@@ -4,6 +4,14 @@ A Japanese and English directory of free consumer giveaways and gifts. Consumer 
 
 Production: [Japanese](https://freebietrail.com/ja/) · [English](https://freebietrail.com/en/)
 
+## Country directories and public data
+
+The Japanese and English directories each have fixed `jp/`, `us/` and `gb/` routes. The URL selects the directory. A listing can still have age, regional, delivery or registration restrictions. [Japanese directories](https://freebietrail.com/ja/jp/) · [English directories](https://freebietrail.com/en/jp/)
+
+The public catalog publishes `schema_version`, `generated_at` (UTC) and `records`. Each record links to the official organizer and includes separate reviewed eligibility conditions. An exact `deadline_at` includes an offset and is paired with the official `deadline_timezone`. A date without a time uses `deadline_date` and an unconfirmed time status. Its `deadline_calendar_timezone` controls the local date rollover and is independent of any timezone stated by the organizer. A wall clock with an unknown zone uses `deadline_local_datetime` and an unconfirmed timezone status. The compatibility field `deadline` is populated only for an exact instant. [Public JSON](https://freebietrail.com/opportunities.json)
+
+The pair `id` and `round_id` identifies an edition. When a new edition reuses a detail URL, record its new `round_id` and `round_added_at` in the reviewed input. Keep both values for corrections to the same edition.
+
 ## Run locally
 
 Requires Python 3.11+ and Node.js 22+. The collector and static site have no runtime package dependencies. Wrangler is pinned as a deployment tool.

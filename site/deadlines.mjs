@@ -15,10 +15,13 @@ export function publicDeadline(row) {
     ? row.deadline_at || legacy || null : null;
   const local = row.deadline_local_datetime || null;
   const day = row.deadline_date || (row.deadline_date_only && legacy && zone ? localDay(Date.parse(legacy),zone) : null);
+  // In older snapshots the timezone beside a date-only sentinel was used to find the publisher's day.
+  const officialZone = row.deadline_date_only && legacy && !row.deadline_date ? null : zone;
   return {
-    deadline_at:at, deadline_date:day, deadline_local_datetime:local, deadline_timezone:zone,
+    deadline_at:at, deadline_date:day, deadline_local_datetime:local, deadline_timezone:officialZone,
+    deadline_calendar_timezone:day ? row.deadline_calendar_timezone || zone : null,
     deadline_time_status:at || local ? 'confirmed' : 'unconfirmed',
-    deadline_timezone_status:zone ? 'confirmed' : 'unconfirmed',
+    deadline_timezone_status:officialZone ? 'confirmed' : 'unconfirmed',
   };
 }
 
@@ -38,13 +41,13 @@ export function deadlineExpiry(row) {
     return Number.isFinite(exact) ? exact : Infinity;
   }
   const next = Date.parse(day + 'T00:00:00Z') + 86_400_000;
-  if (!d.deadline_timezone) return next + 12 * 3_600_000;
-  const key = d.deadline_timezone + '/' + day;
+  if (!d.deadline_calendar_timezone) return next + 12 * 3_600_000;
+  const key = d.deadline_calendar_timezone + '/' + day;
   if (dayBoundaries.has(key)) return dayBoundaries.get(key);
   let low = next - 15 * 3_600_000, high = next + 13 * 3_600_000;
   while (high - low > 1) {
     const mid = low + Math.floor((high-low)/2);
-    if (localDay(mid,d.deadline_timezone) <= day) low = mid;
+    if (localDay(mid,d.deadline_calendar_timezone) <= day) low = mid;
     else high = mid;
   }
   if (dayBoundaries.size >= 256) dayBoundaries.clear();
@@ -64,7 +67,7 @@ export function deadlineLabel(row,lang,now) {
     return d.deadline_local_datetime.replace('T',' ') + (lang === 'ja' ? '（タイムゾーン未確認）' : ' (time zone unconfirmed)');
   }
   if (!d.deadline_date) return '';
-  const today = d.deadline_timezone && localDay(now,d.deadline_timezone) === d.deadline_date;
+  const today = d.deadline_calendar_timezone && localDay(now,d.deadline_calendar_timezone) === d.deadline_date;
   const label = new Intl.DateTimeFormat(locale,{...options,timeZone:'UTC'}).format(Date.parse(d.deadline_date+'T00:00:00Z'));
   if (lang === 'ja') return label + (today ? '（本日締切・時刻未確認）' : '（時刻未確認）');
   return label + (today ? ' (closes today; time unconfirmed)' : ' (time unconfirmed)');

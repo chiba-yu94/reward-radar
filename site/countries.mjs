@@ -53,7 +53,7 @@ export function organizerLink(lang) {
 export function countryNavigation(lang, current = '') {
   const t = labels[lang];
   const links = countryCodes.map(code => `<a data-residence-choice="${code}" href="/${lang}/${code.toLowerCase()}/"${code === current ? ' aria-current="page"' : ''}>${t.names[code]}</a>`);
-  return `<nav class="residence-navigation" data-residence-nav aria-label="${t.navigation}"><strong>${t.navigation}</strong>
+  return `<nav id="browse-by-residence" class="residence-navigation" data-residence-nav aria-label="${t.navigation}"><strong>${t.navigation}</strong>
 ${links.join(' ')} <a data-residence-choice="" href="/${lang}/opportunities/">${t.any}</a>
 <span data-residence-memory hidden><span>${t.remembered} · <span data-residence-name></span></span> <button type="button" data-residence-reset>${t.reset}</button></span></nav>`;
 }
@@ -81,8 +81,8 @@ function countryCard(record, lang, now) {
   const detail = `/${lang}/opportunities/${encodeURIComponent(record.id)}/`;
   const cutoff = deadlineExpiry(record);
   const deadline = record.deadline_at || record.deadline_local_datetime || record.deadline_date;
-  const dayAttributes = record.deadline_date && record.deadline_timezone
-    ? ` data-deadline-date="${escape(record.deadline_date)}" data-deadline-zone="${escape(record.deadline_timezone)}"` : '';
+  const dayAttributes = record.deadline_date && record.deadline_calendar_timezone
+    ? ` data-deadline-date="${escape(record.deadline_date)}" data-deadline-zone="${escape(record.deadline_calendar_timezone)}"` : '';
   const deadlineText = deadlineLabel(record, lang, now) || t.noDeadline;
   return `<article class="card country-card" data-country-record="${escape(record.id)}" data-round-id="${escape(record.round_id)}" data-official-url="${escape(record.official_url)}"${Number.isFinite(cutoff) ? ` data-country-until="${cutoff}"` : ''}>
 <h3><a href="${detail}">${title}</a></h3><p class="card-summary">${escape(record['description_' + lang])}</p>

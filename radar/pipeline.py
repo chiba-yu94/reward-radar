@@ -255,6 +255,10 @@ def validate(row, source, now):
         datetime.fromisoformat(day)
     if row["deadline"] is not None:
         stamp(row["deadline"])
+    calendar_zone = row.get("deadline_calendar_timezone")
+    if calendar_zone:
+        require(day, "Calendar timezone requires a deadline date")
+        ZoneInfo(calendar_zone)
     if zone:
         require(row["deadline"] is not None or day is not None, "Timezone requires a deadline")
         try:
@@ -302,7 +306,8 @@ def deadline_end(row):
     day = row.get("deadline_date") or (row.get("deadline_local_datetime") or "")[:10]
     if day:
         # An unzoned wall clock does not establish an instant. Retire once its date is past everywhere.
-        zone = ZoneInfo(row["deadline_timezone"]) if row.get("deadline_timezone") else timezone(-timedelta(hours=12))
+        calendar_zone = row.get("deadline_calendar_timezone") or row.get("deadline_timezone")
+        zone = ZoneInfo(calendar_zone) if calendar_zone else timezone(-timedelta(hours=12))
         return (datetime.fromisoformat(day) + timedelta(days=1)).replace(tzinfo=zone)
     if row["deadline"] is None:
         return None
@@ -385,6 +390,8 @@ def publish(rows, sources, observation, output, database, now):
             public["availability"] = row.get("availability", "unknown")
             public["deadline_timezone"] = row.get("deadline_timezone")
             public["deadline_date_only"] = bool(row.get("deadline_date") or row.get("deadline_date_only"))
+            if row.get("deadline_calendar_timezone"):
+                public["deadline_calendar_timezone"] = row["deadline_calendar_timezone"]
             if row.get("deadline_date"):
                 public["deadline_date"] = row["deadline_date"]
             if row.get("deadline_local_datetime"):
