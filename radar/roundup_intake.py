@@ -81,6 +81,7 @@ class Reviewed:
     deadline: str
     approved: bool
     edition: str
+    local_deadline: str = ''
 
     def identity(self):
         return '|'.join((self.listing_id, self.deadline or '', self.edition))
@@ -97,7 +98,7 @@ def registry(rows, sources, editorial):
         if not number:
             number = re.fullmatch(r'(?:round|edition)[-:](\d+)', r.get('round_id', ''))
         records.append(Reviewed(r['id'], primary, urls, reviewed_monthly_day(r), approved,
-                                str(int(number[1])) if number else ''))
+                                str(int(number[1])) if number else '', r.get('deadline_local_datetime') or ''))
     for r in editorial['quests']:
         urls = {key(u) for u in (r['official_url'], r.get('review', {}).get('evidence_url')) if u}
         records.append(Reviewed(r['id'], urls, urls, reviewed_monthly_day(r), r['status'] == 'approved', ''))
@@ -112,13 +113,15 @@ def registered_round(item, records):
     if not edition and round_key.startswith('round:'):
         edition = round_key.removeprefix('round:')
     end = deadline(item)
+    local_end = item.get('conditions', {}).get('deadline_local', {}).get('value')
     uncertain = False
     for r in records:
         if not (heads & r.urls or urls & r.primary):
             continue
         if edition and r.edition and str(edition) != r.edition:
             continue
-        if end and r.deadline and end != r.deadline:
+        # The organizer can print January 11 at 24:00, stored as January 12 at 00:00.
+        if end and r.deadline and end != r.deadline and not (local_end and local_end == r.local_deadline):
             continue
         if (edition and r.edition) or (end and r.deadline) or not (edition or end):
             return r, False
