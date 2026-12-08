@@ -3673,5 +3673,887 @@
       },
       "shipping_fee": "free"
     }
+  },
+  {
+    "id": "moranbong-sukiyaki-shabu-2026-12",
+    "source_id": "moranbong-sukiyaki-shabu-2026-12",
+    "provider": "モランボン株式会社",
+    "category": "sweepstakes",
+    "eligible_countries": [
+      "JP"
+    ],
+    "eligibility_verified": true,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "当選は賞品の発送をもって発表されます。発送は2027年1月下旬からの予定です。",
+      "en": "Winners are notified by delivery. Shipping is scheduled to begin in late January 2027."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": null,
+    "official_url": "https://www.moranbong.co.jp/knowenjoy/detail/12083.html",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://www.moranbong.co.jp/knowenjoy/detail/12083.html",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-08T06:48:41Z",
+    "last_checked_at": "2026-12-08T07:25:33Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "モランボン すき焼のたれ＆しゃぶしゃぶプレゼント",
+    "title_en": "Moranbong sukiyaki and shabu-shabu giveaway",
+    "description_ja": "すき焼のたれ、しゃぶしゃぶ用のスープ、ごまだれ、肉旨ぽん酢の4商品が、抽選で100名に当たります。",
+    "description_en": "One hundred winners each receive sukiyaki sauce, shabu-shabu broth and two dipping sauces (sesame and ponzu).",
+    "eligibility_ja": "日本国内在住の方が対象です。応募は1人1回までです。",
+    "eligibility_en": "Open to residents of Japan. One entry per person.",
+    "prize_category": "food",
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "email",
+        "phone",
+        "address"
+      ],
+      "winner": [],
+      "steps": {
+        "ja": "公式ページから応募フォームを開き、氏名とふりがな、メールアドレス、電話番号、住所を入力します。餃子についての設問は任意です。",
+        "en": "Open the entry form from the campaign page and enter your name, its phonetic spelling, email, phone number and address. The questions about gyoza are optional."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://www.moranbong.co.jp/inquiry/campaign20261201.html",
+      "checked_at": "2026-12-08T07:25:33Z"
+    },
+    "giveaway_ja": {
+      "prize": "すき焼のたれ310g、スープでしゃぶしゃぶ、つけだれ2種（すりたてごま・肉旨ぽん酢）",
+      "winners": "100名",
+      "steps": [
+        "公式ページの「キャンペーンに応募する」からフォームを開きます。",
+        "氏名とふりがな、連絡先、住所を記入し、確認画面から応募します。餃子についての設問への回答は任意です。"
+      ],
+      "rules": [
+        "応募は1人1回までです。"
+      ],
+      "cautions": [
+        "応募完了のお知らせを受け取れるよう、moranbong.co.jpからのメールを受信できる設定にしてください。"
+      ],
+      "fulfillment": "当選者には2027年1月下旬から順次、賞品が届く予定です。発送が当選通知を兼ねます。"
+    },
+    "round_id": "december-2026",
+    "round_added_at": "2026-12-08T07:25:33Z",
+    "deadline_date_only": true,
+    "deadline_date": "2027-01-05",
+    "deadline_calendar_timezone": "Asia/Tokyo"
+  },
+  {
+    "id": "oishii-yamagata-shonai-seafood-2026-12",
+    "source_id": "oishii-yamagata-shonai-seafood-2026-12",
+    "provider": "おいしい山形推進機構",
+    "category": "sweepstakes",
+    "eligible_countries": null,
+    "eligibility_verified": false,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "当選通知メールに指定の期限内に返信してください。連絡が取れない場合は無効です。送料は主催者が負担します。",
+      "en": "Winners must reply by the deadline in the notification email. Unreachable winners forfeit the prize. The organizer pays for delivery."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "survey",
+    "deadline": null,
+    "official_url": "https://nmai.org/present.html",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://nmai.org/present.html",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-08T06:48:41Z",
+    "last_checked_at": "2026-12-08T07:25:33Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "おいしい山形 庄内浜の干物5品プレゼント",
+    "title_en": "Oishii Yamagata December Shonai Coast dried fish giveaway",
+    "description_ja": "山形県の庄内浜で水揚げされた魚の干物5品が、抽選で5名に冷凍便で届きます。魚の種類は水揚げ状況などで変わります。",
+    "description_en": "Five winners each receive five frozen dried-fish items from the Shonai Coast in Yamagata. The selection depends on the catch.",
+    "eligibility_ja": "山形県農林水産部内に事務局を置くおいしい山形推進機構の日本語企画です。フォームの届け先は国内47都道府県から選びます。居住地の条件は明記されていません。",
+    "eligibility_en": "The giveaway is run in Japanese by a Yamagata organization. The form accepts addresses in Japan’s 47 prefectures. The rules do not specify residency.",
+    "prize_category": "food",
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "address",
+        "email",
+        "phone"
+      ],
+      "winner": null,
+      "steps": {
+        "ja": "公式フォームで県産品に関する質問に答え、氏名、住所、メールアドレス、日中連絡が取れる電話番号、年代を記入します。ペロリンファンクラブは登録せずに応募できます。",
+        "en": "Answer the questions about Yamagata produce, then enter your name, address, email, daytime phone number and age group. Joining the Perorin Fan Club is optional."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "survey",
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://ss.nmai.org/enquete_pre_0812.html",
+      "checked_at": "2026-12-08T07:25:33Z"
+    },
+    "giveaway_ja": {
+      "prize": "やまがた庄内浜の海の幸（庄内の干物5品・冷凍）",
+      "winners": "5名",
+      "steps": [
+        "公式ページの「プレゼントに応募する」から、県産米などに関するアンケートに答えます。",
+        "氏名、届け先、メールアドレス、日中の電話番号、年代を記入します。ファンクラブの登録を希望しない方は「登録しない」を選んで応募できます。"
+      ],
+      "rules": [
+        "応募は1人1回です。複数回応募しても有効なのは1回分です。"
+      ],
+      "cautions": [
+        "当選メールには指定の期限（通知から3日〜1週間程度）までに返信してください。期限切れやメール・電話で連絡が取れない場合は当選が無効になります。"
+      ],
+      "fulfillment": "当選連絡は2027年1月中旬にメールで届く予定です。日中に電話が来る場合もあります。賞品は本人宛てに発送され、送料は主催者が負担します。"
+    },
+    "round_id": "december-2026",
+    "round_added_at": "2026-12-08T07:25:33Z",
+    "domestic_audience_ja": {
+      "organizer_country": "JP",
+      "basis": "山形県農林水産部内に事務局を置くおいしい山形推進機構が日本語で実施し、応募フォームでは国内47都道府県から届け先を選びます。",
+      "page_url": "https://nmai.org/present.html",
+      "form_url": "https://ss.nmai.org/enquete_pre_0812.html",
+      "checked_at": "2026-12-08T07:25:33Z"
+    },
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://ss.nmai.org/enquete_pre_0812.html",
+    "regional_terms": {
+      "shipping_fee": "free"
+    },
+    "deadline_date_only": true,
+    "deadline_date": "2026-12-31",
+    "deadline_calendar_timezone": "Asia/Tokyo"
+  },
+  {
+    "id": "asahi-gf-amano-miso-2026-12",
+    "source_id": "asahi-gf-amano-miso-2026-12",
+    "provider": "アサヒグループ食品株式会社",
+    "category": "sweepstakes",
+    "eligible_countries": [
+      "JP"
+    ],
+    "eligibility_verified": true,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "発送が当選発表を兼ねます。同じ住所や電話番号が複数の当選者の配送先に登録された場合、最初の登録のみが有効となることがあります。正しい発送時期は未確認です。",
+      "en": "Prizes ship to Japanese addresses and delivery serves as notification. If multiple winners register the same address or phone number, only the earliest registration may be honored. The dispatch date is unconfirmed."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "survey",
+    "deadline": null,
+    "official_url": "https://www.asahi-gf.co.jp/campaign/present/",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://www.asahi-gf.co.jp/campaign/present/",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-08T06:48:41Z",
+    "last_checked_at": "2026-12-08T07:25:33Z",
+    "verification_status": "verified",
+    "risk_flags": [
+      "account"
+    ],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "アサヒグループ食品 アマノフーズおみそ汁5食プレゼント",
+    "title_en": "Asahi Group Foods Amano Foods five-serving miso soup giveaway",
+    "description_ja": "アマノフーズ「具王」のおみそ汁5食セットが抽選で100名に当たります。焼なす、なめこ、炒め野菜、殻付きしじみ、かに汁が各1食入っています。",
+    "description_en": "One hundred winners each receive five Amano Foods miso soups, one each with eggplant, nameko mushrooms, vegetables, shijimi clams or crab.",
+    "eligibility_ja": "国内在住者向けの無料のアサヒWebサービス会員登録が必要です。14歳未満の登録は保護者と一緒に行います。グループ各社の社員・関係者は応募できません。",
+    "eligibility_en": "Entry requires a free Asahi Web Service account, available to residents of Japan. Children under 14 must register with a guardian. Asahi Group employees and related parties are excluded.",
+    "prize_category": "food",
+    "entry": {
+      "registration": "organizer",
+      "application": null,
+      "winner": null,
+      "steps": {
+        "ja": "公式の「ご応募はこちら」から、アサヒWebサービスの会員情報で進みます。初めての方は無料登録が必要です。画面に従い、「くらしにPlus NEWS」に関するアンケートと必要事項を入力します。",
+        "en": "Use the entry link on the campaign page and continue with your Asahi Web Service account, or register for free. Follow the instructions for the questionnaire about Kurashi ni Plus NEWS and the entry details."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "register",
+        "survey",
+        "form"
+      ],
+      "free_registration": true,
+      "source_url": "https://www.asahi-gf.co.jp/web-service/asahi-gf/present/202612/form.wsp.html",
+      "checked_at": "2026-12-08T07:25:33Z"
+    },
+    "giveaway_ja": {
+      "prize": "アマノフーズおみそ汁 具王5食バラエティセット",
+      "winners": "100名",
+      "steps": [
+        "公式の「ご応募はこちら」から会員用の画面へ進みます。未登録の方はアサヒWebサービスに無料登録します。",
+        "「くらしにPlus NEWS」に関するアンケートに答え、画面に従って必要事項を確認します。"
+      ],
+      "rules": [
+        "会員登録はメールアドレスが必要で、1人1IDまでです。",
+        "アサヒグループ各社の社員・関係者は応募できません。"
+      ],
+      "cautions": [
+        "当選者の届け先住所や電話番号が重なると、最初に登録された宛先だけが有効となる場合があります。",
+        "住所の不備や長期不在で受け取れない場合は当選が無効です。賞品・当選権利の譲渡や換金はできません。"
+      ],
+      "fulfillment": "賞品は日本国内に発送され、発送が当選通知を兼ねます。公式の発送予定年月が応募期間より前のため、正しい発送時期は未確認です。"
+    },
+    "round_id": "december-2026",
+    "round_added_at": "2026-12-08T07:25:33Z",
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://www.asahi-gf.co.jp/campaign/present/",
+    "regional_terms": {
+      "age": {
+        "ja": "14歳未満は保護者と会員登録",
+        "en": "Children under 14 must register with a guardian."
+      },
+      "newsletter": "optional"
+    },
+    "deadline_local_datetime": "2027-01-05T10:00"
+  },
+  {
+    "id": "hisamitsu-feitas-quiz-2026-12",
+    "source_id": "hisamitsu-feitas-quiz-2026-12",
+    "provider": "Hisamitsu Pharmaceutical",
+    "category": "sweepstakes",
+    "eligible_countries": [
+      "JP"
+    ],
+    "eligibility_verified": true,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": null,
+    "deadline_local_datetime": "2027-01-11T23:59",
+    "official_url": "https://www.hisamitsu.info/feitas/campaign/",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://www.hisamitsu.info/feitas/campaign/",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-08T06:48:41Z",
+    "last_checked_at": "2026-12-08T07:25:56Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "prize_category": "other",
+    "high_value": true,
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://www.hisamitsu.info/feitas/campaign/",
+    "title_ja": "久光製薬 フェイタスZプレミアム 効きめで選ぶキャンペーン",
+    "title_en": "Hisamitsu Feitas Z Premium quiz giveaway",
+    "description_ja": "クイズ正解者の中から18名にカタログから選んだ賞品が当たります。外れた方の中から982名に、1,000円分のデジタルギフトが当たります。",
+    "description_en": "Choose a catalog prize and answer a quiz. Eighteen entrants win their selection, and 982 runners-up win a digital gift worth ¥1,000.",
+    "eligibility_ja": "日本国内在住の15歳以上の方が対象です。未成年は保護者の同意が必要です。久光製薬の社員・関係者は応募できません。",
+    "eligibility_en": "Open to residents of Japan aged 15 and over. Minors need a guardian’s consent. Hisamitsu employees and related parties are excluded.",
+    "regional_terms": {
+      "age": {
+        "ja": "15歳以上。未成年は保護者の同意が必要",
+        "en": "Age 15 or older. Minors need guardian consent."
+      }
+    },
+    "reward_conditions": {
+      "ja": "プレミアム各コースは発送をもって当選発表となります。当選は1人1回までです。",
+      "en": "Shipment serves as notice for the catalog prizes. Each entrant may win once."
+    },
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "address",
+        "phone",
+        "email"
+      ],
+      "winner": [],
+      "steps": {
+        "ja": "応募規約に同意し、クイズに正解したら希望の賞品と連絡先を入力します。XのフォローとLINE経由の応募は任意です。",
+        "en": "Agree to the rules, answer the quiz correctly and enter your prize choice and contact details. Following the organizer on X and entering via LINE are optional."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "quiz",
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://www.hisamitsu.info/feitas/campaign/",
+      "checked_at": "2026-12-08T07:25:56Z"
+    },
+    "giveaway_ja": {
+      "prize": "カタログから選べる賞品（A・B・Cコース）、または1,000円分のデジタルギフト",
+      "winners": "Aコース3名、Bコース5名、Cコース10名、デジタルギフト982名の計1,000名",
+      "steps": [
+        "公式ページの応募規約に同意し、「クイズに答えて応募する」から解答します。",
+        "正解したら希望の賞品を選び、氏名・住所・電話番号・メールアドレスを入力して応募します。"
+      ],
+      "rules": [
+        "期間中は複数回応募できますが、当選は1人1回までです。クイズに間違えても再挑戦できます。",
+        "Xのフォローで当選確率3倍、LINE経由で2倍になるのは任意の特典です。通常のWeb応募にSNSは要りません。",
+        "久光製薬の社員・関係者は応募できません。"
+      ],
+      "cautions": [
+        "住所の誤りや長期不在などで賞品を受け取れない場合は当選が無効になります。",
+        "入力した連絡先は賞品の発送と久光製薬からのお知らせに使われます。"
+      ],
+      "fulfillment": "プレミアム各コースは賞品を直接発送します。落選者は自動でデジタルギフトの再抽選に入ります。国内へのお届けは2027年1月下旬～2月上旬の予定です。"
+    }
+  },
+  {
+    "id": "kaden-watch-getnavi-awards-2026-27",
+    "source_id": "kaden-watch-getnavi-awards-2026-27",
+    "provider": "Impress and One Publishing",
+    "category": "sweepstakes",
+    "eligible_countries": null,
+    "eligibility_verified": false,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": null,
+    "deadline_local_datetime": "2027-01-04T23:59",
+    "official_url": "https://kaden.watch.impress.co.jp/docs/column_special/2155162.html",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://kaden.watch.impress.co.jp/docs/column_special/2155162.html",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-08T06:49:54Z",
+    "last_checked_at": "2026-12-08T07:25:56Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "prize_category": "electronics",
+    "title_ja": "家電大賞2026–2027 読者投票プレゼント",
+    "title_en": "Kaden Watch and GetNavi 2026–2027 reader voting giveaway",
+    "description_ja": "好きな家電に投票すると、抽選でロボット掃除機、炊飯器、ヘアドライヤーなどが当たります。家電に外れた方にもAmazonギフト券の再抽選があります。",
+    "description_en": "Vote for a home appliance to enter a draw for a robot vacuum, rice cooker, hair dryer or another prize. Runners-up enter a second draw for Amazon gift certificates.",
+    "eligibility_ja": "主催者は居住条件を明記していません。応募時に入力する配送先は日本の47都道府県から選びます。",
+    "eligibility_en": "The organizers do not specify a residency requirement. The shipping address form requires one of Japan’s 47 prefectures.",
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://docs.google.com/forms/d/e/1FAIpQLSe_44rE4xTPck82HMLf5N75uqbSNXNGISIvkB-WUexSmJ7TLg/viewform?usp=dialog",
+    "domestic_audience_ja": {
+      "organizer_country": "JP",
+      "basis": "国内の出版社であるインプレスとワン・パブリッシングが日本語で読者投票を案内し、応募フォームで日本国内の配送先を受け付けています。",
+      "page_url": "https://kaden.watch.impress.co.jp/docs/column_special/2155162.html",
+      "form_url": "https://docs.google.com/forms/d/e/1FAIpQLSe_44rE4xTPck82HMLf5N75uqbSNXNGISIvkB-WUexSmJ7TLg/viewform?usp=dialog",
+      "checked_at": "2026-12-08T07:25:56Z"
+    },
+    "reward_conditions": {
+      "ja": "当選は発送をもって発表されます。家電に外れた方はAmazonギフト券の再抽選に入ります。",
+      "en": "Shipment serves as winner notification. Unsuccessful appliance entrants enter a second draw for Amazon gift certificates."
+    },
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "address",
+        "phone",
+        "email"
+      ],
+      "winner": [],
+      "steps": {
+        "ja": "家電大賞にふさわしい製品を1つ選んで理由を書き、希望の賞品と配送先などの投票者情報を入力します。部門賞は任意です。",
+        "en": "Choose one product, give the reason for your vote, select your prize and provide the requested voter and shipping details. Voting in individual categories is optional."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "survey",
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://docs.google.com/forms/d/e/1FAIpQLSe_44rE4xTPck82HMLf5N75uqbSNXNGISIvkB-WUexSmJ7TLg/viewform?usp=dialog",
+      "checked_at": "2026-12-08T07:25:56Z"
+    },
+    "giveaway_ja": {
+      "prize": "ロボット掃除機、炊飯器、ヘアドライヤー、プロジェクターなど22種類。再抽選でAmazonギフト券1,000円分",
+      "winners": "家電27名、再抽選のギフト券100名",
+      "steps": [
+        "公式の投票フォームでノミネート製品を1つ選び、選んだ理由を書きます。",
+        "希望賞品、氏名・住所・電話番号・メールアドレス、年齢層・性別・職業・この企画を知った経路を入力します。"
+      ],
+      "rules": [
+        "何回でも応募できます。22部門の部門賞への投票は任意です。"
+      ],
+      "cautions": [
+        "配送先は応募時に入力します。都道府県は日本の47都道府県から選びます。"
+      ],
+      "fulfillment": "賞品の発送をもって当選発表となります。家電に当たらなかった方は自動でギフト券の再抽選に入ります。"
+    }
+  },
+  {
+    "id": "hotel-1899-tokyo-deluxe-twin-2026-12",
+    "source_id": "hotel-1899-tokyo-deluxe-twin-2026-12",
+    "provider": "1899 Hospitality / Ryumeikan Group",
+    "category": "sweepstakes",
+    "eligible_countries": null,
+    "eligibility_verified": false,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": null,
+    "deadline_local_datetime": "2026-12-22T10:00",
+    "official_url": "https://1899.jp/1899park/present-1/",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://1899.jp/1899park/present-1/",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-08T06:48:41Z",
+    "last_checked_at": "2026-12-08T07:25:56Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "prize_category": "other",
+    "title_ja": "ホテル1899東京 朝食付きペア宿泊券プレゼント",
+    "title_en": "Hotel 1899 Tokyo deluxe twin stay for two with breakfast",
+    "description_ja": "東京・新橋のホテル1899東京で、コーナーデラックスツインの朝食付きペア宿泊券が1組2名に当たります。",
+    "description_en": "One pair wins a stay with breakfast in a corner deluxe twin room at Hotel 1899 Tokyo in Shimbashi.",
+    "eligibility_ja": "居住条件は明記されていません。フォームでは日本の都道府県を選択します。宿泊券は東京・新橋のホテルで利用します。",
+    "eligibility_en": "The organizer does not specify residence eligibility. The form requires a Japanese prefecture. The stay is at the hotel in Shimbashi, Tokyo.",
+    "domestic_audience_ja": {
+      "organizer_country": "JP",
+      "basis": "龍名館グループが日本語でホテル1899東京の宿泊券を案内し、応募フォームでも日本の都道府県を選択します。",
+      "page_url": "https://1899.jp/1899park/present-1/",
+      "form_url": "https://willap.jp/p/1899/chachacha_kensyou/",
+      "checked_at": "2026-12-08T07:25:56Z"
+    },
+    "reward_conditions": {
+      "ja": "当選メールに指定期日までに返信が必要です。宿泊券はホテル1899東京で利用します。",
+      "en": "Winners must reply to the organizer’s email by the deadline in the notice. The voucher is for use at Hotel 1899 Tokyo."
+    },
+    "entry": {
+      "registration": "unknown",
+      "application": [
+        "name",
+        "email"
+      ],
+      "winner": null,
+      "steps": {
+        "ja": "公式フォームで希望商品①を選び、氏名、生年月日、性別、都道府県、メールを入力し、1899 CHACHACHA通信利用規約に同意します。",
+        "en": "Select prize ①, provide your name, date of birth, gender response, prefecture and email, and agree to the 1899 CHACHACHA newsletter terms."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "form"
+      ],
+      "free_registration": null,
+      "source_url": "https://willap.jp/p/1899/chachacha_kensyou/",
+      "checked_at": "2026-12-08T07:25:56Z"
+    },
+    "giveaway_ja": {
+      "prize": "ホテル1899東京 コーナーデラックスツインの朝食付きペア宿泊券",
+      "winners": "1組2名",
+      "steps": [
+        "公式フォームを開き、希望商品で「①」を選びます。",
+        "氏名、生年月日、性別（「回答しない」可）、都道府県、メールアドレスを入力し、1899 CHACHACHA通信の利用規約に同意します。"
+      ],
+      "rules": [
+        "宿泊券は東京都港区新橋のホテル1899東京で利用します。"
+      ],
+      "card_notes": [
+        "東京・新橋での宿泊",
+        "CHACHACHA通信の規約同意"
+      ],
+      "cautions": [
+        "当選通知に指定期日までに返信しないと当選は無効です。1899ccc@ryumeikan.co.jpからのメールを受け取れるようにしてください。",
+        "規約では登録情報を龍名館グループのサービス・企画の案内に利用します。",
+        "宿泊券でカバーする費用として公式に案内されているのは宿泊と朝食です。交通費や宿泊税の扱いは記載されていません。"
+      ],
+      "fulfillment": "応募期間終了後、主催者から当選者本人にメールが届きます。"
+    }
+  },
+  {
+    "id": "jema-kanki-day-2026",
+    "source_id": "jema-kanki-day-2026",
+    "provider": "一般社団法人日本電機工業会",
+    "category": "sweepstakes",
+    "eligible_countries": null,
+    "eligibility_verified": false,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "reward_conditions": {
+      "ja": "クイズ3問に全問正解した人が抽選の対象です。応募時に入力した住所へ賞品が届きます。",
+      "en": "Answer all three questions correctly to qualify. The organizers notify winners by shipping the prize to the address entered."
+    },
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": null,
+    "deadline_local_datetime": "2027-01-12T00:00",
+    "official_url": "https://www.kanki-day.jp/campaign2026/",
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_url": "https://www.kanki-day.jp/campaign2026/",
+    "source_permission_status": "editorial-summary",
+    "first_seen_at": "2026-12-08T06:49:54Z",
+    "last_checked_at": "2026-12-08T07:25:48Z",
+    "verification_status": "verified",
+    "risk_flags": [],
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "title_ja": "日本電機工業会「換気の日」クイズプレゼント",
+    "title_en": "Japan Electrical Manufacturers’ Association Ventilation Day quiz",
+    "description_ja": "換気についてのクイズに全問正解すると、神戸牛の肩ロースステーキやキャベツピーラーが当たります。",
+    "description_en": "Answer three ventilation questions for a chance to win Kobe beef or a cabbage peeler.",
+    "eligibility_ja": "応募フォームで国内の都道府県を選びます。居住条件と年齢制限は公式案内に明記されていません。",
+    "eligibility_en": "The entry form asks for a Japanese prefecture. The organizer does not state a residency rule or an age limit.",
+    "prize_category": "food",
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "address",
+        "phone"
+      ],
+      "winner": [],
+      "steps": {
+        "ja": "クイズ3問に全問正解し、フォームに氏名・フリガナ、性別、年齢、郵便番号、住所、電話番号を入力して個人情報の取扱いに同意します。感想は任意です。",
+        "en": "Answer all three questions correctly, then enter your name and its reading, gender, age, postal address and phone number. Accept the privacy policy. Comments are optional."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "quiz",
+        "form"
+      ],
+      "free_registration": false,
+      "source_url": "https://www.kanki-day.jp/campaign2026/",
+      "checked_at": "2026-12-08T07:25:48Z"
+    },
+    "domestic_audience_ja": {
+      "organizer_country": "JP",
+      "basis": "日本電機工業会が日本語で案内し、クイズの応募フォームには47都道府県から届け先を選ぶ欄があります。",
+      "page_url": "https://www.kanki-day.jp/campaign2026/",
+      "form_url": "https://www.kanki-day.jp/campaign2026/",
+      "checked_at": "2026-12-08T07:25:48Z"
+    },
+    "giveaway_ja": {
+      "prize": "神戸牛 肩ロースステーキ430g（2枚）。ダブルチャンスで、ののじ キャベツピーラースーパーライト。",
+      "winners": "神戸牛10名、ピーラー100名",
+      "steps": [
+        "公式ページで換気のクイズ3問に答え、「回答をチェック！」を押します。",
+        "全問正解で開くフォームに氏名・住所・電話番号などを入力し、個人情報の取扱いに同意して応募します。"
+      ],
+      "rules": [
+        "公式の締切は2027年1月11日24時（翌12日0時）です。",
+        "同時開催のX限定企画は別の抽選です。このWeb応募にXの操作は不要です。"
+      ],
+      "card_notes": [
+        "公式締切は1月11日24時（翌12日0時）"
+      ],
+      "fulfillment": "当選者には入力した住所へ賞品が届きます。ピーラーの色は選べません。"
+    }
+  },
+  {
+    "category": "sweepstakes",
+    "eligible_countries": null,
+    "eligibility_verified": false,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": null,
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_permission_status": "editorial-summary",
+    "verification_status": "verified",
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "prize_category": "food",
+    "id": "ucc-coffee-powder-2184-2026-12",
+    "source_id": "ucc-coffee-powder-2184-2026-12",
+    "provider": "UCC Ueshima Coffee",
+    "source_url": "https://store.ucc.co.jp/present_detail.html?present_id=2184",
+    "official_url": "https://store.ucc.co.jp/present_detail.html?present_id=2184",
+    "last_checked_at": "2026-12-08T07:27:17Z",
+    "title_ja": "UCC コーヒー粉2種プレゼント",
+    "title_en": "UCC December ground coffee giveaway",
+    "description_ja": "UCCの「おいしい中性脂肪ケア」と「おいしいカフェインレスコーヒー」の粉を、各140gずつセットにして12名にプレゼントします。",
+    "description_en": "Twelve winners receive one 140 g bag each of UCC &Healthy and UCC decaffeinated ground coffee.",
+    "eligibility_ja": "無料のUCC公式オンラインストア会員が対象です。16歳未満の方は個人情報の登録に法定代理人の同意が必要です。賞品の配送は日本国内のみです。応募者の居住条件は未確認です。",
+    "eligibility_en": "A free UCC online store account is required. Applicants under 16 need a legal representative’s consent to register their personal data. Prizes ship within Japan. Entrant residency is unconfirmed.",
+    "reward_conditions": {
+      "ja": "賞品は2027年1月中に発送予定です。発送時に退会済みの場合は抽選対象外となり、会員情報に誤りや虚偽があると当選が取り消されます。",
+      "en": "Shipment is planned for January 2027. Accounts must remain active through shipment. Incorrect or false membership details can invalidate a win."
+    },
+    "first_seen_at": "2026-12-08T06:48:41Z",
+    "deadline_local_datetime": "2026-12-31T23:59",
+    "risk_flags": [
+      "account"
+    ],
+    "shipping_countries": [
+      "JP"
+    ],
+    "geography_source_url": "https://store.ucc.co.jp/present_detail.html?present_id=2184",
+    "entry": {
+      "registration": "organizer",
+      "application": [
+        "name",
+        "email",
+        "address",
+        "phone"
+      ],
+      "winner": null,
+      "steps": {
+        "ja": "UCC公式オンラインストアの無料会員として、キャンペーンページの応募ボタンからログインして応募します。メルマガ購読は任意です。",
+        "en": "Sign in to a free UCC store account using the entry button on the campaign page. Newsletter subscription is optional."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "register",
+        "form"
+      ],
+      "free_registration": true,
+      "source_url": "https://store.ucc.co.jp/present_detail.html?present_id=2184",
+      "checked_at": "2026-12-08T07:27:17Z"
+    },
+    "domestic_audience_ja": {
+      "organizer_country": "JP",
+      "basis": "UCC上島珈琲株式会社が日本語の公式ストアで実施し、賞品の発送先を日本国内に限定しています。",
+      "page_url": "https://store.ucc.co.jp/present_detail.html?present_id=2184",
+      "checked_at": "2026-12-08T07:27:17Z"
+    },
+    "giveaway_ja": {
+      "prize": "UCC コーヒー粉2種セット（中性脂肪ケア・カフェインレス 各140g）",
+      "winners": "12名",
+      "steps": [
+        "UCC公式オンラインストアの会員でない方は、無料の会員登録をします。",
+        "キャンペーンページの「懸賞に応募する」からログインし、案内に沿って応募します。"
+      ],
+      "card_notes": [
+        "16歳未満は会員登録に法定代理人の同意が必要"
+      ],
+      "rules": [
+        "メルマガを購読すると当選確率が上がります。購読は任意です。"
+      ],
+      "cautions": [
+        "賞品の発送前に退会すると抽選対象外です。会員情報に誤りや虚偽があると当選は取り消されます。"
+      ],
+      "fulfillment": "2027年1月中に日本国内へ発送予定です。発送をもって当選発表となり、到着日の指定はできません。"
+    }
+  },
+  {
+    "category": "sweepstakes",
+    "eligible_countries": null,
+    "eligibility_verified": false,
+    "reward_type": "prize",
+    "reward_currency": null,
+    "reward_amount": null,
+    "required_expense": {
+      "kind": "free",
+      "amount": 0,
+      "currency": null
+    },
+    "estimated_effort_minutes": null,
+    "participation_method": "form",
+    "deadline": null,
+    "affiliate_url": null,
+    "affiliate_approval_status": "none",
+    "source_permission_status": "editorial-summary",
+    "verification_status": "verified",
+    "published_status": "approved",
+    "language": "ja",
+    "certainty": "chance",
+    "redemption_difficulty": null,
+    "commission": null,
+    "prize_category": "food",
+    "id": "ja-ise-strawberry-quiz-2026-12",
+    "source_id": "ja-ise-strawberry-quiz-2026-12",
+    "provider": "JA Ise",
+    "source_url": "https://www.jaise.jp/main/wp-content/uploads/2026/12/koho2612-1.pdf",
+    "official_url": "https://jaise-online.form.kintoneapp.com/public/w-present-en",
+    "last_checked_at": "2026-12-08T07:27:17Z",
+    "title_ja": "JA伊勢 12月号「わくわくプレゼント」イチゴ抽選",
+    "title_en": "JA Ise December strawberry quiz draw",
+    "description_ja": "JA伊勢の広報誌「あんさんぶる」12月号のクイズに正解した方から、抽選で20名にJA伊勢管内産のイチゴが当たります。",
+    "description_en": "Twenty correct entrants in the December Ensemble magazine quiz receive strawberries grown in the JA Ise area.",
+    "eligibility_ja": "組合員以外も応募フォームで選択できます。居住地や配送地域の指定は確認できていません。",
+    "eligibility_en": "Nonmembers can enter using the form. Entrant residency and delivery area are unconfirmed.",
+    "reward_conditions": {
+      "ja": "Webととじ込みはがきの両方で応募した場合、後から受け付けた応募が無効になります。賞品は当選者へ発送されます。",
+      "en": "If an entrant uses both the online form and the bound-in postcard, the later entry is invalid. Winners are notified by prize shipment."
+    },
+    "first_seen_at": "2026-12-06T02:10:16Z",
+    "deadline_date": "2026-12-30",
+    "deadline_calendar_timezone": "Asia/Tokyo",
+    "deadline_date_only": true,
+    "risk_flags": [],
+    "entry": {
+      "registration": "none",
+      "application": [
+        "name",
+        "address",
+        "phone"
+      ],
+      "winner": null,
+      "steps": {
+        "ja": "広報誌のクイズを確認し、応募フォームに解答・氏名・住所・電話番号などを入力します。誌面のとじ込みはがきでも応募できます。",
+        "en": "Read the magazine quiz and enter the missing character and your contact details on the web form. The postage-paid postcard included in the magazine is another entry route."
+      }
+    },
+    "application": {
+      "web_only": true,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [
+        "read-issue",
+        "quiz",
+        "form",
+        "survey"
+      ],
+      "free_registration": false,
+      "source_url": "https://www.jaise.jp/main/wp-content/uploads/2026/12/koho2612-1.pdf",
+      "checked_at": "2026-12-08T07:27:17Z"
+    },
+    "domestic_audience_ja": {
+      "organizer_country": "JP",
+      "basis": "伊勢農業協同組合が日本語の広報誌で案内するクイズです。誌面に掲載された応募フォームで「組合員外」を選べます。",
+      "page_url": "https://www.jaise.jp/main/wp-content/uploads/2026/12/koho2612-1.pdf",
+      "form_url": "https://jaise-online.form.kintoneapp.com/public/w-present-en",
+      "checked_at": "2026-12-08T07:27:17Z"
+    },
+    "giveaway_ja": {
+      "prize": "JA伊勢管内産のイチゴ",
+      "winners": "20名",
+      "steps": [
+        "広報誌「あんさんぶる」12月号の13ページでクイズを確認します。ヒントは4～5ページにあります。",
+        "Webフォームに解答・氏名・住所・電話番号などを入力し、アンケートに進みます。",
+        "はがきで応募する場合は、誌面のとじ込みはがきを切手不要で郵送するか、JA伊勢の本・支店へ持参します。"
+      ],
+      "rules": [
+        "クイズ正解者から抽選します。はがきは12月30日当日消印有効です。"
+      ],
+      "cautions": [
+        "Webとはがきの両方で応募した場合は、後から受け付けた応募が無効になります。"
+      ],
+      "fulfillment": "当選は賞品の発送でお知らせします。"
+    }
   }
 ]

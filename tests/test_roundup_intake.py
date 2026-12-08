@@ -120,6 +120,20 @@ class RoundupRoutingTest(unittest.TestCase):
         unknown = registry([{**row, 'title_ja': '毎月のプレゼント'}], source, {'quests':[]})
         self.assertEqual(registered_round(numbered, unknown), (None, True))
 
+    def test_printed_24_hour_deadline_matches_the_reviewed_midnight(self):
+        item = evidence({'title': 'Entry', 'url': OFFICIAL}, None, NOW, ())
+        item['conditions'] = {
+            'deadline': {'value': '2027-01-11', 'source_url': OFFICIAL},
+            'deadline_local': {'value': '2027-01-12T00:00', 'source_url': OFFICIAL},
+        }
+        row = {'id': 'quiz', 'source_id': 'quiz', 'official_url': OFFICIAL, 'published_status': 'approved',
+               'verification_status': 'verified', 'deadline_local_datetime': '2027-01-12T00:00'}
+        source = {'quiz': {'active': True, 'official_url': OFFICIAL, 'approved_destination': OFFICIAL}}
+        records = registry([row], source, {'quests': []})
+        self.assertEqual(registered_round(item, records), (records[0], False))
+        item['conditions'] = {'deadline': {'value': '2027-02-11', 'source_url': OFFICIAL}}
+        self.assertEqual(registered_round(item, records), (None, False))
+
     def test_limited_work_resumes_even_without_a_new_search(self):
         r = report([ARTICLE])
         state = self.run_case(r, job_limit=1)
