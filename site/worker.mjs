@@ -30,8 +30,8 @@ function liveAsset(response, path, lang, now) {
       if (countryCount) el.setAttribute('hidden','');
       else el.removeAttribute('hidden');
     }})
-    .on('[data-expiring], [data-record][data-deadline]',{element(el) {
-      const end = el.getAttribute('data-expiring') || el.getAttribute('data-deadline');
+    .on('[data-expiring], [data-record][data-deadline], [data-open-until]',{element(el) {
+      const end = el.getAttribute('data-expiring') || el.getAttribute('data-deadline') || el.getAttribute('data-open-until');
       if (end && Date.parse(end) <= now) el.remove();
     }})
     .on('[data-deadline-date]',{element(el) {

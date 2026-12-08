@@ -536,7 +536,9 @@ function readingNotes(lang, row) {
     items.push(e(app.sns_required ? r.snsRequired.replace('{platforms}', platforms) : r.snsNone));
   }
   if (hasDeadline(row)) {
-    items.push(publicDeadline(row).deadline_date ? e(r.deadlineDate) : r.deadlineTime.split('{deadline}').map(e).join(deadlineText(row,lang)));
+    const spec = publicDeadline(row);
+    if (spec.deadline_date) items.push(e(r.deadlineDate));
+    if (spec.deadline_at) items.push(r.deadlineTime.split('{deadline}').map(e).join(deadlineText(row,lang)));
   }
   if (row.certainty === 'chance' && Array.isArray(row.entry.winner)) {
     items.push(row.entry.winner.length
@@ -667,7 +669,7 @@ function editorialCard(entry, lang, ended) {
   const content = entry.copy[lang];
   const row = editorialRecord(entry,lang);
   const sns = row.application.sns_required;
-  return `<article class="card" data-editorial="${e(JSON.stringify(row))}">
+  return `<article class="card" data-editorial="${e(JSON.stringify(row))}"${ended ? '' : ` data-open-until="${e(expiryValue(entry))}"`}>
 <div class="labels"><span>${e(q.types[entry.type])}</span><span data-editorial-ended${ended ? '' : ' hidden'}>${e(q.ended)}</span></div>
 <h3><a href="${detail(lang,entry)}">${e(content.title)}</a></h3><p class="card-summary">${e(content.description)}</p>
 ${fields([[t.residency,e(entry.review.japan_eligible === 'not-stated' ? q.residencyUnconfirmed : content.eligibility)],
@@ -686,7 +688,7 @@ async function editorialPages(lang) {
   const guides = editorial.guides.filter(entry => entry.locales.includes(lang));
   const link = (key, label = t.pages[key][0]) => `<a href="${url(lang,key)}">${e(label)}</a>`;
   const expiry = entry => `data-expiring="${expiryValue(entry)}" data-expire-when-stale="${e(entry.last_checked_at)}"`;
-  const zone = entry => entry.deadline_timezone || 'Asia/Tokyo';
+  const zone = entry => entry.deadline_timezone || undefined;
   const deadline = entry => deadlineText(entry,lang);
   const intro = key => `<header class="intro"><h1>${e(t.pages[key][0])}</h1><p class="lead">${e(t.pages[key][1])}</p></header>`;
   const guideItems = guides.map(entry => `<li><h3>${link('guides/' + entry.id,entry.copy[lang].title)}</h3><p>${e(entry.copy[lang].description)}</p></li>`).join('');
