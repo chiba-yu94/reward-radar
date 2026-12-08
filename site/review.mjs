@@ -1,4 +1,5 @@
 import {createReviewStore} from './review-state.mjs';
+import {createCardMotion} from './review-motion.mjs';
 import {conditionFields, matchesResidence} from './conditions.mjs';
 import {deadlineExpiry, deadlineLabel} from './deadlines.mjs';
 
@@ -113,6 +114,10 @@ function startHub(hub) {
   start.disabled = true;
   storageMessage.hidden = store.persistent;
 
+  let transition = null;
+  let pendingPanelUpdate = false;
+  const motion = createCardMotion(content,() => view === 'cards' && !busy && !transition,decide);
+
   function visibleRecords() {
     return catalog.filter(record => record.locales.includes(lang) &&
       (scope === 'ALL' || matchesResidence(record.eligibility_conditions,scope)));
@@ -213,6 +218,7 @@ function startHub(hub) {
     const focusId = refocus ? active.closest('[data-id]')?.dataset.id : null;
     const oldScroll = content.scrollTop;
     const expanded = focus ? [] : [...content.querySelectorAll('.review-terms[open]')].map(item => item.closest('[data-id]').dataset.id);
+    motion.reset();
     content.replaceChildren();
     footer.hidden = view !== 'cards';
     if (view === 'saved') {
@@ -235,8 +241,7 @@ function startHub(hub) {
       const card = element('article','',{class:'review-card','data-review-card':'','data-id':fixed.id,'data-round-id':fixed.round_id});
       addListing(card,current || fixed,status,'data-review-official');
       content.append(card);
-      later.disabled = status !== 'open';
-      panelUndo.disabled = !session.history.length;
+      setCardControls(status);
     }
     if (focus) {
       content.scrollTop = 0;
@@ -260,7 +265,14 @@ function startHub(hub) {
     renderHub();
   }
 
+  function interruptMotion() {
+    transition = null;
+    pendingPanelUpdate = false;
+    motion.reset();
+  }
+
   function exitPanel() {
+    interruptMotion();
     view = 'list';
     panel.close();
     renderHub();
@@ -306,26 +318,75 @@ function startHub(hub) {
     scheduleDeadline();
   }
 
+  function setCardControls(status) {
+    skip.disabled = !!transition;
+    later.disabled = !!transition || status !== 'open';
+    panelUndo.disabled = !!transition || !session.history.length;
+  }
+
+  function updatePanel() {
+    if (view === 'list') return;
+    if (transition) pendingPanelUpdate = true;
+    else renderPanel();
+  }
+
+  function beginTransition() {
+    transition = Symbol();
+    setCardControls();
+    return transition;
+  }
+
+  function endTransition(token) {
+    if (transition !== token) return;
+    transition = null;
+    const row = store.current(session);
+    if (pendingPanelUpdate || !row) {
+      pendingPanelUpdate = false;
+      renderPanel();
+    } else setCardControls(cardStatus(row,liveRow(row)));
+  }
+
+  async function commitAfterExit(token, card, row, choice) {
+    await motion.leave(card,choice === 'save' ? 1 : -1);
+    if (transition !== token) return;
+    const current = liveRow(row);
+    // The catalog or another tab can change the displayed round while it moves.
+    if ((choice === 'save' && cardStatus(row,current) !== 'open') ||
+        !store.decide(session,choice,current || row)) {
+      pendingPanelUpdate = true;
+    } else if (!store.current(session)) {
+      void finish(true);
+      return;
+    } else {
+      renderPanel(true);
+      await motion.enter(content.querySelector('[data-review-card]'));
+    }
+    endTransition(token);
+    renderHub();
+  }
+
   function decide(choice) {
-    if (busy || view !== 'cards') return;
+    if (busy || transition || view !== 'cards') return false;
     const row = store.current(session);
     const shown = content.querySelector('[data-review-card]');
     if (!row || row.id !== shown?.dataset.id || row.round_id !== shown.dataset.roundId ||
         (choice === 'save' && cardStatus(row,liveRow(row)) !== 'open')) {
       renderPanel(true);
-      return;
+      return false;
     }
-    if (store.decide(session,choice,liveRow(row) || row)) {
-      if (store.current(session)) renderPanel(true);
-      else void finish(true);
-    }
-    renderHub();
+    void commitAfterExit(beginTransition(),shown,row,choice);
+    return true;
   }
 
-  function undo() {
-    if (busy || !session || !store.undo(session)) return;
+  async function undo() {
+    if (busy || transition || !session) return;
+    const previous = session.history.at(-1);
+    if (!store.undo(session)) return;
+    const token = beginTransition();
     outcome = null;
     openPanel('cards');
+    await motion.enter(content.querySelector('[data-review-card]'),previous.action === 'save' ? 1 : -1);
+    endTransition(token);
   }
 
   function closeReview() {
@@ -341,7 +402,7 @@ function startHub(hub) {
     const next = times.length ? Math.min(...times) - now + 1 : 86_400_000;
     deadlineTimer = setTimeout(() => {
       renderHub();
-      if (view !== 'list') renderPanel();
+      updatePanel();
       void update();
     },Math.min(next,86_400_000));
   }
@@ -350,7 +411,7 @@ function startHub(hub) {
     await refresh();
     if (!busy) {
       renderHub();
-      if (view !== 'list') renderPanel();
+      updatePanel();
     }
     scheduleDeadline();
   }
@@ -362,7 +423,7 @@ function startHub(hub) {
     const live = liveRow({id:shown.dataset.id,round_id:shown.dataset.roundId});
     if (!live || cardStatus(live,live) !== 'open') {
       event.preventDefault();
-      renderPanel();
+      updatePanel();
     }
   });
   start.addEventListener('click',openCards);
@@ -401,42 +462,12 @@ function startHub(hub) {
       decide(event.key === 'ArrowRight' ? 'save' : 'skip');
     }
   });
-  enableCardSwipes(content,decide);
   window.addEventListener('focus',() => { if (!document.hidden) void update(); });
+  window.addEventListener('pagehide',interruptMotion);
   window.addEventListener('pageshow',event => { if (event.persisted) void update(); });
   document.addEventListener('visibilitychange',() => { if (!document.hidden) void update(); });
-  window.addEventListener('storage',() => { if (!busy) { renderHub(); if (view !== 'list') renderPanel(); } });
+  window.addEventListener('storage',() => { if (!busy) { renderHub(); updatePanel(); } });
   void update();
-}
-
-function enableCardSwipes(content,decide) {
-  let touch;
-  const clear = () => { touch = null; };
-  content.addEventListener('touchstart',event => {
-    clear();
-    const card = event.target.closest?.('[data-review-card]');
-    if (!card || event.target.closest('a,button,summary,details') || event.touches.length !== 1 ||
-        (window.visualViewport?.scale ?? 1) > 1 || window.getSelection()?.isCollapsed === false) return;
-    const finger = event.touches[0];
-    if (finger.clientX <= 32 || finger.clientX >= innerWidth - 32) return;
-    touch = {id:finger.identifier, x:finger.clientX,y:finger.clientY};
-  },{passive:true});
-  content.addEventListener('touchmove',event => {
-    if (!touch) return;
-    const finger = event.touches[0];
-    if (event.touches.length !== 1 || finger.identifier !== touch.id ||
-        Math.abs(finger.clientY - touch.y) > Math.max(12,Math.abs(finger.clientX - touch.x) / 1.65)) clear();
-  },{passive:true});
-  content.addEventListener('touchend',event => {
-    const start = touch;
-    clear();
-    const finger = event.changedTouches[0];
-    if (!start || event.touches.length || finger.identifier !== start.id) return;
-    const dx = finger.clientX - start.x;
-    const dy = finger.clientY - start.y;
-    if (Math.abs(dx) >= Math.max(64,Math.abs(dy) * 1.65)) decide(dx > 0 ? 'save' : 'skip');
-  },{passive:true});
-  content.addEventListener('touchcancel',clear,{passive:true});
 }
 
 const hub = document.querySelector('[data-review-hub]');

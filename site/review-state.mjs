@@ -159,7 +159,7 @@ export function createReviewStore(storage) {
       Object.assign(value, {record: summary(presented), terms: materialTerms(presented)});
     }
     values.write(decisionPrefix + key, value);
-    session.history.push({key, token});
+    session.history.push({key, token, action});
     return true;
   }
 

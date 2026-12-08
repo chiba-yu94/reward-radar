@@ -87,7 +87,7 @@ const iconVersion = '5cf2e8207d44';
 const versionedIcon = path => path.replace(/\.([^.]+)$/, `-${iconVersion}.$1`);
 const iconAssets = ['favicon.ico', 'apple-touch-icon.png', 'assets/mark.svg'];
 
-for (const asset of ['style.css', 'client.mjs', 'review.mjs', 'review-state.mjs', 'conditions.mjs', 'gestures.mjs', 'domain.mjs', 'deadlines.mjs', 'status.mjs', 'mark.svg', 'social.png', 'chevron.svg']) {
+for (const asset of ['style.css', 'client.mjs', 'review.mjs', 'review-motion.mjs', 'review-state.mjs', 'conditions.mjs', 'gestures.mjs', 'domain.mjs', 'deadlines.mjs', 'status.mjs', 'mark.svg', 'social.png', 'chevron.svg']) {
   await copyFile('site/' + asset, dist + '/assets/' + asset);
 }
 for (const asset of ['favicon.ico', 'apple-touch-icon.png']) {
