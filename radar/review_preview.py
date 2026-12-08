@@ -9,12 +9,44 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .pipeline import ROOT, STALE, deadline_end, dump, inputs, publish, read, require, stamp, utc
-from .search_intake import known_urls, review_queue, url_key
+from .publisher_watch import reviewed_monthly_day
+from .roundup_intake import merge_queue, remember, registry, registry_match
+from .search_intake import known_urls, url_key
 
 
 def load_queue(reports, rows, sources, editorial):
-    links = [lead for report in reports for lead in report.get("source_leads", {}).get("links", [])]
-    return review_queue(links, known_urls(rows, sources, editorial))
+    links, campaigns, classified = [], [], set()
+    article_hosts = set(read(ROOT / 'data/roundup-sources.json')['article_hosts'])
+    for report in reports:
+        routed = report.get("roundup_review", {})
+        classified.update(url_key(p["url"]) for p in routed.get("search_pages", []) if p["route"] != "direct")
+        if routed:
+            links.extend(routed["direct_leads"])
+        else:
+            for lead in report.get("source_leads", {}).get("links", []):
+                if lead.get("market") == "JP":
+                    try:
+                        host, path, _ = url_key(lead.get("url"))
+                    except ValueError:
+                        host, path = '', ''
+                    if host in article_hosts or host == 'freebietrail.com' or path == '/':
+                        continue  # Replay this artifact to obtain its individual campaign leads.
+                links.append(lead)
+        for item in routed.get("campaigns", []):
+            remember(campaigns, dict(item))
+    current = registry(rows, sources, editorial)
+    for item in campaigns:
+        if registry_match(item, current):
+            item["disposition"] = "known"
+    direct = []
+    for lead in links:
+        try:
+            if url_key(lead.get("url")) in classified:
+                continue
+        except (ValueError, TypeError):
+            pass  # The original queue reports malformed inputs in its invalid count.
+        direct.append(lead)
+    return merge_queue(direct, campaigns, known_urls(rows, sources, editorial))
 
 
 def stage(queue, decision, rows, sources, editorial, now):
@@ -23,12 +55,52 @@ def stage(queue, decision, rows, sources, editorial, now):
             and decision.get("official_evidence_checked") is True,
             "Explicit editorial review and preview approval required")
     key = url_key(decision["lead_url"])
-    require(any(url_key(item["url"]) == key for item in queue["items"]), "Lead is not in the review queue")
+    matches = [item for item in queue["items"] if url_key(item["url"]) == key]
+    require(matches, "Lead is not in the review queue")
+    selected_round = decision.get("round_key")
+    if len(matches) > 1 or selected_round:
+        matches = [item for item in matches if selected_round and
+                   item.get("roundup_evidence", {}).get("round_key") == selected_round]
+        require(len(matches) == 1, "Select the official round_key for this URL")
     record = decision["record"]
+    genre = decision["genre"]
+    prior_rows = rows
+    if "replace_ended_round" in decision:
+        previous = next((r for r in rows if r["id"] == record["id"]), None)
+        require(genre == "giveaway" and previous and previous["category"] == "sweepstakes" and
+                previous["published_status"] == "approved" and previous["verification_status"] == "verified" and
+                decision["replace_ended_round"] == previous.get("round_id", previous["id"]),
+                "Replacement requires the previous giveaway ID and round")
+        old_end, new_end = deadline_end(previous), deadline_end(record)
+        require(old_end and old_end <= now and new_end and new_end > now,
+                "Only an ended giveaway round can be replaced by an open round")
+        old_source = sources[previous["source_id"]]
+        new_source = decision["source"]
+        require(record["source_id"] == previous["source_id"] == new_source["id"] and
+                record["official_url"] == previous["official_url"] and
+                new_source["official_url"] == old_source["official_url"] and
+                record["first_seen_at"] == previous["first_seen_at"] and
+                record.get("round_id") and record["round_id"] != decision["replace_ended_round"] and
+                record.get("round_added_at"), "Replacement must preserve the source and identify a new round")
+        official = matches[0].get("roundup_evidence", {})
+        closing = official.get("conditions", {}).get("deadline", {})
+        evidence = official.get("round_evidence") or {}
+        approved_urls = {url_key(u) for u in (new_source["official_url"], new_source["approved_destination"],
+                                              *new_source.get("supporting_urls", []))}
+        require(selected_round and official.get("organizer_verified") is True and
+                url_key(official["official_url"]) in {url_key(previous["official_url"]), url_key(old_source["official_url"])} and
+                evidence.get("kind") in ("period", "deadline", "round") and evidence.get("value") == selected_round and
+                evidence.get("source_url") and url_key(evidence["source_url"]) in approved_urls and
+                closing.get("value") == reviewed_monthly_day(record) and
+                closing.get("source_url") and url_key(closing["source_url"]) in approved_urls,
+                "Replacement needs an official round and matching reviewed deadline")
+        # All normal checks still apply against every other registered record.
+        rows = [r for r in rows if r is not previous]
+        require(not any(r["source_id"] == previous["source_id"] for r in rows), "Replacement source is shared")
+        sources = {sid: s for sid, s in sources.items() if sid != previous["source_id"]}
     require(record["id"] not in {row["id"] for row in [*rows, *editorial["quests"]]},
             "Duplicate listing ID")
     known = {url_key(url) for url in known_urls(rows, sources, editorial)}
-    genre = decision["genre"]
     require(now - STALE < stamp(record["last_checked_at"]) <= now, "Editorial review missing or stale")
     if genre == "skill-competition":
         require(record["status"] == "approved" and set(record["copy"]) == {"ja", "en"}
@@ -55,7 +127,9 @@ def stage(queue, decision, rows, sources, editorial, now):
                                         *source.get("supporting_urls", []))}
     require(key in evidence, "The first-party announcement or rules must match the intake lead")
     require(not evidence & known, "Existing source or destination URL")
-    return [*rows, record], {**sources, source["id"]: source}, editorial
+    staged = ([record if r["id"] == record["id"] else r for r in prior_rows]
+              if "replace_ended_round" in decision else [*rows, record])
+    return staged, {**sources, source["id"]: source}, editorial
 
 
 def preview(queue, decision, output, now, *, root=ROOT):
