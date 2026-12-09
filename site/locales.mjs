@@ -309,7 +309,7 @@ export const copy = {
       guides:['Application guides','Read how to check an organizer’s rules and prepare your work before submitting it.'],
       rewards: ['Rewards', 'Compare surveys and paid research available in Japan. Check entry costs, redemption or cashout terms, and whether game tasks may require spending.'],
       opportunities: ['All opportunities', 'Find giveaways, creative competitions, surveys and paid studies. Check who can enter, how rewards are awarded and when entries close.'],
-      recent: ['New listings', 'Browse listings first verified in the last 30 days, newest first.'],
+      recent: ['New listings', 'Browse listings added in the last 30 days, newest first.'],
       sweepstakes: ['Sweepstakes and giveaways', 'Find free online giveaways without social media, including listings for Japan residents. Check deadlines, registration requirements and official rules.'],
       guaranteed: ['Rewards on completion', 'These rewards are granted once the listed conditions are met. See each listing for value, redemption and any required spending.'],
       international: ['International opportunities', 'Browse opportunities that accept multiple countries or regions. Check residency and the individual requirements before you apply.'],

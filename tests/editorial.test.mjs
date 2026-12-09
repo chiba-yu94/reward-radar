@@ -211,6 +211,28 @@ publish(rows, sources, {}, folder / 'published.json', folder / 'operations.sqlit
     }
     assert.ok(!read('sitemap.xml').includes(timeePath));
 
+    const challengePath = 'opportunities/cognizant-open-agentic-web-2027/';
+    build(Date.parse('2026-12-09T01:00:00Z'));
+    const challenge = JSON.parse(read('opportunities.json')).records.find(row => row.id === 'cognizant-open-agentic-web-2027');
+    assert.equal(challenge.eligibility_conditions.social_media.required,true);
+    assert.equal(challenge.availability,'accepting');
+    assert.equal(Date.parse(challenge.deadline_at),Date.parse('2027-01-12T01:00:00+09:00'));
+    for (const [lang,task,social] of [
+      ['ja',/YouTubeに公開設定でアップロード/,/<dt>SNS<\/dt><dd>必要<\/dd>/],
+      ['en',/YouTube as a public video/,/<dt>Social media<\/dt><dd>Required<\/dd>/],
+    ]) {
+      const localized = lang + '/' + challengePath;
+      const html = read(localized + 'index.html');
+      assert.match(html,task);
+      assert.match(html,social);
+      assert.match(html,/data-quest-ended-notice="[^"]+" hidden/);
+      assert.match(html,/data-quest-closed hidden/);
+      assert.match(html,/data-quest-listing><p><a href="https:\/\/cognizant-agenticweb\.devpost\.com\/"/);
+      assert.ok(read('sitemap.xml').includes('<loc>' + canon + '/' + localized + '</loc>'));
+      assert.ok(read(lang + '/opportunities/index.html').split('data-archive')[0].includes(localized));
+      assert.equal(read(lang + '/recent/index.html').includes(localized),lang === 'en');
+    }
+
     build(Date.parse('2027-01-02T00:00:00Z'));
     for (const lang of ['ja','en']) {
       const stale = read(lang + '/' + path + 'index.html');

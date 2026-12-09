@@ -517,7 +517,16 @@
     "description_ja": "楽天市場アプリで提供されていた抽選です。提供元は2026年5月31日の終了を告知しています。",
     "description_en": "This prize draw previously ran in the Rakuten Ichiba app. The provider announced its closure on 31 May 2026.",
     "eligibility_ja": "公式ページでは楽天会員が対象と案内されていました。受付は終了しています。",
-    "eligibility_en": "The public page described Rakuten members as eligible. Entry has closed."
+    "eligibility_en": "The public page described Rakuten members as eligible. Entry has closed.",
+    "application": {
+      "web_only": false,
+      "sns_required": false,
+      "platforms": [],
+      "operations": [],
+      "free_registration": null,
+      "source_url": "https://event.rakuten.co.jp/app/kuji/",
+      "checked_at": "2026-12-09T00:16:17Z"
+    }
   },
   {
     "id": "microsoft-rewards",
