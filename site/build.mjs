@@ -866,7 +866,12 @@ ${jsonLd({
 
 const consumer = rows.filter(row => row.category !== 'affiliate' || taskService(row));
 const rewardRows = consumer.filter(row => row.category !== 'sweepstakes');
-const recent = consumer.filter(row => Date.parse(row.first_seen_at) >= now - 30 * 86_400_000)
+const recentQuests = editorial.quests.filter(entry => entry.locales.includes('en'))
+  .map(entry => ({...editorialRecord(entry,'en'),provider:entry.copy.en.organizer}));
+const recent = [...consumer,...recentQuests].filter(row => {
+  const firstSeen = Date.parse(row.first_seen_at);
+  return firstSeen >= now - 30 * 86_400_000 && firstSeen <= now;
+})
   .sort((a,b) => b.first_seen_at.localeCompare(a.first_seen_at) || a.id.localeCompare(b.id));
 const giveaways = consumer.filter(row => row.category === 'sweepstakes');
 const japanGiveaways = catalogRecords.filter(isJapanGiveaway).sort(byClosingDay);
@@ -927,7 +932,7 @@ ${genreLinks(lang,consumer)}${rewardsPreview}${guidesPreview}${hapitasAd}`);
   const recentCopy = lang === 'ja' ? ['新着の懸賞','過去30日に追加した懸賞を、新しい順に掲載しています。'] : t.pages.recent;
   await page(lang,'recent',...recentCopy,`<header class="intro"><h1>${e(recentCopy[0])}</h1><p class="lead">${e(recentCopy[1])}</p>
 <a class="text-link" href="${feedPath(lang)}">${e(t.rss.subscribe)}</a></header>
-${lang === 'ja' ? `<div class="cards japan-recent-cards" data-expiry-list${recentRows.length ? '' : ' hidden'}>${recentRows.map(row => `<div ${listingExpiry(row)}><p class="added-date">${time(addedDate(row),lang)} 掲載</p>${card(row,lang)}</div>`).join('')}</div>` : `<ul class="recent-list" data-expiry-list${recentRows.length ? '' : ' hidden'}>${recentRows.map(row => `<li ${listingExpiry(row)}><a href="${detail(lang,row)}">${e(row['title_' + lang])}</a>
+${lang === 'ja' ? `<div class="cards japan-recent-cards" data-expiry-list${recentRows.length ? '' : ' hidden'}>${recentRows.map(row => `<div ${listingExpiry(row)}><p class="added-date">${time(addedDate(row),lang)} 掲載</p>${card(row,lang)}</div>`).join('')}</div>` : `<ul class="recent-list" data-expiry-list${recentRows.length ? '' : ' hidden'}>${recentRows.map(row => `<li ${listingExpiry(row)}${row.editorial ? ` data-expire-when-stale="${e(row.last_checked_at)}"` : ''}><a href="${detail(lang,row)}">${e(row['title_' + lang])}</a>
 <span>${e(row.provider)}</span><span>${time(row.first_seen_at,lang)}</span></li>`).join('')}</ul>`}
 <p data-expiry-empty${recentRows.length ? ' hidden' : ''}>${e(t.recentEmpty)}</p>`,recentRows.length > 0);
   await write(feedPath(lang).slice(1),renderFeed({lang,origin:origin.origin,now,rows,

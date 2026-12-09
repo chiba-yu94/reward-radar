@@ -19,7 +19,7 @@
         }
       },
       "status": "approved",
-      "conditions": {"free": true},
+      "conditions": {"free": true, "sns": false},
       "type": "visual-art",
       "deadline": null,
       "deadline_date": "2026-11-29",
@@ -161,11 +161,11 @@
       "deadline": "2027-01-11T16:00:00Z",
       "deadline_timezone": "America/Los_Angeles",
       "deadline_date_only": false,
-      "last_checked_at": "2026-12-07T14:08:28Z",
+      "last_checked_at": "2026-12-09T00:16:21Z",
       "official_url": "https://cognizant-agenticweb.devpost.com/",
       "conditions": {
         "free": true,
-        "sns": false,
+        "sns": true,
         "ai": "allowed",
         "entry_method": "Devpost account and online project submission",
         "eligible_countries": [
@@ -174,7 +174,8 @@
         "payment_method": "Mail or electronic bank transfer after verification",
         "requirements": [
           "Working interoperable agentic website",
-          "English-language demo video, description and judging access",
+          "Public YouTube demo video linked in the Devpost submission",
+          "English-language demo, description and judging access",
           "New or substantially updated project"
         ]
       },
@@ -197,7 +198,7 @@
         "ja": {
           "title": "Open Agentic Web Challenge 開発コンテスト",
           "description": "相互運用できるエージェント対応Webサイトの開発競技です。一般部門の最高現金賞は5,000米ドル。",
-          "task": "動作するエージェント対応Webサイトを標準的なWeb技術で制作し、実演動画、説明、審査用リンクなどをDevpostへ英語で提出します。既存作品は応募期間中の大幅な更新が必要です。特定の任意ツールの利用は必須ではありません。",
+          "task": "標準的なWeb技術で、動作するエージェント対応Webサイトを制作します。実演動画はYouTubeに公開設定でアップロードし、動画のURLを説明や審査用リンクなどとともにDevpostの応募フォームに英語で提出します。既存作品は応募期間中の大幅な更新が必要です。特定の任意ツールの利用は必須ではありません。",
           "eligibility": "日本から応募可能。個人は居住地の成年年齢以上。個人・チーム・団体が応募できます。規約上の法令・制裁による対象外地域があり、主催・協力企業の社員は専用賞のみです。",
           "expenses": "応募料・購入・前払いは不要。無料のDevpostアカウントが必要です。開発環境や任意の有料サービスの費用は別です。",
           "reward_terms": "一般部門の上位3賞は現金5,000・3,000・2,000米ドルで、別途Otariクレジット等が付きます。賞金総額と個人が受け取る金額は別です。",
@@ -207,7 +208,7 @@
         "en": {
           "title": "Open Agentic Web Challenge",
           "description": "Build an interoperable agentic website. The top public-category award includes US$5,000 in cash.",
-          "task": "Build a working agentic website using standard web technologies and submit a demo video, description and judging link on Devpost in English. Existing projects must be significantly updated during the submission period. Suggested third-party tools are optional.",
+          "task": "Build a working agentic website using standard web technologies. Upload your demo video to YouTube as a public video, then include its URL, the description and judging link in your English-language Devpost submission. Existing projects must be significantly updated during the submission period. Suggested third-party tools are optional.",
           "eligibility": "Japan is eligible. Individual entrants must be of legal age where they live. Individuals, teams and organizations can enter, subject to local-law and sanctions exclusions. Eligible sponsor and partner employees qualify only for the employee prize.",
           "expenses": "No entry fee, purchase or deposit is required. A free Devpost account is required. Development and optional paid tooling may have separate costs.",
           "reward_terms": "The top three public prizes include US$5,000, US$3,000 and US$2,000 in cash respectively, plus Otari credits and other extras. The organizer’s headline prize fund is not the amount paid to one winner.",
