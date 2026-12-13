@@ -272,6 +272,24 @@ publish(rows, sources, {}, folder / 'published.json', folder / 'operations.sqlit
       assert.doesNotMatch(read(lang + '/' + timeePath + 'index.html'),/data-quest-listing|deadline\.ics/);
     }
 
+    const study = JSON.parse(readFileSync('data/editorial.json','utf8')).guides[0];
+    assert.equal(study.id,'giveaway-social-media-review-2026-12');
+    content.guides.unshift(study);
+    writeFileSync(join(folder,'data/editorial.json'),JSON.stringify(content));
+    build(Date.parse('2026-12-13T04:30:00Z'));
+    for (const lang of ['ja','en']) {
+      const studyPath = lang + '/guides/' + study.id + '/';
+      const published = read(studyPath + 'index.html');
+      assert.match(published,/<caption>[^<]+<\/caption>[\s\S]+<td>5<\/td><td>31<\/td><td>6<\/td><td>42<\/td>/);
+      assert.ok(published.includes('href="https://www.calbee.co.jp/jagabee/hokkoricampaign/"'));
+      assert.ok(published.includes('rel="canonical" href="' + canon + '/' + studyPath + '"'));
+      const other = lang === 'ja' ? 'en' : 'ja';
+      assert.ok(published.includes('hreflang="' + other + '" href="' + canon + '/' + other + '/guides/' + study.id + '/"'));
+      assert.ok(read(lang + '/index.html').includes('href="/' + studyPath + '"'));
+      assert.ok(read(lang + '/guides/index.html').includes('href="/' + studyPath + '"'));
+      assert.ok(read('sitemap.xml').includes(canon + '/' + studyPath));
+    }
+
     const sampleGuide = {...guideEntry,id:'invalid-guide'};
     const image = {file:'sample.jpg',width:1200,height:720,alt:{ja:'応募用紙',en:'An entry form'}};
     for (const [changes, message] of [

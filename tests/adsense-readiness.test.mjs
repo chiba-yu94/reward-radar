@@ -16,8 +16,11 @@ test('guides are substantial, bilingual and cite an official HTTPS source', () =
     assert.match(guide.source_url,/^https:\/\//,guide.id);
     for (const lang of ['ja','en']) {
       const copy = guide.copy[lang];
-      assert.ok(copy.sections.length >= 5,guide.id + ' ' + lang);
-      const length = copy.sections.reduce((sum,[,body]) => sum + body.length,0);
+      const bodies = copy.blocks
+        ? copy.blocks.filter(block => block.kind === 'p').map(block => block.text)
+        : copy.sections.map(([,body]) => body);
+      assert.ok(bodies.length >= 5,guide.id + ' ' + lang);
+      const length = bodies.reduce((sum,body) => sum + body.length,0);
       assert.ok(length >= (lang === 'ja' ? 900 : 2000),`${guide.id} ${lang} has ${length} characters`);
     }
   }
@@ -32,7 +35,7 @@ test('guide pages carry Article structured data and link to other guides and ope
       assert.equal(article.headline,guide.copy[lang].title);
       assert.equal(article.inLanguage,lang);
       assert.equal(article.mainEntityOfPage,`https://freebietrail.com/${lang}/guides/${guide.id}/`);
-      assert.equal(article.dateModified,guide.last_checked_at);
+      assert.equal(article.dateModified,Date.parse(guide.published_at) > Date.parse(guide.last_checked_at) ? guide.published_at : guide.last_checked_at);
       assert.equal(article.citation,guide.source_url);
       assert.match(html,/class="related-guides"/);
       assert.ok(html.includes(`href="/${lang}/sweepstakes/"`));
