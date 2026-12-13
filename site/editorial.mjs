@@ -97,9 +97,16 @@ export function publicEditorial(input, now, wasPublished = () => false) {
     requireEditorial(locales.length === languages.length, guide.id + ': guide requires Japanese and English copy');
     requireEditorial(https(guide.source_url) && Number.isFinite(timestamp(guide.last_checked_at)) &&
       locales.every(lang => {
-        const sections = guide.copy[lang].sections;
-        return Array.isArray(sections) && sections.length && sections.every(section =>
+        const {sections,blocks,seo_title} = guide.copy[lang];
+        if (seo_title !== undefined && !text(seo_title)) return false;
+        if (blocks === undefined) return Array.isArray(sections) && sections.length && sections.every(section =>
           Array.isArray(section) && section.length === 2 && section.every(text));
+        return sections === undefined && Array.isArray(blocks) && blocks.length > 0 && blocks.every(block => {
+          if (['h2','h3','p'].includes(block?.kind)) return text(block.text);
+          return block?.kind === 'table' && text(block.caption) && Array.isArray(block.head)
+            && block.head.length >= 2 && block.head.every(text) && Array.isArray(block.rows) && block.rows.length > 0
+            && block.rows.every(row => Array.isArray(row) && row.length === block.head.length && row.every(text));
+        });
       }), guide.id + ': source, date or sections');
     if (guide.image !== undefined) {
       const image = guide.image;

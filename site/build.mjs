@@ -785,6 +785,37 @@ ${fields([[t.residency,e(entry.review.japan_eligible === 'not-stated' ? q.reside
 <div class="card-footer"><p class="stamp">${e(t.checked)} · ${time(entry.last_checked_at,lang,false,row.deadline_timezone || 'UTC')}</p></div></article>`;
 }
 
+// Render editorial text and HTTPS citations, never embedded HTML.
+function guideInline(value) {
+  const pattern = /\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g;
+  let end = 0;
+  let html = '';
+  for (const match of value.matchAll(pattern)) {
+    html += e(value.slice(end,match.index));
+    if (match[2]) {
+      let href;
+      try { href = new URL(match[2]); } catch { /* leave invalid citations as text */ }
+      html += href && href.protocol === 'https:' && !href.username && !href.password
+        ? `<a href="${e(href.href)}" rel="noopener noreferrer">${e(match[1])}</a>`
+        : e(match[0]);
+    } else {
+      html += match[3] ? `<strong>${e(match[3])}</strong>` : `<em>${e(match[4])}</em>`;
+    }
+    end = match.index + match[0].length;
+  }
+  return html + e(value.slice(end));
+}
+
+function guideBlock(block) {
+  if (block.kind === 'table') {
+    return `<div class="guide-table" role="region" aria-label="${e(block.caption)}" tabindex="0"><table>
+<caption>${e(block.caption)}</caption><thead><tr>${block.head.map(cell => `<th scope="col">${e(cell)}</th>`).join('')}</tr></thead>
+<tbody>${block.rows.map(([label,...values]) => `<tr><th scope="row">${e(label)}</th>${values.map(cell => `<td>${e(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  if (block.kind === 'h2' || block.kind === 'h3') return `<${block.kind}>${e(block.text)}</${block.kind}>`;
+  return `<p>${guideInline(block.text)}</p>`;
+}
+
 async function editorialPages(lang) {
   const t = copy[lang];
   const q = t.quest;
@@ -845,16 +876,17 @@ ${related.length ? `<section data-expiry-section><h2>${e(q.browse.related)}</h2>
   for (const entry of guides) {
     const content = entry.copy[lang];
     const image = entry.image;
-    await page(lang,'guides/' + entry.id,content.title,content.description,`<article class="article">
+    await page(lang,'guides/' + entry.id,content.seo_title || content.title,content.description,`<article class="article">
 ${breadcrumbs(lang,'guides',content.title)}<h1>${e(content.title)}</h1><p class="lead">${e(content.description)}</p>
 ${image ? `<img class="guide-hero" src="/assets/guides/${e(image.file)}" alt="${e(image.alt[lang])}" width="${image.width}" height="${image.height}">` : ''}
-${content.sections.map(([heading,body]) => `<section><h2>${e(heading)}</h2><p>${e(body)}</p></section>`).join('')}
+${content.blocks ? content.blocks.map(guideBlock).join('') : content.sections.map(([heading,body]) => `<section><h2>${e(heading)}</h2><p>${e(body)}</p></section>`).join('')}
 <p class="stamp">${e(t.checked)} · ${time(entry.last_checked_at,lang,false,'Asia/Tokyo')}</p>
 <p><a href="${e(entry.source_url)}" rel="noopener noreferrer">${e(content.source_label)}</a></p>
 ${moreGuides(entry)}<p>${[link('sweepstakes',t.guideExtras.browse),...(lang === 'en' ? [link('opportunities')] : [])].join(' · ')}</p>
 ${jsonLd({
   '@context':'https://schema.org', '@type':'Article', headline:content.title, description:content.description, inLanguage:lang,
-  datePublished:entry.published_at || entry.last_checked_at, dateModified:entry.last_checked_at,
+  datePublished:entry.published_at || entry.last_checked_at,
+  dateModified:Date.parse(entry.published_at) > Date.parse(entry.last_checked_at) ? entry.published_at : entry.last_checked_at,
   mainEntityOfPage:origin.origin + url(lang,'guides/' + entry.id),
   ...(image ? {image:origin.origin + '/assets/guides/' + image.file} : {}),
   author:{'@type':'Organization', name:t.copyright, url:origin.origin + url(lang)},

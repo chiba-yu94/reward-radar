@@ -220,6 +220,281 @@
   ],
   "guides": [
     {
+      "id": "giveaway-social-media-review-2026-12",
+      "status": "approved",
+      "source_url": "https://github.com/chiba-yu94/reward-radar/pull/28",
+      "last_checked_at": "2026-12-09T00:22:03Z",
+      "published_at": "2026-12-13T04:05:26Z",
+      "copy": {
+        "ja": {
+          "title": "SNSを使わずに応募できたのは何件？ 国内の無料懸賞25件を調べました",
+          "seo_title": "国内無料懸賞25件中24件はSNS不要",
+          "description": "2026年12月9日、42件の応募条件を調査。国内向け無料懸賞25件のうち、日本在住者が対象と確認できたのは16件。Xの投稿、LINEのWチャンス、任意のシェアが応募にどう影響するかを公式要項で比較します。",
+          "source_label": "42件の確認記録（PR #28）",
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "「LINEでWチャンス」と書かれた懸賞で、友だち追加をせずにフォームを送ったら、抽選の対象になるのでしょうか。"
+            },
+            {
+              "kind": "p",
+              "text": "トイカードの「冬のおもちゃキャンペーン」では、答えは「通常賞には応募できる」です。ただし、あとからWチャンスだけに応募することはできません。SNSを使うかどうかは、フォームを送る前に決めておく意味があります。[トイカードのネット応募案内](https://toycard.net/apply_web/)"
+            },
+            {
+              "kind": "p",
+              "text": "Freebie Trailが2026年12月9日に調べた42件のうち、国内向けの無料懸賞に分類したのは25件。**24件はSNSを使わずに通常応募ができ、1件はXへの投稿が必要でした。** このうち、日本在住者が対象と確認できた16件に絞ると、SNS不要は15件、必須は1件です。"
+            },
+            {
+              "kind": "h2",
+              "text": "25件と16件の差は、居住条件を確認できたかどうか"
+            },
+            {
+              "kind": "table",
+              "caption": "調査対象別のSNS応募条件",
+              "head": [
+                "調査対象",
+                "SNS必須",
+                "SNS不要",
+                "要確認",
+                "計"
+              ],
+              "rows": [
+                [
+                  "国内無料懸賞・日本在住者が対象",
+                  "1",
+                  "15",
+                  "0",
+                  "16"
+                ],
+                [
+                  "国内無料懸賞・居住条件は未確認",
+                  "0",
+                  "9",
+                  "0",
+                  "9"
+                ],
+                [
+                  "その他の案件",
+                  "4",
+                  "7",
+                  "6",
+                  "17"
+                ],
+                [
+                  "全体",
+                  "5",
+                  "31",
+                  "6",
+                  "42"
+                ]
+              ]
+            },
+            {
+              "kind": "p",
+              "text": "国内向けの9件は、主催者や募集内容から国内向けと判断したものです。たとえば[博多和牛の懸賞](https://hakatawagyudaro.net/)では、国内への発送は確認できても、応募者がどこに住んでいる必要があるかは明記されていませんでした。一方、日本在住者が対象の16件にも、[中国CGCの12月分](https://chugokucgc.co.jp/2026/12/01/%EF%BC%91%EF%BC%92%E6%9C%88%E5%BA%A6%E3%83%97%E3%83%AC%E3%82%BC%E3%83%B3%E3%83%88%E3%82%AD%E3%83%A3%E3%83%B3%E3%83%9A%E3%83%BC%E3%83%B3/)のように対象地域が中国地方の5県に限られる例があります。"
+            },
+            {
+              "kind": "p",
+              "text": "また、SNS不要でも会員登録やメールの受信が必要な場合があります。[JAタウンの和歌山11月分](https://www.ja-town.com/shop/pages/5610/presentforyou.aspx)では、ショップのメールマガジン登録が応募条件でした。"
+            },
+            {
+              "kind": "h2",
+              "text": "SNS操作を省くと、どの抽選に影響するか"
+            },
+            {
+              "kind": "h3",
+              "text": "通常応募が成立しない場合"
+            },
+            {
+              "kind": "p",
+              "text": "国内25件のうち唯一SNSが必須だった[カルビーのJagabeeキャンペーン（応募規約第3条）](https://www.calbee.co.jp/jagabee/hokkoricampaign/)では、公式Xアカウントをフォローし、指定のハッシュタグを付けて自分で通常投稿する必要がありました。リポストも引用ポストも対象外です。告知を広めても、規約で指定された投稿をしていなければ応募になりません。"
+            },
+            {
+              "kind": "h3",
+              "text": "追加の抽選に参加できなくなる場合"
+            },
+            {
+              "kind": "p",
+              "text": "[トイカード](https://toycard.net/apply_web/)ではアンケートへの回答が通常応募の条件です。LINEの友だち追加はWチャンスに参加する場合に必要で、おもちゃの写真投稿は任意でした。一つのページにある三つの操作が、それぞれ違う役割を持っています。"
+            },
+            {
+              "kind": "p",
+              "text": "[日本電機工業会「換気の日」](https://www.kanki-day.jp/campaign2026/)では、クイズ3問に全問正解すると応募フォームが表示されます。同じページのX限定企画は、フォローと指定タグ付きの引用リポストで応募する別の抽選です。Jagabeeでは対象外だった引用リポストが、こちらのX限定企画では応募方法そのものです。"
+            },
+            {
+              "kind": "h3",
+              "text": "当選確率の特典だけを見送る場合"
+            },
+            {
+              "kind": "p",
+              "text": "国内25件の集計外にも、違いがよく分かる例があります。[埼玉わっしょい](https://www.pref.saitama.lg.jp/saitama-wassyoi/enjoy/news081027.html)のInstagram企画は、フォロー、いいね、コメントで応募が成立し、ストーリーズでのシェアには当選確率が2倍になる特典がありました。シェアを省いても応募は残りますが、Instagram自体は必要です。"
+            },
+            {
+              "kind": "h2",
+              "text": "フォームで応募する公募にも、公開投稿が必要な例があった"
+            },
+            {
+              "kind": "p",
+              "text": "[Open Agentic Web Challengeの公式要項第4節](https://cognizant-agenticweb.devpost.com/rules)は、実演動画をYouTubeで一般公開し、そのリンクを提出フォームに記入するよう求めていました。最終操作はフォーム送信でも、動画を公開しないと提出物がそろいません。今回の照合で、この案件の判定を「SNS不要」から「必須」に修正しました。開発競技のため国内無料懸賞の25件には含めていません。"
+            },
+            {
+              "kind": "h2",
+              "text": "6件を「不要」に数えなかった理由"
+            },
+            {
+              "kind": "p",
+              "text": "42件のうち、条件を判定できたのは36件です。[STANLEYの11月分](https://www.stanleytools.com/en-us/stanley-november-product-review-giveaway-2026)は公式ページが12月分に切り替わり、11月のレビュー公開条件を確認できませんでした。[dポイントクラブの毎日くじ](https://dpoint.docomo.ne.jp/content/daily_kuji/index.html)はアプリ内の詳細確認が必要でした。[マクロミル](https://monitor.macromill.com/app/)、[リサーチパネル](https://research-panel.jp/regulations/)、[Prolific](https://participant-help.prolific.com/en/articles/445007-who-can-participate-in-studies-on-prolific)、[Google Opinion Rewards](https://support.google.com/opinionrewards/answer/6236496?hl=en)は、登録手順だけでは個々の調査の条件まで判断できません。この6件は保留です。"
+            },
+            {
+              "kind": "p",
+              "text": "**調査方法**　12月8日（日本時間）にFreebie Trailで掲載情報や公開日時を更新した42件を、翌日に同じ開催回の公式案内と照合しました。終了済みを含む掲載単位の集計で、賞ごとに重複して数えていません。通常応募に必要なSNS操作と公開投稿を「必須」とし、倍率特典や別抽選だけの操作を除きました。国内無料懸賞には当時のサイトの分類を使い、競技、公募、ポイントプログラムのくじなどは別に集計しました。無作為抽出ではなく、今回の割合は国内懸賞全体の傾向や現在の受付状況を示しません。リンク先は次回の内容に更新されることがあります。"
+            },
+            {
+              "kind": "h2",
+              "text": "応募先を探すときは"
+            },
+            {
+              "kind": "p",
+              "text": "調査は12月9日時点の記録です。受付中の案件は下の一覧へ。SNSが不要でも、居住地、会員登録、締切などの条件は各掲載の公式要項で確認してください。"
+            }
+          ]
+        },
+        "en": {
+          "title": "Could you enter without social media? We checked 25 free giveaways in Japan",
+          "seo_title": "24 of 25 Free Giveaways in Japan Needed No Social Media",
+          "description": "We reviewed 42 listings, including 25 free giveaways aimed at Japan. See when a post was required, when LINE unlocked a bonus draw and when sharing improved odds.",
+          "source_label": "Review notes for all 42 listings (PR #28)",
+          "blocks": [
+            {
+              "kind": "p",
+              "text": "If a giveaway offers a second chance through LINE, does skipping the friend request cost you your entry?"
+            },
+            {
+              "kind": "p",
+              "text": "For [Toycard’s winter toy giveaway](https://toycard.net/apply_web/), you could still enter the main draw. But once you declined the bonus draw, you couldn’t come back and enter it separately. That made the choice worth considering before you submitted the form."
+            },
+            {
+              "kind": "p",
+              "text": "On December 9, 2026, Freebie Trail reviewed 42 listings. Of the 25 we classified as free giveaways for a Japanese audience, **24 allowed entry without social media and one required a post on X**. When we narrowed the group to the 16 giveaways that explicitly included residents of Japan, 15 allowed entry without social media."
+            },
+            {
+              "kind": "h2",
+              "text": "Why we counted 25 giveaways but confirmed residency for 16"
+            },
+            {
+              "kind": "table",
+              "caption": "Social-media requirements by group",
+              "head": [
+                "Listings reviewed",
+                "Social media required",
+                "No social media required",
+                "Unresolved",
+                "Total"
+              ],
+              "rows": [
+                [
+                  "Free giveaways open to residents of Japan",
+                  "1",
+                  "15",
+                  "0",
+                  "16"
+                ],
+                [
+                  "Free giveaways aimed at Japan, residency unclear",
+                  "0",
+                  "9",
+                  "0",
+                  "9"
+                ],
+                [
+                  "Other listings",
+                  "4",
+                  "7",
+                  "6",
+                  "17"
+                ],
+                [
+                  "All listings",
+                  "5",
+                  "31",
+                  "6",
+                  "42"
+                ]
+              ]
+            },
+            {
+              "kind": "p",
+              "text": "For nine giveaways, the organizer and campaign details indicated a Japanese audience. The [Hakata Wagyu giveaway](https://hakatawagyudaro.net/), for example, specified delivery within Japan but left the entrant’s place of residence unclear. Even among the 16 with confirmed eligibility, some had local restrictions. [Chugoku CGC’s December draw](https://chugokucgc.co.jp/2026/12/01/%EF%BC%91%EF%BC%92%E6%9C%88%E5%BA%A6%E3%83%97%E3%83%AC%E3%82%BC%E3%83%B3%E3%83%88%E3%82%AD%E3%83%A3%E3%83%B3%E3%83%9A%E3%83%BC%E3%83%B3/) was limited to residents of the five prefectures in the Chugoku region."
+            },
+            {
+              "kind": "p",
+              "text": "Some organizers also required registration. For the [November Wakayama giveaway on JA Town](https://www.ja-town.com/shop/pages/5610/presentforyou.aspx), entrants had to subscribe to the shop’s email newsletter."
+            },
+            {
+              "kind": "h2",
+              "text": "What did you lose by skipping a social action?"
+            },
+            {
+              "kind": "h3",
+              "text": "The entry itself"
+            },
+            {
+              "kind": "p",
+              "text": "[Calbee’s Jagabee giveaway](https://www.calbee.co.jp/jagabee/hokkoricampaign/) was the only one of the 25 that required social media. Under section 3 of the rules, entrants had to follow the official X account and publish an original post with the specified hashtag. Neither a repost nor a quote post counted. Sharing the announcement could get the word out without putting your name in the draw."
+            },
+            {
+              "kind": "h3",
+              "text": "A second draw"
+            },
+            {
+              "kind": "p",
+              "text": "[Toycard](https://toycard.net/apply_web/) required a questionnaire for the main draw. Adding the official account on LINE was necessary for the bonus draw, labeled *Wチャンス* on the page. Posting a toy photo was optional. The three instructions appeared together, but skipping each one had a different consequence."
+            },
+            {
+              "kind": "p",
+              "text": "For the [Japan Electrical Manufacturers’ Association’s Ventilation Day campaign](https://www.kanki-day.jp/campaign2026/), answering three quiz questions correctly unlocked the entry form. A separate giveaway on the same page required following an account on X and quoting a post with a specific hashtag. The very action that failed to qualify for Jagabee was part of a valid entry here."
+            },
+            {
+              "kind": "h3",
+              "text": "Better odds"
+            },
+            {
+              "kind": "p",
+              "text": "One example outside the 25 illustrates why an optional share can be misleading. [Saitama Prefecture’s Instagram giveaway](https://www.pref.saitama.lg.jp/saitama-wassyoi/enjoy/news081027.html) required a follow, a like and a comment. The organizer offered double the odds for sharing to Stories. You could skip the Story and keep your entry, but you still needed Instagram."
+            },
+            {
+              "kind": "h2",
+              "text": "A submission form can hide a publishing requirement"
+            },
+            {
+              "kind": "p",
+              "text": "Section 4 of the [Open Agentic Web Challenge rules](https://cognizant-agenticweb.devpost.com/rules) required entrants to make a demo publicly visible on YouTube and include its link in the submission form. Without the public video, the submission was incomplete. We changed the listing from “social media not required” to “required” after checking that step. This developer competition sits outside the 25 giveaways."
+            },
+            {
+              "kind": "h2",
+              "text": "Why six listings remain unresolved"
+            },
+            {
+              "kind": "p",
+              "text": "We reached a decision on 36 of the 42 listings. [STANLEY’s November link](https://www.stanleytools.com/en-us/stanley-november-product-review-giveaway-2026) led to the December round, so we could no longer verify the earlier rules on publishing a review. The [d POINT CLUB daily draw](https://dpoint.docomo.ne.jp/content/daily_kuji/index.html) directed users to the app for details. For [Macromill](https://monitor.macromill.com/app/), [Research Panel](https://research-panel.jp/regulations/), [Prolific](https://participant-help.prolific.com/en/articles/445007-who-can-participate-in-studies-on-prolific) and [Google Opinion Rewards](https://support.google.com/opinionrewards/answer/6236496?hl=en), account setup instructions could not establish the conditions of every survey or study. We left all six out of both verdicts."
+            },
+            {
+              "kind": "p",
+              "text": "**How we counted.** We checked the 42 listings whose details or publication records changed on December 8, Japan time, against organizers’ instructions for the corresponding rounds the following day. We included closed rounds and counted each listing once, even when it offered multiple prizes. We counted social actions and public posts required for the main entry, excluding steps that only improved the odds or entered a separate draw. We used Freebie Trail’s categories at the time, keeping competitions, calls for submissions and loyalty program draws outside the 25. This was a review of one day’s updates, not a random sample of giveaways in Japan or a list of open offers. Organizers may reuse the linked pages for later rounds."
+            },
+            {
+              "kind": "h2",
+              "text": "When you are ready to browse"
+            },
+            {
+              "kind": "p",
+              "text": "This is a December 9 snapshot. Use the current giveaways list below for open draws, and check each organizer’s eligibility, account requirements and deadline before entering."
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "how-to-read-giveaway-terms",
       "status": "approved",
       "source_url": "https://www.caa.go.jp/policies/policy/representation/fair_labeling/premium_regulation/",
