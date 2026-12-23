@@ -39,8 +39,8 @@ PRIVACY = re.compile(r"個人情報.{0,160}(?:賞品.{0,16}(?:発送|送付)|当
 PAID_ENTRY = re.compile(
     r"購入(?:レシート|証明).{0,25}(?:必要|添付|登録)|有料(?:会員|登録|応募)|"
     r"送料.{0,12}(?:応募者|当選者|ご本人).{0,5}負担|"
-    r"(?:応募|参加|エントリー).{0,24}[1-9][\d,]*\s*円.{0,16}(?:必要|支払|お支払い|決済)|"
-    r"(?:応募|参加|エントリー).{0,16}(?:お支払い|支払(?:い)?|決済).{0,8}必要")
+    r"(?:応募|参加|エントリー).{0,24}[1-9][\d,]*\s*円.{0,16}(?:必要(?!は?(?:ありません|ございません)|なし|ない)|支払|お支払い|決済)|"
+    r"(?:応募|参加|エントリー).{0,16}(?:お支払い|支払(?:い)?|決済).{0,8}必要(?!は?(?:ありません|ございません)|なし|ない)")
 FIELDS = {"decision", "prize_category", "prize_ja", "prize_en", "prize_quote",
           "entry_quote", "privacy_quote", "eligibility_quote", "free_quote", "free_basis"}
 # Match the repository's previously successful editorial Responses API

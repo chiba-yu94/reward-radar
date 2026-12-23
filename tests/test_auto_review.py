@@ -274,6 +274,14 @@ class AutoReviewTests(unittest.TestCase):
         self.assertEqual(fresh_paid['decisions'][0]['reason'], 'paid-or-purchase-required')
         self.assertFalse(calls)
 
+        for sentence in ('応募にお支払いは必要ありません。', '応募にお支払いの必要はございません。'):
+            with self.subTest(sentence=sentence):
+                free_form = fixture()
+                free_form[FORM] = html('<p>必要事項を入力してください。</p><p>' + sentence + '</p>')
+                approved, calls = self.run_review(data=free_form)
+                self.assertEqual(approved['decisions'][0]['status'], 'approved', approved)
+                self.assertTrue(calls)
+
     def test_regional_residence_passes_listing_conditions_and_build(self):
         data = fixture()
         data[RULES] = data[RULES].replace('日本国内に在住の方が対象です。', '東京都内にお住まいの方が対象です。')
