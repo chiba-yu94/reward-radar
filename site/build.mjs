@@ -677,6 +677,8 @@ ${freshnessNotice(row,'ja')}<p class="notice" data-ended data-closed-at="${e(exp
 ${audience ? `<p class="domestic-audience"><strong>${e(domesticAudienceLabel)}</strong> ${e(audience.basis)}</p>` : ''}
 ${notes.length ? `<section class="entry-cautions" aria-labelledby="entry-cautions"><h2 id="entry-cautions">応募前の注意点</h2><ul>${items(notes)}</ul></section>` : ''}
 ${rules.length ? `<section class="entry-rules"><h2>応募条件</h2><ul>${items(rules)}</ul></section>` : ''}
+<div class="entry-action" data-expiring="${e(expiryValue(row))}"><div class="actions">${external(row.official_url,'公式の応募先を開く','application_click',row.title_ja)}</div></div>
+${steps.length ? `<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">応募方法</h2><ol>${items(steps)}</ol></section>` : ''}
 <section class="catalog-conditions" aria-labelledby="entry-facts-heading"><h2 id="entry-facts-heading">応募に必要な情報・手続き</h2>
 ${fields([
   ['SNS',e(row.application?.sns_required === false ? '不要' : row.application?.sns_required === true ? '必要' : '未確認')],
@@ -684,11 +686,9 @@ ${fields([
   ['応募時に確認された個人情報',personalFields(row.entry.application,'ja')],
   ['当選後に確認された個人情報',personalFields(row.entry.winner,'ja')],
 ])}
-<p class="small">個人情報以外の必須入力・手順は下の応募方法をご確認ください。未確認は不要という意味ではありません。</p>
+<p class="small">個人情報以外の必須入力・手順は応募方法もご確認ください。未確認は不要という意味ではありません。</p>
 ${row.application?.source_url ? `<p class="stamp">手続き確認日 · ${time(row.application.checked_at,'ja')} · <a href="${e(row.application.source_url)}" rel="noopener noreferrer">確認元の公式情報</a></p>` : ''}
 </section>
-<div class="entry-action" data-expiring="${e(expiryValue(row))}"><div class="actions">${external(row.official_url,'公式の応募先を開く','application_click',row.title_ja)}</div></div>
-${steps.length ? `<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">応募方法</h2><ol>${items(steps)}</ol></section>` : ''}
 ${delivery ? `<section><h2>当選発表・賞品の受け取り</h2><p>${e(delivery)}</p></section>` : ''}
 <section class="sources" id="official-sources"><h2>公式情報</h2><p class="stamp">最終確認日 · ${time(row.last_checked_at,'ja')}</p>
 <ul class="source-links">${sources.map(link => `<li><a href="${e(link)}" target="_blank" rel="noopener noreferrer">${e(link === audience?.form_url ? '公式応募フォーム' : sourceLabel(link,row,t))}</a></li>`).join('')}</ul></section>
