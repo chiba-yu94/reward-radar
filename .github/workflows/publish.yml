@@ -3,6 +3,15 @@ on:
   schedule:
     - cron: '30 22 * * *' # 07:30 JST (UTC+9)
   workflow_dispatch:
+    inputs:
+      review_preview_only:
+        description: Run real editorial review and validate static output, never deploy
+        type: boolean
+        default: false
+      confirm_api_credit:
+        description: Confirm existing API credit may be used for a preview
+        type: boolean
+        default: false
   workflow_run:
     workflows: ["Discover giveaway and skill-competition candidates"]
     types: [completed]
@@ -16,7 +25,7 @@ jobs:
   collect:
     if: >-
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && (!inputs.review_preview_only || inputs.confirm_api_credit) ||
         (github.event_name == 'schedule' && vars.FREEBIE_AUTO_REVIEW_ENABLED != 'true') ||
         (github.event_name == 'workflow_run' && vars.FREEBIE_AUTO_REVIEW_ENABLED == 'true' &&
          github.event.workflow_run.conclusion == 'success' &&
@@ -42,7 +51,10 @@ jobs:
 
   auto-review:
     needs: collect
-    if: vars.FREEBIE_AUTO_REVIEW_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (vars.FREEBIE_AUTO_REVIEW_ENABLED == 'true' ||
+        (github.event_name == 'workflow_dispatch' && inputs.review_preview_only == true && inputs.confirm_api_credit == true))
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     environment: freebie-trail-api
@@ -86,7 +98,7 @@ jobs:
             --previous var/previous-review/auto-review.json --result var/auto-review.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: auto-review-decisions
+          name: ${{ inputs.review_preview_only && 'auto-review-preview-decisions' || 'auto-review-decisions' }}
           path: var/auto-review.json
           if-no-files-found: error
           retention-days: 45
@@ -112,7 +124,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         if: needs.auto-review.result == 'success'
         with:
-          name: auto-review-decisions
+          name: ${{ inputs.review_preview_only && 'auto-review-preview-decisions' || 'auto-review-decisions' }}
           path: var/auto-review
       - name: Add only current validated automatic approvals to this build
         if: needs.auto-review.result == 'success'
@@ -139,13 +151,13 @@ jobs:
           GA4_PRIVACY_READY: ${{ vars.GA4_PRIVACY_READY }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: validated-static-site
+          name: ${{ inputs.review_preview_only && 'validated-static-site-preview' || 'validated-static-site' }}
           path: dist/
           if-no-files-found: error
           retention-days: 14
 
   deploy:
-    if: always() && needs.publish.result == 'success' && vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    if: always() && needs.publish.result == 'success' && vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && !(github.event_name == 'workflow_dispatch' && inputs.review_preview_only == true)
     needs: publish
     runs-on: ubuntu-24.04
     timeout-minutes: 8
