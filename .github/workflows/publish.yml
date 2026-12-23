@@ -100,6 +100,7 @@ jobs:
           python3 -m radar.auto_review review --report var/discovery-input/candidates.json \
             --previous var/previous-review/auto-review.json --result var/auto-review.json "${extra[@]}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
         with:
           name: ${{ inputs.review_preview_only && 'auto-review-preview-decisions' || 'auto-review-decisions' }}
           path: var/auto-review.json

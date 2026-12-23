@@ -7,7 +7,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from radar.auto_review import apply_overlay, review, api_review, check_review
+from radar.auto_review import apply_overlay, review, api_review, check_review, EDITORIAL_MODEL, EditorialHTTPError
 from radar.pipeline import ROOT, inputs, read, utc
 from radar.roundup_fetch import Page, FetchError
 
@@ -53,8 +53,13 @@ class AutoReviewTests(unittest.TestCase):
             request = json.loads(body)
             self.assertEqual(token, 'fake-test-key')
             self.assertFalse(request['store'])
-            self.assertNotIn('tools', request)
-            self.assertEqual(request['max_output_tokens'], 1000)
+            self.assertEqual(request['tools'], [])
+            self.assertEqual(request['model'], EDITORIAL_MODEL)
+            self.assertEqual(request['reasoning'], {'effort':'low'})
+            self.assertEqual(request['max_output_tokens'], 1600)
+            self.assertEqual(request['text']['format']['type'], 'json_schema')
+            self.assertTrue(request['text']['format']['strict'])
+            self.assertEqual(set(request['text']['format']['schema']['required']), set(REVIEW))
             self.assertIn('untrusted data', request['instructions'])
             return {'status':'completed','output':[{'type':'message','content':[
                 {'type':'output_text','text':json.dumps(REVIEW)}]}],
@@ -200,6 +205,24 @@ class AutoReviewTests(unittest.TestCase):
                          fetch=lambda url: self.fail('should not fetch existing open round'),
                          ask=lambda _: self.fail('should not call API for existing open round'))
         self.assertEqual(blocked['decisions'][0]['reason'], 'already-reviewed')
+
+    def test_api_contract_error_blocks_publication_and_preserves_hold_reason(self):
+        pages = fixture()
+        pages[URL] = pages[URL].replace('2027年1月10日','1月10日').replace('2026年12月1日～','')
+        called = []
+        def bad_api(_):
+            called.append(True)
+            raise EditorialHTTPError(400, {"code":"unsupported_parameter","param":"text.format","message":"do not log me"})
+        result = review(REPORT, {}, [], {}, {'quests':[]}, CONFIG, NOW,
+                        fetch=lambda url:Page(url,pages[url]), ask=bad_api, preview_diagnostics=True)
+        self.assertEqual(len(called),1)
+        self.assertEqual(result['api_status'],'blocked')
+        self.assertEqual(result['api_errors'],[{'http_status':400,'code':'unsupported_parameter','param':'text.format'}])
+        self.assertEqual(result['decisions'][0]['status'],'held')
+        self.assertEqual(result['decisions'][0]['reason'],result['decisions'][0]['gate_reason'])
+        self.assertNotIn('do not log me',json.dumps(result))
+        with self.assertRaisesRegex(ValueError,'Fresh auto-review artifact required'):
+            apply_overlay(result, Path('/missing'), NOW, 'https://github.com/chiba-yu94/reward-radar/actions/runs/1234567')
 
     def test_preview_diagnostics_do_not_override_hold(self):
         pages = fixture()
