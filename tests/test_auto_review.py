@@ -239,3 +239,92 @@ class AutoReviewTests(unittest.TestCase):
         outcome, calls = self.run_review(report=bad)
         self.assertEqual(outcome['decisions'][0]['reason'], 'organizer-not-in-reviewed-registry')
         self.assertFalse(calls)
+
+    def test_changed_entry_form_invalidates_cached_approval(self):
+        first, calls = self.run_review()
+        self.assertEqual(first['decisions'][0]['status'], 'approved', first)
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(any(page['url'] == FORM and '必要事項を入力してください。' in page['text'] for page in calls[0]))
+        digest = first['decisions'][0]['evidence_sha256']
+
+        unchanged, calls = self.run_review(previous=first, now=NOW+timedelta(days=1))
+        self.assertFalse(calls)
+        self.assertEqual(unchanged['decisions'][0]['status'], 'approved')
+        self.assertEqual(unchanged['decisions'][0]['evidence_sha256'], digest)
+
+        noted = fixture()
+        noted[FORM] = html('<p>必要事項を入力してください。</p><p>氏名と住所を記入してください。</p>')
+        refreshed, calls = self.run_review(data=noted, previous=unchanged, now=NOW+timedelta(days=2))
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(any(page['url'] == FORM and '氏名と住所を記入してください。' in page['text'] for page in calls[0]))
+        self.assertEqual(refreshed['decisions'][0]['status'], 'approved', refreshed)
+        self.assertNotEqual(refreshed['decisions'][0]['evidence_sha256'], digest)
+
+        paid = fixture()
+        paid[FORM] = html('<p>必要事項を入力してください。</p><p>応募に500円のお支払いが必要です。</p>')
+        held, calls = self.run_review(data=paid, previous=refreshed, now=NOW+timedelta(days=3))
+        decision = held['decisions'][0]
+        self.assertEqual(decision['status'], 'held', decision)
+        self.assertEqual(decision['reason'], 'paid-or-purchase-required')
+        self.assertFalse(calls)
+        self.assertNotEqual(decision['status'], 'approved')
+
+        fresh_paid, calls = self.run_review(data=paid)
+        self.assertEqual(fresh_paid['decisions'][0]['status'], 'held')
+        self.assertEqual(fresh_paid['decisions'][0]['reason'], 'paid-or-purchase-required')
+        self.assertFalse(calls)
+
+        for sentence in ('応募にお支払いは必要ありません。', '応募にお支払いの必要はございません。'):
+            with self.subTest(sentence=sentence):
+                free_form = fixture()
+                free_form[FORM] = html('<p>必要事項を入力してください。</p><p>' + sentence + '</p>')
+                approved, calls = self.run_review(data=free_form)
+                self.assertEqual(approved['decisions'][0]['status'], 'approved', approved)
+                self.assertTrue(calls)
+
+    def test_regional_residence_passes_listing_conditions_and_build(self):
+        data = fixture()
+        data[RULES] = data[RULES].replace('日本国内に在住の方が対象です。', '東京都内にお住まいの方が対象です。')
+        review_result = {**REVIEW, 'eligibility_quote': '東京都内にお住まいの方が対象です。'}
+        result, calls = self.run_review(data=data, result=review_result)
+        self.assertEqual(len(calls), 1)
+        decision = result['decisions'][0]
+        self.assertEqual(decision['status'], 'approved', decision)
+        row = decision['record']
+        self.assertEqual(row['eligible_countries'], ['JP'])
+        self.assertTrue(row['eligibility_verified'])
+        self.assertNotIn('domestic_audience_ja', row)
+        self.assertEqual(row['regional_terms']['regions']['JP']['note']['ja'], '東京都内にお住まいの方')
+        checked = subprocess.run(
+            ['node', '--input-type=module', '-e',
+             'import {listingConditions} from "./site/conditions.mjs";'
+             'const row = JSON.parse(process.argv[1]);'
+             'const conditions = listingConditions(row);'
+             'if (conditions.residence.status !== "verified" || !conditions.residence.countries.includes("JP")) {'
+             '  throw new Error("regional listing lost verified Japan residence");'
+             '}'
+             'if (conditions.residence.regions.JP?.note?.ja !== "東京都内にお住まいの方") {'
+             '  throw new Error("regional note missing");'
+             '}',
+             json.dumps(row, ensure_ascii=False)],
+            cwd=ROOT, check=True, capture_output=True, text=True)
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+        with tempfile.TemporaryDirectory() as temp:
+            dest = Path(temp)
+            shutil.copytree(ROOT/'data', dest/'data')
+            (dest/'site').symlink_to(ROOT/'site', target_is_directory=True)
+            evidence_url = 'https://github.com/chiba-yu94/reward-radar/actions/runs/1234567'
+            added = apply_overlay(result, dest/'data', NOW, evidence_url)
+            self.assertEqual(added, [row['id']])
+            from radar.pipeline import publish
+            rows, sources = inputs(dest/'data')
+            active = publish(rows, sources, {}, dest/'var/published.json', dest/'var/db.sqlite', NOW)
+            self.assertIn(row['id'], active)
+            subprocess.run(['node', 'site/build.mjs'], cwd=dest, check=True,
+                           env={'PATH': __import__('os').environ['PATH'], 'QA_NOW': utc(NOW)})
+            published = read(dest/'dist/opportunities.json')
+            listed = next(item for item in published['records'] if item['id'] == row['id'])
+            self.assertEqual(listed['eligible_countries'], ['JP'])
+            self.assertEqual(listed['eligibility_conditions']['residence']['status'], 'verified')
+            self.assertEqual(listed['eligibility_conditions']['residence']['regions']['JP']['note']['ja'],
+                             '東京都内にお住まいの方')
