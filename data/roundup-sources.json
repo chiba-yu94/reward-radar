@@ -9,6 +9,18 @@
     {"name": "久光製薬", "announcement": "https://www.hisamitsu.info/feitas/campaign/"},
     {"name": "UCC公式オンラインストア", "announcement": "https://store.ucc.co.jp/present_detail.html?present_id=2184"},
     {"name": "アサヒグループ食品", "announcement": "https://www.asahi-gf.co.jp/campaign/present/"},
-    {"name": "日本電機工業会", "announcement": "https://www.kanki-day.jp/campaign2026/"}
+    {"name": "日本電機工業会", "announcement": "https://www.kanki-day.jp/campaign2026/"},
+    {"name": "京都府", "announcement": "https://www.pref.kyoto.jp/koho/dayori/quiz.html", "identity_evidence": "https://www.pref.kyoto.jp/koho/dayori/quiz.html", "reviewed_on": "2026-12-23"},
+    {"name": "宮崎県", "announcement": "https://www.pref.miyazaki.lg.jp/contents/org/honbu/hisho/komiya/202612/info_present.html", "identity_evidence": "https://www.pref.miyazaki.lg.jp/contents/org/honbu/hisho/komiya/202612/info_present.html", "reviewed_on": "2026-12-23"},
+    {"name": "神奈川県営水道", "announcement": "https://www.pref.kanagawa.jp/docs/r4a/sagami/present.html", "identity_evidence": "https://www.pref.kanagawa.jp/docs/r4a/sagami/present.html", "reviewed_on": "2026-12-23"},
+    {"name": "茨城県販売戦略課", "announcement": "https://ibaraki-shokusai.net/present", "identity_evidence": "https://www.pref.ibaraki.jp/soshiki/nourinsuisan/hanryu/index.html", "reviewed_on": "2026-12-23"},
+    {"name": "ＪＡ全農にいがた県本部", "announcement": "https://www.zennoh.or.jp/nt/news/2026/111669.html", "identity_evidence": "https://www.zennoh.or.jp/nt/news/2026/111669.html", "reviewed_on": "2026-12-23"},
+    {"name": "全国ビスケット協会", "announcement": "https://www.biscuit.or.jp/campaign", "identity_evidence": "https://www.biscuit.or.jp/about.html", "reviewed_on": "2026-12-23"},
+    {"name": "雪印メグミルク", "announcement": "https://www.meg-snow.com/cheeseclub/tips/vote/", "identity_evidence": "https://www.meg-snow.com/cheeseclub/about/", "reviewed_on": "2026-12-23"},
+    {"name": "ユニ・チャーム", "announcement": "https://www.unicharm.co.jp/ja/member/present.html", "identity_evidence": "https://www.unicharm.co.jp/ja/member/present.html", "reviewed_on": "2026-12-23"},
+    {"name": "デルタインターナショナル", "announcement": "https://www.delta-i.co.jp/special-locabo/", "identity_evidence": "https://www.delta-i.co.jp/company/", "reviewed_on": "2026-12-23"},
+    {"name": "クラシエ", "announcement": "https://www.kracie.co.jp/cm/special/", "identity_evidence": "https://www.kracie.co.jp/company/", "reviewed_on": "2026-12-23"},
+    {"name": "花王", "announcement": "https://www.kao.com/jp/femcarelab/present/2610/", "identity_evidence": "https://www.kao.com/jp/corporate/", "reviewed_on": "2026-12-23"},
+    {"name": "キユーピー", "announcement": "https://www.kewpie.co.jp/cp/202611-quiz/", "identity_evidence": "https://www.kewpie.co.jp/cp/202611-quiz/", "reviewed_on": "2026-12-23"}
   ]
 }

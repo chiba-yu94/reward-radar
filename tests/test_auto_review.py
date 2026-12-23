@@ -34,7 +34,7 @@ def fixture():
             FORM: html('<p>必要事項を入力してください。</p>')}
 
 class AutoReviewTests(unittest.TestCase):
-    def run_review(self, data=None, result=None, report=REPORT, previous=None, now=NOW):
+    def run_review(self, data=None, result=None, report=REPORT, previous=None, now=NOW, preview_diagnostics=False):
         pages = data if data is not None else fixture()
         calls = []
         def fetch(u):
@@ -45,7 +45,7 @@ class AutoReviewTests(unittest.TestCase):
         def ask(pages):
             calls.append(pages)
             return copy.deepcopy(result if result is not None else REVIEW), {'input_tokens': 100, 'output_tokens': 20}
-        return review(report, previous or {}, [], {}, {'quests': []}, CONFIG, now, fetch=fetch, ask=ask), calls
+        return review(report, previous or {}, [], {}, {'quests': []}, CONFIG, now, fetch=fetch, ask=ask, preview_diagnostics=preview_diagnostics), calls
 
 
     def test_api_payload_has_no_tools_and_handles_incomplete_response(self):
@@ -200,6 +200,15 @@ class AutoReviewTests(unittest.TestCase):
                          fetch=lambda url: self.fail('should not fetch existing open round'),
                          ask=lambda _: self.fail('should not call API for existing open round'))
         self.assertEqual(blocked['decisions'][0]['reason'], 'already-reviewed')
+
+    def test_preview_diagnostics_do_not_override_hold(self):
+        pages = fixture()
+        pages[URL] = pages[URL].replace('2027年1月10日','1月10日').replace('2026年12月1日～','')
+        result, calls = self.run_review(data=pages, preview_diagnostics=True)
+        self.assertEqual(result['decisions'][0]['status'], 'held')
+        self.assertEqual(len(calls),1)
+        self.assertIn('preview_advisory',result['decisions'][0])
+        self.assertNotIn('record',result['decisions'][0])
 
     def test_untrusted_organizer_is_held_without_fetch_or_api(self):
         bad = {'search_review': {'items':[{'url':'https://unknown.example.net/campaign', 'search_market':'JP',

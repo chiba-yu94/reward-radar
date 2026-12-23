@@ -373,7 +373,7 @@ def other_known(rows, sources, editorial, replacement):
              {k: v for k, v in sources.items() if k != replacement["source_id"]}, editorial)}
 
 
-def review(report, previous, rows, sources, editorial, config, now, *, fetch=None, ask=None):
+def review(report, previous, rows, sources, editorial, config, now, *, fetch=None, ask=None, preview_diagnostics=False):
     shared_pages, shared_robots, shared_last = {}, {}, {}
     ask = ask or (lambda pages: api_review(pages, os.environ.get("OPENAI_API_KEY")))
     trusted = trusted_organizers(sources, config)
@@ -406,6 +406,29 @@ def review(report, previous, rows, sources, editorial, config, now, *, fetch=Non
             checked, reason = evidence_gate(url, current_fetch, now, trusted)
             if reason:
                 result["reason"] = reason
+                # In an explicitly non-deploying real-data preview, let the AI
+                # inspect ambiguous official announcements too. Its result is
+                # advisory only and never overrides the deterministic hold.
+                ambiguous = {"entry-path-not-confirmed", "conflicting-official-conditions",
+                             "deadline-unconfirmed", "unverified-form-relationship",
+                             "third-party-rules", "not-an-individual-announcement",
+                             "closing-time-unconfirmed-or-ended", "post-only-form", "multiple-links-need-review"}
+                if (preview_diagnostics and host(url) in trusted and not api_unavailable and
+                        (reason in ambiguous or reason.startswith("form-unavailable")
+                        or reason.startswith("rules-unavailable"))):
+                    page = current_fetch(url)
+                    if host(page.url) == host(url):
+                        doc = Document(page.text)
+                        content = "\n".join(line for line, _, _ in doc.lines)
+                        if 0 < len(content) <= MAX_TEXT:
+                            spent += 1
+                            proposed, usage = ask([{"url":page.url,"text":content}])
+                            tokens.update(usage)
+                            result["preview_advisory"] = {
+                                "decision": proposed.get("decision", "invalid") if isinstance(proposed, dict) else "invalid",
+                                "evidence_check": check_review(proposed, [{"url":page.url,"text":content}]) or "quotes-supported",
+                                "note": "Diagnostic only; deterministic hold remains in force."
+                            }
                 continue
             evidence, pages = checked
             canonical = evidence["official_url"]
@@ -552,6 +575,7 @@ def main():
     p.add_argument("--result", type=Path, required=True)
     p.add_argument("--data-dir", type=Path, default=ROOT / "data")
     p.add_argument("--evidence-url")
+    p.add_argument("--preview-diagnostics", action="store_true", help="Additional AI-only diagnostics; never override deterministic holds")
     args = p.parse_args()
     now = datetime.now(timezone.utc)
     if args.mode == "review":
@@ -563,7 +587,7 @@ def main():
         config["reviewed_feeds"] = read(args.data_dir / "discovery-sources.json")
         config["reviewed_publishers"] = read(args.data_dir / "publisher-watch.json")
         result = review(report, read(args.previous) if args.previous and args.previous.exists() else {},
-                        rows, sources, read(args.data_dir / "editorial.json"), config, now)
+                        rows, sources, read(args.data_dir / "editorial.json"), config, now, preview_diagnostics=args.preview_diagnostics)
         dump(args.result, result)
         print("Auto review:", Counter(d["status"] for d in result["decisions"]),
               "API calls:", result["api_calls"], "tokens:", result["usage"])

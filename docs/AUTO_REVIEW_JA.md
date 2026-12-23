@@ -18,7 +18,7 @@ Discovery の `candidates.json` は応募可能な新規懸賞の件数ではな
 
 ## 実データの非公開プレビュー
 
-Actions の Collect and publish を main で手動実行し、`review_preview_only=true` と `confirm_api_credit=true` を指定すると、自動掲載フラグがOFFでも既存APIキーで審査・QA・静的ビルドまで実施する。デプロイは明示的にスキップし、`auto-review-preview-decisions` および `validated-static-site-preview` のみを保存する。通常の自動掲載の状態復元にはプレビュー成果物を使用しない。mainのみ許可する既存API保護環境を変更しない。
+Actions の Collect and publish を main で手動実行し、`review_preview_only=true` と `confirm_api_credit=true` を指定すると、自動掲載フラグがOFFでも既存APIキーで審査・QA・静的ビルドまで実施する。デプロイは明示的にスキップし、`auto-review-preview-decisions` および `validated-static-site-preview` のみを保存する。通常の自動掲載の状態復元にはプレビュー成果物を使用しない。プレビュー時だけ、確認済み公式主催者で条件抽出が機械的に保留となった候補についてもAIに診断を依頼する。診断結果は保留判定を上書きせず、改善の判断材料とする。mainのみ許可する既存API保護環境を変更しない。
 
 ## 有効化・無効化
 
