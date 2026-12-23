@@ -17,7 +17,11 @@ function liveAsset(response, path, lang, now) {
       // An early close and a temporarily missing entry have different meanings for saved rounds.
       data.ended_rounds ??= [];
       data.records = data.records.filter(row => {
-        if (deadlineExpiry(row) > now && row.availability !== 'ended') return true;
+        if (deadlineExpiry(row) > now && row.availability !== 'ended') {
+          if (row.email_only_entry?.status === 'confirmed' && !(Date.parse(row.email_only_entry.valid_until) > now))
+            row.email_only_entry = {status:'unconfirmed',source_url:null,checked_at:null,valid_until:null};
+          return true;
+        }
         data.ended_rounds.push({id:row.id, round_id:row.round_id});
         return false;
       });
@@ -26,6 +30,7 @@ function liveAsset(response, path, lang, now) {
   }
   if (!lang || !response.headers.get('content-type')?.includes('text/html')) return response;
   let countryCount = 0;
+  let emailCount = 0;
   const html = new HTMLRewriter()
     .on('[data-country-record]',{element(el) {
       const until = el.getAttribute('data-country-until');
@@ -34,6 +39,14 @@ function liveAsset(response, path, lang, now) {
     }})
     .on('[data-country-empty]',{element(el) {
       if (countryCount) el.setAttribute('hidden','');
+      else el.removeAttribute('hidden');
+    }})
+    .on('[data-email-match]',{element(el) {
+      const end = el.getAttribute('data-expiring');
+      if (!end || Date.parse(end) > now) emailCount++;
+    }})
+    .on('[data-email-empty]',{element(el) {
+      if (emailCount) el.setAttribute('hidden','');
       else el.removeAttribute('hidden');
     }})
     .on('[data-expiring], [data-record][data-deadline], [data-open-until]',{element(el) {

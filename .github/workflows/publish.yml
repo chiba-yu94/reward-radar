@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: '30 22 * * *' # 07:30 JST (UTC+9)
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Discover giveaway and skill-competition candidates"]
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
 concurrency:
@@ -10,7 +14,15 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event_name == 'schedule' && vars.FREEBIE_AUTO_REVIEW_ENABLED != 'true') ||
+        (github.event_name == 'workflow_run' && vars.FREEBIE_AUTO_REVIEW_ENABLED == 'true' &&
+         github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.event == 'schedule' &&
+         github.event.workflow_run.head_branch == 'main' &&
+         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -28,8 +40,60 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  publish:
+  auto-review:
     needs: collect
+    if: vars.FREEBIE_AUTO_REVIEW_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    environment: freebie-trail-api
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Restore latest successful discovery and prior review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIGGER_DISCOVERY_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          mkdir -p var/discovery-input var/previous-review
+          discovery="$TRIGGER_DISCOVERY_RUN"
+          if [ -z "$discovery" ]; then
+            discovery=$(gh run list --workflow discovery.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          [[ "$discovery" =~ ^[0-9]+$ ]]
+          test -n "$discovery" && test "$discovery" != null
+          gh run download "$discovery" -n discovery-candidates -D var/discovery-input
+          # Only consume the artifact from a successful earlier publication run.
+          runs=$(gh run list --workflow publish.yml --branch main --status success --limit 14 --json databaseId --jq '.[].databaseId')
+          for run in $runs; do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=auto-review-decisions" --jq '.total_count')
+            if [ "$count" -gt 0 ]; then
+              gh run download "$run" -n auto-review-decisions -D var/previous-review
+              test -s var/previous-review/auto-review.json
+              break
+            fi
+          done
+      - name: Review official evidence (bounded, no submissions)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          test -n "$OPENAI_API_KEY"
+          python3 -m radar.auto_review review --report var/discovery-input/candidates.json \
+            --previous var/previous-review/auto-review.json --result var/auto-review.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: auto-review-decisions
+          path: var/auto-review.json
+          if-no-files-found: error
+          retention-days: 45
+
+  publish:
+    needs: [collect, auto-review]
+    if: always() && needs.collect.result == 'success' && (needs.auto-review.result == 'success' || needs.auto-review.result == 'skipped')
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -43,7 +107,18 @@ jobs:
         with:
           name: source-observation
           path: var/observation
+      # Run the existing offline tests against the unchanged source registry.
       - run: npm test
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: needs.auto-review.result == 'success'
+        with:
+          name: auto-review-decisions
+          path: var/auto-review
+      - name: Add only current validated automatic approvals to this build
+        if: needs.auto-review.result == 'success'
+        run: |
+          python3 -m radar.auto_review apply --result var/auto-review/auto-review.json \
+            --evidence-url "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
       - run: python3 -m radar.pipeline publish --observation var/observation/observation.json
       - run: python3 -m radar.qa --dataset var/published.json --check-links
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -70,7 +145,7 @@ jobs:
           retention-days: 14
 
   deploy:
-    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    if: always() && needs.publish.result == 'success' && vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
     needs: publish
     runs-on: ubuntu-24.04
     timeout-minutes: 8
