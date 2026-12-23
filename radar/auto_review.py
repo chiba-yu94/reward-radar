@@ -14,12 +14,13 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPException
 from pathlib import Path
+from urllib.parse import urldefrag
 from zoneinfo import ZoneInfo
 
 from .api_smoke import MODEL as EDITORIAL_MODEL
 from .net import PinnedHTTPS, UpstreamHTTPError
 from .pipeline import ROOT, deadline_end, dump, inputs, read, require, stamp, utc, validate
-from .roundup_evidence import Document, checked_link, compact, host, inspect_entry
+from .roundup_evidence import Document, checked_link, compact, host, inspect_entry, linked_form_destination
 from .roundup_fetch import FetchBudget, FetchError, PublicPages
 from .search_intake import known_urls, url_key
 
@@ -33,6 +34,13 @@ RISK = re.compile(r"現金|金券|ギフト(?:券|カード)|QUO|クオカード
                   r"身分証|マイナンバー|クレジットカード|銀行口座|有料|送料.{0,12}(?:負担|必要)|"
                   r"高額|[1-9][0-9,]*万円|成人向け|gift[ -]?card|crypto|cash prize|bank account|credit card", re.I)
 PRIVACY = re.compile(r"個人情報.{0,160}(?:賞品.{0,16}(?:発送|送付)|当選.{0,16}(?:通知|連絡)|抽選|連絡)")
+# Catch paid-entry wording that the structured cost patterns miss, including
+# form-only requirements such as "応募に500円のお支払いが必要です。"
+PAID_ENTRY = re.compile(
+    r"購入(?:レシート|証明).{0,25}(?:必要|添付|登録)|有料(?:会員|登録|応募)|"
+    r"送料.{0,12}(?:応募者|当選者|ご本人).{0,5}負担|"
+    r"(?:応募|参加|エントリー).{0,24}[1-9][\d,]*\s*円.{0,16}(?:必要|支払|お支払い|決済)|"
+    r"(?:応募|参加|エントリー).{0,16}(?:お支払い|支払(?:い)?|決済).{0,8}必要")
 FIELDS = {"decision", "prize_category", "prize_ja", "prize_en", "prize_quote",
           "entry_quote", "privacy_quote", "eligibility_quote", "free_quote", "free_basis"}
 # Match the repository's previously successful editorial Responses API
@@ -167,19 +175,26 @@ def evidence_gate(url, fetch, now, trusted):
         local = conditions.get("deadline_local", {}).get("value")
         if not local or datetime.fromisoformat(local) <= now.astimezone(JST).replace(tzinfo=None):
             return None, "closing-time-unconfirmed-or-ended"
-    # Retain only same-origin first-party announcement/rules evidence. Form
-    # relationships are independently checked by inspect_entry; no form POST.
+    # Retain same-origin first-party announcement/rules evidence, plus the
+    # already validated entry-form text. Form relationships are independently
+    # checked by inspect_entry; this layer only reads public form pages.
     official = evidence["official_url"]
     links = list(dict.fromkeys([official, *evidence["rules_urls"]]))
     if any(host(u) != host(official) for u in links):
         return None, "third-party-rules"
-    pages, policies = [], []
+    pages, policies, seen = [], [], set()
+
+    def add_page(page):
+        doc = Document(page.text)
+        pages.append({"url": page.url, "text": "\n".join(line for line, _, _ in doc.lines)})
+        seen.add(urldefrag(page.url).url)
+        return doc
+
     for link in links:
         page = fetch(link)
         if host(page.url) != host(official):
             return None, "unverified-rules-redirect"
-        doc = Document(page.text)
-        pages.append({"url": page.url, "text": "\n".join(line for line, _, _ in doc.lines)})
+        doc = add_page(page)
         for _, _, anchors in doc.lines:
             for raw, label, prefix in anchors:
                 if not re.search(r"個人情報保護|個人情報の取扱|プライバシー|privacy", label + " " + prefix, re.I):
@@ -199,12 +214,28 @@ def evidence_gate(url, fetch, now, trusted):
                 policy_text = "\n".join(line for line, _, _ in doc.lines)
                 if PRIVACY.search(compact(policy_text)):
                     pages.append({"url": page.url, "text": policy_text})
+                    seen.add(urldefrag(page.url).url)
                     evidence.setdefault("privacy_urls", []).append(page.url)
                     break
             except FetchBudget:
                 raise
             except FetchError:
                 continue
+    # Include validated form text so changed entry requirements invalidate the
+    # evidence digest and reach the review API. Inline forms already appear above.
+    for form_url in evidence.get("form_urls") or []:
+        target = urldefrag(form_url).url
+        if target in seen:
+            continue
+        try:
+            page = fetch(form_url)
+        except FetchBudget:
+            raise
+        except FetchError:
+            return None, "form-unavailable"
+        if not linked_form_destination(form_url, page.url):
+            return None, "unverified-form-redirect"
+        add_page(page)
     contents = "\n".join(p["text"] for p in pages)
     if not contents.strip() or len(contents) > MAX_TEXT:
         return None, "official-text-empty-or-over-budget"
@@ -212,7 +243,7 @@ def evidence_gate(url, fetch, now, trusted):
         return None, "japan-excluded"
     # Reject concrete paid-entry / prohibited purchase language missed by
     # structured parsing. Avoid matching a general privacy/terms link.
-    if re.search(r"購入(?:レシート|証明).{0,25}(?:必要|添付|登録)|有料(?:会員|登録|応募)|送料.{0,12}(?:応募者|当選者|ご本人).{0,5}負担", contents):
+    if PAID_ENTRY.search(contents):
         return None, "paid-or-purchase-required"
     return (evidence, pages), None
 
@@ -327,7 +358,10 @@ def create_record(url, provider, evidence, review, now, previous=None, replaceme
     # Preserve the official wall-clock text without inventing a timezone.
     conditions = evidence["conditions"]
     local = conditions.get("deadline_local", {}).get("value")
-    residence = conditions.get("residence", {}).get("value") == "JP"
+    region = conditions.get("region", {}).get("value")
+    # Japanese prefecture/city residence is official evidence of Japan residence.
+    # listingConditions rejects regional terms unless that country is verified.
+    residence = conditions.get("residence", {}).get("value") == "JP" or bool(region)
     social = conditions.get("sns", {}).get("value")
     sns_required = True if social == "required" else False if social in {"not-required", "optional"} else None
     registration = conditions.get("registration", {}).get("value")
@@ -345,7 +379,6 @@ def create_record(url, provider, evidence, review, now, previous=None, replaceme
     elig_ja = "日本在住者が対象です。" if residence else "国内向けの日本語キャンペーンです。居住条件は未確認です。"
     elig_en = "Open to residents of Japan." if residence else "Japanese domestic campaign; residency requirement unconfirmed."
     age = conditions.get("age", {}).get("value")
-    region = conditions.get("region", {}).get("value")
     if age:
         elig_ja += f" {age}歳以上。"
         elig_en += f" Ages {age} and over."
@@ -609,6 +642,10 @@ def apply_overlay(result, directory, now, evidence_url):
                 row["required_expense"]["kind"] == "free" and row["affiliate_url"] is None and
                 row["prize_category"] in LOW_RISK_PRIZES and row["published_status"] == "approved" and
                 row["verification_status"] == "verified", "Automatic listing outside scope")
+        regions = (row.get("regional_terms") or {}).get("regions") or {}
+        countries = row.get("eligible_countries")
+        require(not regions or (row.get("eligibility_verified") is True and isinstance(countries, list)
+                and set(regions) <= set(countries)), "Regional terms require verified residence")
         validate(row, source, now)
         identities = item.get("identity_urls", [row["official_url"], *source["supporting_urls"]])
         require(row["official_url"] in identities and set(identities) <= {row["official_url"], *source["supporting_urls"]},
