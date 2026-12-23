@@ -242,6 +242,7 @@ ${adsenseMeta}${impactMeta}
 <meta name="robots" content="${configured && indexable ? 'index, follow' : 'noindex, follow'}">
 <link rel="canonical" href="${origin.origin}${current}">
 ${alternates(page,locales).map(([locale,href]) => `<link rel="alternate" hreflang="${locale}" href="${origin.origin}${href}">`).join('\n')}${page === '' ? `\n<link rel="alternate" type="${feedType}" title="${e(t.rss.title)}" href="${feedPath(lang)}">` : ''}
+${page === 'sweepstakes' || page === 'opportunities' ? '<link rel="alternate" type="application/json" href="/opportunities.json">' : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${name}">
 <meta property="og:title" content="${fullTitle}"><meta property="og:description" content="${e(description)}">
 <meta property="og:locale" content="${lang === 'ja' ? 'ja_JP' : 'en_US'}">${hasTranslation ? `<meta property="og:locale:alternate" content="${other === 'ja' ? 'ja_JP' : 'en_US'}">` : ''}
@@ -368,14 +369,11 @@ function japanDeadline(row, detailPage = false) {
 function japanCard(row, initiallyHidden) {
   const info = row.giveaway_ja;
   const exceptions = japanExceptions(row);
-  const facts = [row.application?.sns_required === false ? 'SNS不要' : null,
-    row.eligibility_conditions.registration === 'none' ? '会員登録不要' : null].filter(Boolean);
   const link = detail('ja', row);
   return `<article class="card giveaway-card" data-record="${e(row.id)}" ${listingExpiry(row)}${initiallyHidden ? ' hidden' : ''}${analytics ? ` data-analytics-entry="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
 <h3><a href="${link}">${e(row.title_ja)}</a></h3><p class="card-summary">${e(info?.prize || row.description_ja)}</p>
 ${fields([['当選人数', info?.winners && e(info.winners)], ['締切', japanDeadline(row)]])}
 ${confirmedEmailOnly(row,now) ? `<p class="small" data-expiring="${e(emailOnlyUntil(row))}">メールアドレスのみで応募</p>` : ''}
-${facts.length ? `<p class="small entry-facts">${facts.map(e).join(' · ')}</p>` : ''}
 ${exceptions.length ? `<ul class="entry-exceptions" aria-label="応募前に確認する条件">${exceptions.map(item => `<li>${e(item)}</li>`).join('')}</ul>` : ''}
 <div class="card-footer"><a class="text-link" href="${link}" aria-label="${e(row.title_ja + 'の詳細を見る')}">詳細を見る <span aria-hidden="true">→</span></a></div></article>`;
 }
@@ -497,7 +495,7 @@ function japanEmailOnlyGuide(available) {
 <p>応募時にメールアドレス以外の必須入力やクイズ・アンケート・SNS操作・会員登録がないと確認できた無料懸賞です。条件が未確認の案件は含めません。当選後に配送先などの情報が必要な場合があります。</p></div>
 <ul class="source-links" data-expiry-list${matches.length ? '' : ' hidden'}>${matches.map(row => `<li data-email-match data-expiring="${e(emailOnlyUntil(row))}"><a href="${detail('ja',row)}">${e(row.title_ja)}</a> · ${japanDeadline(row,true)}<br><span class="small">${e(inferredJapanAudience(row) ? domesticAudienceLabel : row.eligibility_ja)} · 応募条件確認日 ${time(row.application.checked_at,'ja')} · <a href="${e(row.application.source_url)}" rel="noopener noreferrer">公式の条件</a></span></li>`).join('')}</ul>
 <p data-email-empty data-expiry-empty${matches.length ? ' hidden' : ''}>現在、メールアドレスのみで応募できると確認できた受付中の掲載はありません。</p>
-<p>SNS不要でも、氏名、住所、クイズの回答などが必要な場合があります。<a href="/ja/sweepstakes/?noSns=yes">SNS不要の懸賞を探す</a> · <a href="/ja/jp/">日本在住者を対象とすることが確認済みの募集</a></p>
+<p>SNS不要でも、氏名、住所、クイズの回答などが必要な場合があります。<a href="/ja/sweepstakes/?noSns=yes">SNS不要の懸賞を探す</a></p>
 </section>`;
 }
 
@@ -1015,7 +1013,7 @@ ${lang === 'ja' ? `<div class="cards japan-recent-cards" data-expiry-list${recen
       await page(lang,key,title,description,`<header class="japan-list-heading"><h1>${title}</h1>${reviewShortcut}</header>
 <p class="small">公式の応募条件を確認できた掲載です。居住条件など未確認の項目は明記します。<a href="#email-only-giveaways">メールアドレスのみで応募できる懸賞</a></p>
 ${japanDirectory(japanGiveaways)}${japanEmailOnlyGuide(japanGiveaways)}${reviewHub('JP',true)}${guides}
-${dataLink('ja',catalogVersion,dataset.generated_at)}<p class="small">公開データの null・unconfirmed は未確認です。email_only_entry は、メールアドレスのみで応募できると確認した場合に根拠URL・確認日・その確認情報の有効期限を返します。掲載ごとの公式URL、確認日時、締切の精度を確認して利用してください。応募はご本人が公式ページで行ってください。</p>`);
+<p class="small">確認できていない条件は不要とは限りません。応募はご本人が公式ページで行ってください。</p>`);
       continue;
     }
     const [title, description] = t.pages[key];

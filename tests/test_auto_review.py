@@ -19,7 +19,8 @@ CONFIG = {'organizers': [{'name': 'Fixture Foods', 'announcement': 'https://exam
 REPORT = {'checked_at': utc(NOW), 'search_review': {'items': [{'url': URL, 'search_market': 'JP', 'genre_hint':'giveaway'}]}}
 REVIEW = dict(decision='approve', prize_category='food', prize_ja='果物セット', prize_en='fruit assortment',
               prize_quote='抽選で果物セットが当たります。', entry_quote='応募フォームから応募してください。',
-              privacy_quote='個人情報は賞品の発送に使用します。', eligibility_quote='日本国内に在住の方が対象です。')
+              privacy_quote='個人情報は賞品の発送に使用します。', eligibility_quote='日本国内に在住の方が対象です。',
+              free_quote='参加費は無料。購入は不要です。', free_basis='explicit')
 
 def html(text):
     return '<html><head><title>冬のプレゼントキャンペーン</title></head><body><main><h1>冬のプレゼントキャンペーン</h1>' + text + '</main></body></html>'
@@ -99,14 +100,52 @@ class AutoReviewTests(unittest.TestCase):
             with self.subTest(change=change):
                 outcome, _ = self.run_review(result={**REVIEW, **change})
                 self.assertEqual(outcome['decisions'][0]['status'], 'held')
-        for substitution in ('SNSが必須。', '会員登録が必要です。', '無料の記載なし。', '日本国内に在住の方は対象外です。'):
-            data = fixture()
-            old = ('SNSは不要。' if 'SNS' in substitution else '会員登録は不要。' if '会員' in substitution else
-                   '参加費は無料。' if '無料' in substitution else '日本国内に在住の方が対象です。')
-            data[RULES] = data[RULES].replace(old, substitution)
-            outcome, calls = self.run_review(data=data)
-            self.assertEqual(outcome['decisions'][0]['status'], 'held')
-            self.assertFalse(calls)
+        data = fixture()
+        data[RULES] = data[RULES].replace('購入は不要です。', '対象商品を購入して応募します。')
+        outcome, calls = self.run_review(data=data)
+        self.assertEqual(outcome['decisions'][0]['status'], 'held')
+        self.assertFalse(calls)
+        data = fixture()
+        data[RULES] = data[RULES].replace('日本国内に在住の方が対象です。','日本国内に在住の方は対象外です。')
+        outcome, calls = self.run_review(data=data)
+        self.assertEqual(outcome['decisions'][0]['status'], 'held')
+        self.assertFalse(calls)
+
+    def test_uncertain_residence_and_required_registration_are_not_blanket_holds(self):
+        data = fixture()
+        data[RULES] = data[RULES].replace('日本国内に在住の方が対象です。','応募規約をご確認ください。').replace('会員登録は不要。','会員登録が必要です。')
+        result, calls = self.run_review(data=data, result={**REVIEW,'eligibility_quote':''})
+        self.assertEqual(result['decisions'][0]['status'], 'approved', result)
+        self.assertTrue(calls)
+        row = result['decisions'][0]['record']
+        self.assertIsNone(row['eligible_countries'])
+        self.assertFalse(row['eligibility_verified'])
+        self.assertEqual(row['entry']['registration'], 'organizer')
+        self.assertEqual(row['domestic_audience_ja']['organizer_country'], 'JP')
+        self.assertIsNone(row['application']['free_registration'])
+
+    def test_complete_free_entry_procedure_and_unconfirmed_sns(self):
+        data = fixture()
+        data[RULES] = data[RULES].replace('参加費は無料。購入は不要です。SNSは不要。', '')
+        result, _ = self.run_review(data=data, result={**REVIEW,'free_quote':'応募フォームから応募してください。','free_basis':'complete-steps'})
+        self.assertEqual(result['decisions'][0]['status'], 'approved', result)
+        self.assertIsNone(result['decisions'][0]['record']['application']['sns_required'])
+
+    def test_all_candidates_are_processed_without_six_item_cap(self):
+        candidates, pages = [], {}
+        for i in range(9):
+            url = URL + str(i)
+            rule = url + '/rules'
+            form = url + '/form'
+            pages[url] = fixture()[URL].replace(RULES,rule).replace(FORM,form)
+            pages[rule], pages[form] = fixture()[RULES], fixture()[FORM]
+            candidates.append({'url':url,'market':'JP','lane':'giveaway'})
+        candidates.append({'url':'https://example.net/skill','market':'GLOBAL','lane':'skill-competition'})
+        result, calls = self.run_review(data=pages, report={'candidates':candidates})
+        self.assertEqual(len(calls), 9)
+        self.assertEqual(sum(x['status']=='approved' for x in result['decisions']),9)
+        self.assertEqual(len(result['triage']),10)
+        self.assertEqual(result['triage'][-1]['status'],'routed')
 
     def test_recheck_and_reuse_only_unchanged_evidence(self):
         first, _ = self.run_review()
