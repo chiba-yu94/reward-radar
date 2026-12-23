@@ -1,5 +1,6 @@
 import {listingConditions} from './conditions.mjs';
 import {publicDeadline} from './deadlines.mjs';
+import {emailOnlyEvidence} from './domain.mjs';
 
 // The URL ID belongs to the published page. Editors may give a recurring page
 // a new round and addition date without changing links to the page itself.
@@ -20,7 +21,7 @@ function publicationTime(dates, path, locales) {
   return Number.isFinite(first) ? new Date(first).toISOString() : null;
 }
 
-export function catalogRecord(row, dates) {
+export function catalogRecord(row, dates, now) {
   const locales = row.locales ?? ['ja','en'];
   const quest = Boolean(row.copy && row.review);
   const {regional_terms, ...structured} = row;
@@ -38,6 +39,7 @@ export function catalogRecord(row, dates) {
   const eligibility = listingConditions(row);
   return {
     ...source, ...identity(row,first), eligibility_conditions:eligibility,
+    email_only_entry:emailOnlyEvidence({...row,eligibility_conditions:eligibility}, now),
     ...datespec, deadline:datespec.deadline_at, deadline_date_only:datespec.deadline_time_status === 'unconfirmed' && Boolean(datespec.deadline_date),
   };
 }

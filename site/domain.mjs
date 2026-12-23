@@ -50,6 +50,36 @@ export function verifiedJapanGiveaway(row, now) {
     freshness(row, now).state === 'fresh' && ['dated', 'ongoing'].includes(listingState(row, now));
 }
 
+// "Email-only" is stronger than the list of personal information fields.
+// A quiz may collect only an email address as personal data but still ask
+// other questions. Require affirmative reviewed wording and consistent steps.
+export function confirmedEmailOnly(row, now) {
+  const app = row.application;
+  const steps = row.entry?.steps;
+  const requiredOps = app?.operations;
+  const explicit = /メールアドレス(?:の入力)?(?:のみ|だけ)で(?:ご)?応募(?:できます|できる|可能です|可能|完了します)(?:[。！!]|$)/.test(steps?.ja || '') ||
+    /(?:^|[.!]\s+)enter with (?:an?|your) e-?mail address (?:only|alone)[.!](?:\s|$)|(?:^|[.!]\s+)only (?:an?|your) e-?mail address is required[.!](?:\s|$)/i.test(steps?.en || '');
+  return row.category === 'sweepstakes' && row.required_expense?.kind === 'free' &&
+    row.verification_status === 'verified' && row.published_status === 'approved' && row.organizer_verified === true &&
+    freshness(row,now).state === 'fresh' && ['dated','ongoing'].includes(listingState(row,now)) &&
+    row.entry?.registration === 'none' && row.entry.application?.length === 1 && row.entry.application[0] === 'email' &&
+    (!row.eligibility_conditions || row.eligibility_conditions.registration === 'none') &&
+    row.eligibility_conditions?.newsletter !== 'required' && row.regional_terms?.newsletter !== 'required' &&
+    app?.web_only === true && app.sns_required === false && app.free_registration === false &&
+    Boolean(app.source_url) && freshness({last_checked_at:app.checked_at},now).state === 'fresh' &&
+    Array.isArray(requiredOps) && requiredOps.length > 0 &&
+    requiredOps.every(op => ['form','email','email-verify'].includes(op)) && explicit;
+}
+
+// Match data and static HTML use the same expiry: actual deadline or the
+// earlier of two 30-day review limits, never a fabricated closing time.
+export function emailOnlyEvidence(row, now) {
+  if (!confirmedEmailOnly(row, now)) return {status:'unconfirmed',source_url:null,checked_at:null,valid_until:null};
+  return {status:'confirmed',source_url:row.application.source_url,checked_at:row.application.checked_at,
+    valid_until:new Date(Math.min(expiration(row),timestamp(row.last_checked_at) + 30 * DAY,
+      timestamp(row.application.checked_at) + 30 * DAY)).toISOString()};
+}
+
 export function matches(row, query, lang, now, japanDirectory = false) {
   const ended = expired(row, now);
   if (row.editorial) {
@@ -72,8 +102,7 @@ export function matches(row, query, lang, now, japanDirectory = false) {
   if (query.easyApply && row.application?.difficulty !== 'easy') return false;
   if (query.organizer && !row.organizer_verified) return false;
   if (query.registration && row.entry?.registration !== query.registration) return false;
-  if (query.emailOnly && (row.entry?.registration !== 'none' ||
-      row.entry.application?.length !== 1 || row.entry.application[0] !== 'email')) return false;
+  if (query.emailOnly && !confirmedEmailOnly(row, now)) return false;
   if (query.expense && row.required_expense.kind !== query.expense) return false;
   if (query.effort && (row.estimated_effort_minutes === null || row.estimated_effort_minutes > Number(query.effort))) return false;
   if (query.deadline && (!Number.isFinite(expiration(row)) || (query.deadline !== 'any' && (ended || expiration(row) > now + Number(query.deadline) * DAY)))) return false;
@@ -83,8 +112,9 @@ export function matches(row, query, lang, now, japanDirectory = false) {
     if (ended || !Number.isFinite(days) || days < 0 || days > 7) return false;
   }
   const q = normalize(query.q || '');
+  if (/メールアドレス(?:のみ|だけ)|email(?: address)?[- ]only|email address alone/.test(q) && !confirmedEmailOnly(row,now)) return false;
   if (/sns不要|no social (?:media|account)/.test(q) && row.application?.sns_required !== false) return false;
-  const text = searchText(row);
+  const text = searchText(row,now);
   return q.split(/\s+/).every(raw => {
     // A standalone 米 means rice, not the 米 in 米国 or 米ドル.
     const word = raw === '米' ? 'お米' : raw;
@@ -102,12 +132,13 @@ const concepts = {
   guaranteed:'条件達成 特典 rewards', cashback:'還元 cashback', registration:'登録特典 signup rewards',
   affiliate:'affiliate アフィリエイト',
 };
-export function searchText(row) {
+export function searchText(row, now) {
   const parts = [row.provider, row.title_ja, row.title_en, row.description_ja, row.description_en,
     row.giveaway_ja?.prize, row.reward_conditions.ja, row.reward_conditions.en, row.editorial?.search, concepts[row.category], row.reward_type,
     ({collectibles:'カード フィギュア cards collectibles', food:'食品 飲料 food drinks', 'cash-gift':'現金 ギフトカード cash gift card', household:'日用品 household', electronics:'家電 ゲーム electronics games', digital:'デジタル digital'})[row.prize_category]];
   if (row.category === 'affiliate' && !row.commission) parts.push('ポイ活 タスク報酬 タスク型報酬 rewards tasks');
   if (row.application?.sns_required === false) parts.push('SNS不要 no social media no social account required');
+  if (confirmedEmailOnly(row, now)) parts.push('メールアドレスのみで応募 メールアドレスだけ email address only email-only entry');
   const region = row.eligibility_conditions?.residence?.regions?.JP;
   if (region?.included.length) parts.push(...region.included.map(area => area.ja));
   if (row.required_expense.kind === 'free') parts.push('無料応募 free entry no purchase');

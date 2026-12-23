@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {copy, email, verifyLocales} from '../site/locales.mjs';
-import {eligible, matches, ordered, date, money, stale, expired, allowedFilters, verifiedJapanGiveaway} from '../site/domain.mjs';
+import {eligible, matches, ordered, date, money, stale, expired, allowedFilters, verifiedJapanGiveaway, confirmedEmailOnly, expiration} from '../site/domain.mjs';
 
 const origin = 'https://freebietrail.com';
 const build = () => execFileSync(process.execPath,['tests/build-fixture.mjs']);
@@ -442,14 +442,76 @@ test('expiration, stale ranking, and unknown winning odds', () => {
 });
 
 test('consumer filters do not turn unverified requirements into promises', () => {
-  const candidate = {...jp, prize_category:'food', organizer_verified:true,
-    entry:{registration:'none',application:['email']}};
+  const candidate = {...jp, category:'sweepstakes', prize_category:'food', organizer_verified:true,
+    eligibility_conditions:{registration:'none'}, availability:'ongoing', verification_status:'verified', published_status:'approved',
+    last_checked_at:'2026-11-05T00:00:00Z', entry:{registration:'none',application:['email'],
+      steps:{ja:'メールアドレスのみで応募できます。',en:'Enter with your email address only.'}},
+    application:{web_only:true,sns_required:false,free_registration:false,operations:['form'],
+      source_url:'https://example.org/rules',checked_at:'2026-11-05T00:00:00Z'}};
   assert.equal(matches(candidate,{emailOnly:'yes',organizer:'yes',prize_category:'food'},'en',now),true);
+  assert.equal(confirmedEmailOnly(candidate,now),true);
+  assert.equal(matches(candidate,{q:'メールアドレスのみで応募'},'ja',now),true);
+  for (const rejected of [
+    {...candidate, entry:{...candidate.entry,steps:{ja:'メールアドレスと都道府県を入力。',en:'Enter email and prefecture.'}}},
+    {...candidate, application:{...candidate.application, operations:['quiz','form']}},
+    {...candidate, application:{...candidate.application, sns_required:null}},
+    {...candidate, application:{...candidate.application, checked_at:'2026-09-01T00:00:00Z'}},
+    {...candidate, application:{...candidate.application, free_registration:true}},
+    {...candidate, eligibility_conditions:{registration:'none',newsletter:'required'}},
+    {...candidate, entry:{...candidate.entry, application:['email','address']}},
+    {...candidate, deadline:'2026-11-05T00:00:00Z', availability:'ended'},
+  ]) assert.equal(confirmedEmailOnly(rejected,now),false,rejected.id);
   assert.equal(matches({...candidate,entry:{registration:'none',application:null}},{emailOnly:'yes'},'en',now),false);
   assert.equal(matches({...candidate,entry:{registration:'social',application:['social-account']}},{registration:'none'},'en',now),false);
   assert.equal(matches({...candidate,organizer_verified:false},{organizer:'yes'},'en',now),false);
   assert.ok(rows.every(row => row.category === 'affiliate' || row.required_expense.kind === 'free'));
   assert.ok(!rows.some(row => row.id === 'github-student'));
+});
+
+test('email-only entry uses crawlable reviewed facts, a real empty state and machine-readable validity', async () => {
+  const emptyPage = read('ja/sweepstakes/index.html');
+  assert.match(emptyPage,/<h2 id="email-only-heading">メールアドレスのみで応募できる懸賞<\/h2>/);
+  assert.match(emptyPage,/<p data-email-empty data-expiry-empty>現在、メールアドレスのみで応募できると確認できた受付中の掲載はありません。/);
+  assert.ok(emptyPage.includes('href="/opportunities.json"'));
+  const dataset = JSON.parse(readFileSync('var/published.json','utf8'));
+  const record = dataset.records.find(row => row.id === 'ja-wakayama-rice-2026-11');
+  const checked = '2026-11-07T12:00:00Z';
+  Object.assign(record,{
+    entry:{registration:'none',application:['email'],winner:['address'],
+      steps:{ja:'メールアドレスのみで応募できます。',en:'Enter with your email address only.'}},
+    application:{web_only:true,sns_required:false,free_registration:false,platforms:[],operations:['form'],
+      source_url:record.source_url,checked_at:checked,step_count:1,difficulty:'easy'},
+  });
+  try {
+    writeFileSync('var/published.json',JSON.stringify(dataset));
+    execFileSync(process.execPath,['site/build.mjs'],{env:{...process.env,QA_LEGACY_AFFILIATE_FIXTURES:'1',SITE_ORIGIN:origin,QA_NOW:'2026-11-08T12:00:00Z'}});
+    const html = read('ja/sweepstakes/index.html');
+    const section = html.match(/<section class="section" id="email-only-giveaways"[\s\S]*?<\/section>/)[0];
+    assert.equal((section.match(/data-email-match/g) || []).length,1);
+    assert.ok(section.includes('href="/ja/opportunities/' + record.id + '/"'));
+    assert.match(section,/<p data-email-empty data-expiry-empty hidden>/);
+    const detail = read('ja/opportunities/' + record.id + '/index.html');
+    assert.match(detail,/<h2 id="entry-facts-heading">応募に必要な情報・手続き/);
+    assert.match(detail,/<dt>SNS<\/dt><dd>不要<\/dd>/);
+    const saved = JSON.parse(read('opportunities.json'));
+    const state = saved.records.find(row => row.id === record.id).email_only_entry;
+    assert.deepEqual(state,{status:'confirmed',source_url:record.source_url,checked_at:checked,
+      valid_until:new Date(expiration(record)).toISOString()});
+    assert.ok(saved.records.filter(row => row.id !== record.id).every(row => row.email_only_entry.status !== 'confirmed'));
+    assert.match(section,new RegExp('data-expiring="' + state.valid_until.replaceAll('.','\\.') + '"'));
+    assert.doesNotMatch(read('sitemap.xml'),/email-only|emailOnly/);
+    // Simulate a still-open JSON record whose evidence expires independently.
+    const {default:worker} = await import('../site/worker.mjs');
+    const current = {...saved.records.find(row=>row.id===record.id),deadline_at:'2026-12-31T15:00:00Z',
+      deadline_date:null,deadline_local_datetime:null,email_only_entry:{...state,valid_until:'2026-11-08T12:00:00Z'}};
+    const response = await worker.fetch(new Request('http://127.0.0.1:8787/opportunities.json'),
+      {LOCAL_QA_NOW:'2026-11-08T12:00:01Z',ASSETS:{fetch:()=>Response.json({records:[current]})}});
+    const payload = await response.json();
+    assert.equal(payload.records.length,1);
+    assert.deepEqual(payload.records[0].email_only_entry,{status:'unconfirmed',source_url:null,checked_at:null,valid_until:null});
+  } finally {
+    build();
+  }
 });
 
 test('application filters require verified facts and prioritize low effort', () => {

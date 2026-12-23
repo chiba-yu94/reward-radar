@@ -1,7 +1,7 @@
 import {readFile, mkdir, writeFile, copyFile, rm, cp, readdir, mkdtemp} from 'node:fs/promises';
 import {resolve, relative} from 'node:path';
 import {copy, email, languages, verifyLocales} from './locales.mjs';
-import {byClosingDay, date, expiration, expired, money, ordered, stale, freshness, verifiedJapanGiveaway} from './domain.mjs';
+import {byClosingDay, date, expiration, expired, money, ordered, stale, freshness, verifiedJapanGiveaway, confirmedEmailOnly, emailOnlyEvidence} from './domain.mjs';
 
 import {dateCopy} from './status.mjs';
 import {publicDeadline, deadlineLabel, deadlineDay, japanDeadlineLabel, japanDaysLeft} from './deadlines.mjs';
@@ -110,7 +110,7 @@ const withImages = headers.replace("img-src 'self';", `img-src 'self'${imageOrig
 await write('_headers', analytics ? withImages
   .replace("script-src 'self';", "script-src 'self' https://www.googletagmanager.com/gtag/;")
   .replace("connect-src 'self';", `connect-src 'self' ${collection} https://www.googletagmanager.com;`) : withImages);
-const catalogRecords = [...rows,...editorial.quests].map(row => catalogRecord(row,rssDates));
+const catalogRecords = [...rows,...editorial.quests].map(row => catalogRecord(row,rssDates,now));
 const catalogById = new Map(catalogRecords.map(row => [row.id,row]));
 const endedRounds = [
   ...(dataset.ended_rounds || []).filter(row => !retiredAffiliateIds.includes(row.id)),
@@ -242,6 +242,7 @@ ${adsenseMeta}${impactMeta}
 <meta name="robots" content="${configured && indexable ? 'index, follow' : 'noindex, follow'}">
 <link rel="canonical" href="${origin.origin}${current}">
 ${alternates(page,locales).map(([locale,href]) => `<link rel="alternate" hreflang="${locale}" href="${origin.origin}${href}">`).join('\n')}${page === '' ? `\n<link rel="alternate" type="${feedType}" title="${e(t.rss.title)}" href="${feedPath(lang)}">` : ''}
+${page === 'sweepstakes' || page === 'opportunities' ? '<link rel="alternate" type="application/json" href="/opportunities.json">' : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${name}">
 <meta property="og:title" content="${fullTitle}"><meta property="og:description" content="${e(description)}">
 <meta property="og:locale" content="${lang === 'ja' ? 'ja_JP' : 'en_US'}">${hasTranslation ? `<meta property="og:locale:alternate" content="${other === 'ja' ? 'ja_JP' : 'en_US'}">` : ''}
@@ -372,6 +373,7 @@ function japanCard(row, initiallyHidden) {
   return `<article class="card giveaway-card" data-record="${e(row.id)}" ${listingExpiry(row)}${initiallyHidden ? ' hidden' : ''}${analytics ? ` data-analytics-entry="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
 <h3><a href="${link}">${e(row.title_ja)}</a></h3><p class="card-summary">${e(info?.prize || row.description_ja)}</p>
 ${fields([['当選人数', info?.winners && e(info.winners)], ['締切', japanDeadline(row)]])}
+${confirmedEmailOnly(row,now) ? `<p class="small" data-expiring="${e(emailOnlyUntil(row))}">メールアドレスのみで応募</p>` : ''}
 ${exceptions.length ? `<ul class="entry-exceptions" aria-label="応募前に確認する条件">${exceptions.map(item => `<li>${e(item)}</li>`).join('')}</ul>` : ''}
 <div class="card-footer"><a class="text-link" href="${link}" aria-label="${e(row.title_ja + 'の詳細を見る')}">詳細を見る <span aria-hidden="true">→</span></a></div></article>`;
 }
@@ -474,12 +476,27 @@ function japanDirectory(available) {
 <div class="search-row search-row--no-residence"><label class="search">賞品名・主催者名<input type="search" name="q" placeholder="例：食品" maxlength="150"></label>
 <label>並び順<select name="sort"><option value="">締切順</option><option value="newest">新着順</option></select></label></div>
 <div class="filter-toolbar"><div class="quick-filters"><label class="filter-chip"><input type="checkbox" name="closingSoon" value="yes"><span>7日以内に締切</span></label>
-<label class="filter-chip" id="no-sns-giveaways"><input type="checkbox" name="noSns" value="yes"><span>SNS不要</span></label></div><button type="reset" disabled>条件をクリア</button></div>
+<label class="filter-chip" id="no-sns-giveaways"><input type="checkbox" name="noSns" value="yes"><span>SNS不要</span></label><label class="filter-chip"><input type="checkbox" name="emailOnly" value="yes"><span>メールアドレスのみ</span></label></div><button type="reset" disabled>条件をクリア</button></div>
 <p class="result-status" role="status" aria-live="polite" aria-atomic="true"><span id="result-count">${available.length}</span>件</p>
 <div class="active-filters sr-only" hidden><span>選択中の条件</span><ul></ul></div></fieldset></form>
 <p class="notice" data-filter-error hidden>検索を読み込めませんでした。下の一覧から選べます。</p>
 <p class="notice" data-empty${available.length ? ' hidden' : ''}>${available.length ? '条件に合う懸賞がありません。' : '現在、受付中の懸賞はありません。'}</p>
 <section class="cards" aria-labelledby="listing-results"><h2 class="sr-only" id="listing-results" tabindex="-1">懸賞の検索結果</h2>${available.map(row => card(row,'ja')).join('')}</section>`;
+}
+
+// This compact section answers a high-intent query without introducing
+// another partially filtered indexable URL. The same strict predicate
+// powers both the server-rendered list and interactive directory filter.
+const emailOnlyUntil = row => emailOnlyEvidence(row,now).valid_until;
+function japanEmailOnlyGuide(available) {
+  const matches = available.filter(row => confirmedEmailOnly(row,now));
+  return `<section class="section" id="email-only-giveaways" aria-labelledby="email-only-heading" data-unfiltered-guide>
+<div class="section-heading"><h2 id="email-only-heading">メールアドレスのみで応募できる懸賞</h2>
+<p>応募時にメールアドレス以外の必須入力やクイズ・アンケート・SNS操作・会員登録がないと確認できた無料懸賞です。条件が未確認の案件は含めません。当選後に配送先などの情報が必要な場合があります。</p></div>
+<ul class="source-links" data-expiry-list${matches.length ? '' : ' hidden'}>${matches.map(row => `<li data-email-match data-expiring="${e(emailOnlyUntil(row))}"><a href="${detail('ja',row)}">${e(row.title_ja)}</a> · ${japanDeadline(row,true)}<br><span class="small">${e(inferredJapanAudience(row) ? domesticAudienceLabel : row.eligibility_ja)} · 応募条件確認日 ${time(row.application.checked_at,'ja')} · <a href="${e(row.application.source_url)}" rel="noopener noreferrer">公式の条件</a></span></li>`).join('')}</ul>
+<p data-email-empty data-expiry-empty${matches.length ? ' hidden' : ''}>現在、メールアドレスのみで応募できると確認できた受付中の掲載はありません。</p>
+<p>SNS不要でも、氏名、住所、クイズの回答などが必要な場合があります。<a href="/ja/sweepstakes/?noSns=yes">SNS不要の懸賞を探す</a></p>
+</section>`;
 }
 
 function directory(lang, available, sweepstakes, merged = false) {
@@ -662,6 +679,16 @@ ${notes.length ? `<section class="entry-cautions" aria-labelledby="entry-caution
 ${rules.length ? `<section class="entry-rules"><h2>応募条件</h2><ul>${items(rules)}</ul></section>` : ''}
 <div class="entry-action" data-expiring="${e(expiryValue(row))}"><div class="actions">${external(row.official_url,'公式の応募先を開く','application_click',row.title_ja)}</div></div>
 ${steps.length ? `<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">応募方法</h2><ol>${items(steps)}</ol></section>` : ''}
+<section class="catalog-conditions" aria-labelledby="entry-facts-heading"><h2 id="entry-facts-heading">応募に必要な情報・手続き</h2>
+${fields([
+  ['SNS',e(row.application?.sns_required === false ? '不要' : row.application?.sns_required === true ? '必要' : '未確認')],
+  ['会員登録',e(t.registrations[row.eligibility_conditions.registration === 'unconfirmed' ? 'unknown' : row.eligibility_conditions.registration])],
+  ['応募時に確認された個人情報',personalFields(row.entry.application,'ja')],
+  ['当選後に確認された個人情報',personalFields(row.entry.winner,'ja')],
+])}
+<p class="small">個人情報以外の必須入力・手順は応募方法もご確認ください。未確認は不要という意味ではありません。</p>
+${row.application?.source_url ? `<p class="stamp">手続き確認日 · ${time(row.application.checked_at,'ja')} · <a href="${e(row.application.source_url)}" rel="noopener noreferrer">確認元の公式情報</a></p>` : ''}
+</section>
 ${delivery ? `<section><h2>当選発表・賞品の受け取り</h2><p>${e(delivery)}</p></section>` : ''}
 <section class="sources" id="official-sources"><h2>公式情報</h2><p class="stamp">最終確認日 · ${time(row.last_checked_at,'ja')}</p>
 <ul class="source-links">${sources.map(link => `<li><a href="${e(link)}" target="_blank" rel="noopener noreferrer">${e(link === audience?.form_url ? '公式応募フォーム' : sourceLabel(link,row,t))}</a></li>`).join('')}</ul></section>
@@ -944,7 +971,7 @@ ${external(hapitasUrl,t.hapitas.cta,'affiliate_click')}
     const title = '無料で応募できる懸賞';
     const description = '日本から無料で応募できる懸賞を、賞品と締切から探せます。';
     const home = `<header class="japan-home-heading"><h1>${title}</h1>
-<div class="home-shortcuts"><a class="button" href="/ja/sweepstakes/">懸賞一覧をみる</a><a href="#new-giveaways">新着の懸賞へ ↓</a>${reviewShortcut}</div></header>
+<div class="home-shortcuts"><a class="button" href="/ja/sweepstakes/">懸賞一覧をみる</a><a href="#new-giveaways">新着の懸賞へ ↓</a><a href="/ja/sweepstakes/#email-only-giveaways">メールアドレスのみで応募</a>${reviewShortcut}</div></header>
 ${section('closing-giveaways', t.closing, japanClosing, '/ja/sweepstakes/', '締切順にみる', '現在、締切日が分かっている懸賞はありません。')}
 ${section('new-giveaways', '新着の懸賞', japanRecent, '/ja/recent/', '新着をもっとみる', t.recentEmpty)}
 ${!japanClosing.length && !japanRecent.length && japanGiveaways.length ? section('open-giveaways', '受付中の懸賞', japanGiveaways, '/ja/sweepstakes/', '一覧をみる', '') : ''}
@@ -981,10 +1008,12 @@ ${lang === 'ja' ? `<div class="cards japan-recent-cards" data-expiry-list${recen
   for (const [key, available] of Object.entries(pages)) {
     if (lang === 'ja' && key === 'sweepstakes') {
       const title = '日本の無料懸賞一覧';
-      const description = '無料で応募できる懸賞を、賞品名や締切から絞り込めます。';
+      const description = '無料で応募できる日本向け懸賞を、賞品名・締切・SNS不要・メールアドレスのみの応募条件から探せます。公式の確認元と未確認条件を明記しています。';
       const guides = guidesFor(lang).length ? '<p class="section"><a href="/ja/guides/">応募ガイドを読む</a></p>' : '';
       await page(lang,key,title,description,`<header class="japan-list-heading"><h1>${title}</h1>${reviewShortcut}</header>
-${japanDirectory(japanGiveaways)}${reviewHub('JP',true)}${guides}`);
+<p class="small">公式の応募条件を確認できた掲載です。居住条件など未確認の項目は明記します。<a href="#email-only-giveaways">メールアドレスのみで応募できる懸賞</a></p>
+${japanDirectory(japanGiveaways)}${japanEmailOnlyGuide(japanGiveaways)}${reviewHub('JP',true)}${guides}
+<p class="small">確認できていない条件は不要とは限りません。応募はご本人が公式ページで行ってください。</p>`);
       continue;
     }
     const [title, description] = t.pages[key];
@@ -993,7 +1022,7 @@ ${japanDirectory(japanGiveaways)}${reviewHub('JP',true)}${guides}`);
       ? [...available,...editorial.quests.filter(entry => entry.locales.includes(lang)).map(entry => ({category:entry.type}))]
       : available;
     await page(lang,key,title,description,`<header class="intro"><h1>${e(title)}</h1>${sweepstakes ? `<a class="text-link" href="${url(lang,'opportunities')}">${e(t.sweepstakesGuide.allListings)}</a>` : `<p class="lead">${e(description)}</p>`}
-${key === 'opportunities' && guideLocales.includes(lang) ? `<a href="${url(lang,'guides')}">${e(t.pages.guides[0])}</a>` : ''}${key === 'affiliates' ? `<a href="${url(lang,'rewards')}">${t.pages.rewards[0]} →</a>` : ''}</header>${sweepstakes || key === 'opportunities' ? countryNavigation(lang) : ''}${key === 'opportunities' ? reviewHub('all') : ''}${sweepstakes || key === 'opportunities' ? genreLinks(lang,genres,sweepstakes) : ''}${key === 'rewards' ? rewardsGuide(lang,available) + rewardsSponsorLink(lang,available) : ''}${directory(lang,available,sweepstakes,key === 'opportunities')}${sweepstakes ? sweepstakesGuide(lang,available) + rewardsGuideLink(lang) : ''}`,key === 'rewards' || available.length > 0 || key === 'opportunities' && editorial.quests.some(entry => entry.locales.includes(lang)),
+${key === 'opportunities' && guideLocales.includes(lang) ? `<a href="${url(lang,'guides')}">${e(t.pages.guides[0])}</a>` : ''}${key === 'opportunities' && lang === 'ja' ? '<p class="small">メールアドレスのみで応募できる懸賞は、SNS・会員登録や他の必須手順がないと確認した案件だけを絞り込みます。<a href="/ja/sweepstakes/#email-only-giveaways">無料懸賞の確認済み一覧・条件を見る</a></p>' : ''}${key === 'affiliates' ? `<a href="${url(lang,'rewards')}">${t.pages.rewards[0]} →</a>` : ''}</header>${sweepstakes || key === 'opportunities' ? countryNavigation(lang) : ''}${key === 'opportunities' ? reviewHub('all') : ''}${sweepstakes || key === 'opportunities' ? genreLinks(lang,genres,sweepstakes) : ''}${key === 'rewards' ? rewardsGuide(lang,available) + rewardsSponsorLink(lang,available) : ''}${directory(lang,available,sweepstakes,key === 'opportunities')}${sweepstakes ? sweepstakesGuide(lang,available) + rewardsGuideLink(lang) : ''}`,key === 'rewards' || available.length > 0 || key === 'opportunities' && editorial.quests.some(entry => entry.locales.includes(lang)),
       sweepstakes && available.length ? mastheadResidence(lang,available) : '');
   }
   for (const key of secondary.filter(key => !['affiliates','guaranteed'].includes(key))) {
