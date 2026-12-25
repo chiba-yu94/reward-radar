@@ -119,7 +119,9 @@ class AutoReviewTests(unittest.TestCase):
         config = read(ROOT/'data'/'roundup-sources.json')
         canonical = 'https://www.cosme.net/brands/107958/tieup/107958202612-01/page.html'
         self.assertEqual(reviewed_campaign_platform(canonical, config)['name'], '@cosme')
-        for url in (canonical.replace('www.', ''), canonical + '?redirect=other',
+        for url in ('https://www.cosme.net/tieup/00000202612-01/page/page.html',
+                    'https://www.cosme.net/beautist/article/2714151', 'https://c.w1.to/apply',
+                    canonical.replace('www.', ''), canonical + '?redirect=other',
                     canonical.replace('tieup', 'blog'), 'https://www.cosme.net/'):
             self.assertIsNone(reviewed_campaign_platform(url, config))
 
@@ -127,6 +129,13 @@ class AutoReviewTests(unittest.TestCase):
         config = {**CONFIG, 'campaign_platforms': [dict(name='Platform', market='JP',
             origin='https://example.org', campaign_path_pattern='/present/(winter|other)',
             identity_evidence='https://example.net/operator', reviewed_on='2026-12-23')]}
+        for label in ('有料プレミアム会員限定', 'プレミアム会員（有料）限定', 'プレミアム限定',
+                      'プレミアム メンバーのみ', 'プレミアム会員への登録が必要'):
+            data = fixture()
+            data[RULES] = data[RULES].replace('会員登録は不要。', label + '。初月無料体験あり。')
+            outcome, calls = self.run_review(data=data, config=config)
+            self.assertEqual(outcome['decisions'][0]['reason'], 'paid-or-purchase-required', label)
+            self.assertFalse(calls)
         for change in ('有料会員が必要です。', 'クレジットカードの登録が必要です。',
                        '<form action="https://unrelated.example.org/form"><input type="email"></form>'):
             data = fixture()
@@ -190,7 +199,15 @@ class AutoReviewTests(unittest.TestCase):
         result, _ = self.run_review()
         digest = approval_digest(result)
         check_release(result, digest)
-        for change in (dict(status='held'), dict(evidence_sha256='0'*64)):
+        item = result['decisions'][0]
+        refreshed = copy.deepcopy(result)
+        refreshed['decisions'][0]['evidence_sha256'] = '0'*64
+        refreshed['decisions'][0]['record']['last_checked_at'] = utc(NOW + timedelta(hours=1))
+        check_release(refreshed, digest)
+        for change in (dict(status='held'), dict(identity_urls=[URL, RULES]),
+                       dict(record={**item['record'], 'deadline_date':'2027-01-11'}),
+                       dict(record={**item['record'], 'title_ja':'別賞品'}),
+                       dict(source={**item['source'], 'organizer_verified':False})):
             altered = copy.deepcopy(result)
             altered['decisions'][0].update(change)
             with self.assertRaisesRegex(ValueError, 'audited preview'):
