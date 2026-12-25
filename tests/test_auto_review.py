@@ -164,6 +164,27 @@ class AutoReviewTests(unittest.TestCase):
         self.assertEqual(check_review({**result, 'prize_ja': '別の賞品'}, [{'url': URL, 'text': text}]),
                          'prize-summary-quote-mismatch')
 
+    def test_explicit_quiz_notification_delivery_and_opt_out(self):
+        notice = '登録したメールアドレス宛に当選通知を送信します。'
+        clauses = [notice, '賞品の発送先をご返信ください。返送を確認後に発送します。',
+                   'メールマガジンをお届けします。メールマガジンを希望されない方は、応募時にチェックを外してください。',
+                   'クイズの正しい解答を記入後、応募フォームにメールアドレス、お住まいの地域を入力し、送信ボタンと登録ボタンを押して応募完了。']
+        answer = {**REVIEW, 'privacy_quote': notice}
+        for missing in [None, *clauses]:
+            pages = fixture()
+            pages[RULES] = pages[RULES].replace(REVIEW['privacy_quote'], '')
+            text = ' '.join(c for c in clauses if c != missing)
+            pages[URL] = pages[URL].replace('</main>', '<p>' + text + '</p></main>')
+            result, _ = self.run_review(data=pages, result=answer)
+            item = result['decisions'][0]
+            if missing:
+                self.assertEqual(item['status'], 'held')
+            else:
+                self.assertEqual(item['status'], 'approved', item)
+                self.assertIn('quiz', item['record']['application']['operations'])
+                self.assertEqual(item['record']['regional_terms']['newsletter'], 'optional')
+                self.assertIn('shipping address', item['record']['entry']['steps']['en'])
+
     def test_api_payload_has_no_tools_and_handles_incomplete_response(self):
         def sender(body, token):
             request = json.loads(body)
