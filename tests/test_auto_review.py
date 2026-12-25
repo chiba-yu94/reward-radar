@@ -199,7 +199,15 @@ class AutoReviewTests(unittest.TestCase):
         result, _ = self.run_review()
         digest = approval_digest(result)
         check_release(result, digest)
-        for change in (dict(status='held'), dict(evidence_sha256='0'*64)):
+        item = result['decisions'][0]
+        refreshed = copy.deepcopy(result)
+        refreshed['decisions'][0]['evidence_sha256'] = '0'*64
+        refreshed['decisions'][0]['record']['last_checked_at'] = utc(NOW + timedelta(hours=1))
+        check_release(refreshed, digest)
+        for change in (dict(status='held'), dict(identity_urls=[URL, RULES]),
+                       dict(record={**item['record'], 'deadline_date':'2027-01-11'}),
+                       dict(record={**item['record'], 'title_ja':'別賞品'}),
+                       dict(source={**item['source'], 'organizer_verified':False})):
             altered = copy.deepcopy(result)
             altered['decisions'][0].update(change)
             with self.assertRaisesRegex(ValueError, 'audited preview'):

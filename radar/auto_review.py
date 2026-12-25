@@ -803,15 +803,28 @@ def apply_overlay(result, directory, now, evidence_url):
 
 
 def approval_digest(result):
-    """Pin the audited campaigns, source text and deadlines, excluding build timestamps."""
-    approved = []
+    """Pin published facts and evidence URLs independently of volatile page text.
+
+    Full page digests still control extraction reuse. Every run verifies the
+    actual quotes against fresh pages before reaching this release check.
+    """
+    approved = {}
     for item in result["decisions"]:
-        if item["status"] == "approved":
-            row = item["record"]
-            approved.append((row["official_url"], row["round_id"], item["evidence_sha256"],
-                             item["source"]["organizer_verified"], row["prize_category"],
-                             row.get("deadline_local_datetime"), row.get("deadline_date")))
-    return hashlib.sha256(json.dumps(sorted(approved)).encode()).hexdigest()
+        if item["status"] != "approved":
+            continue
+        row = item["record"]
+        key = row["round_id"]
+        require(key not in approved, "Duplicate automatic approval")
+        # The API can translate the same literal Japanese prize differently.
+        facts = {k: v for k, v in row.items() if k not in
+                 {"first_seen_at", "round_added_at", "last_checked_at", "title_en", "description_en"}}
+        for field in ("application", "domestic_audience_ja"):
+            if field in facts:
+                facts[field] = {k: v for k, v in facts[field].items() if k != "checked_at"}
+        source = {k: v for k, v in item["source"].items() if k != "last_verification_date"}
+        approved[key] = {"facts": facts, "source": source, "identity_urls": sorted(item["identity_urls"]),
+                         "free_basis": item["review"]["free_basis"]}
+    return hashlib.sha256(json.dumps(approved, sort_keys=True).encode()).hexdigest()
 
 
 def check_release(result, expected):
