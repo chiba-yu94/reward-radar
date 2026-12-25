@@ -800,6 +800,25 @@ def apply_overlay(result, directory, now, evidence_url):
     return additions
 
 
+def approval_digest(result):
+    """Pin the audited campaigns, source text and deadlines, excluding build timestamps."""
+    approved = []
+    for item in result["decisions"]:
+        if item["status"] == "approved":
+            row = item["record"]
+            approved.append((row["official_url"], row["round_id"], item["evidence_sha256"],
+                             item["source"]["organizer_verified"], row["prize_category"],
+                             row.get("deadline_local_datetime"), row.get("deadline_date")))
+    return hashlib.sha256(json.dumps(sorted(approved)).encode()).hexdigest()
+
+
+def check_release(result, expected):
+    require(result["api_status"] in {"ok", "not-needed"} and not result["api_errors"],
+            "API review errors; publication blocked")
+    if expected:
+        require(approval_digest(result) == expected, "Automatic approvals differ from audited preview")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("mode", choices=["review", "apply"])
@@ -821,13 +840,6 @@ def main():
         config["reviewed_publishers"] = read(args.data_dir / "publisher-watch.json")
         result = review(report, read(args.previous) if args.previous and args.previous.exists() else {},
                         rows, sources, read(args.data_dir / "editorial.json"), config, now, preview_diagnostics=args.preview_diagnostics)
-        # Temporary rollout gate until the main-only real-data preview is audited.
-        if not args.preview_diagnostics:
-            for item in result["decisions"]:
-                if item["status"] == "approved" and (item["source"].get("campaign_verified") or
-                        not PRIVACY.search(compact(item["review"]["privacy_quote"])) or
-                        not re.search("抽選|当選", item["review"]["prize_quote"])):
-                    item.update(status="held", reason="pending-preview-audit")
         dump(args.result, result)
         print("Auto review:", Counter(d["status"] for d in result["decisions"]),
               "API calls:", result["api_calls"], "tokens:", result["usage"])
@@ -842,8 +854,8 @@ def main():
                     print(f"- {reason}: {count}", file=out)
                 print(f"API model: {result['api_model']}; status: {result['api_status']}; errors: {result['api_errors']}", file=out)
                 print("Approval candidates pass the standard publication and QA gate before deployment.", file=out)
-        if result["api_status"] == "blocked":
-            raise SystemExit("API unavailable; decisions retained, publication blocked")
+        print("Approval digest:", approval_digest(result))
+        check_release(result, os.environ.get("EXPECTED_APPROVAL_DIGEST"))
     else:
         require(args.evidence_url and re.fullmatch(r"https://github\.com/chiba-yu94/reward-radar/actions/runs/\d+",
                                                   args.evidence_url), "Review run evidence URL required")
