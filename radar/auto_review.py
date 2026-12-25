@@ -34,6 +34,15 @@ RISK = re.compile(r"現金|金券|ギフト(?:券|カード)|QUO|クオカード
                   r"身分証|マイナンバー|クレジットカード|銀行口座|有料|送料.{0,12}(?:負担|必要)|"
                   r"高額|[1-9][0-9,]*万円|成人向け|gift[ -]?card|crypto|cash prize|bank account|credit card", re.I)
 PRIVACY = re.compile(r"個人情報.{0,160}(?:賞品.{0,16}(?:発送|送付)|当選.{0,16}(?:通知|連絡)|抽選|連絡)")
+# The rules can describe the actual fields and purposes without using the
+# umbrella label 個人情報. Require the notice, delivery and opt-out together
+# on the current announcement. A contact address alone proves none of these.
+WINNER_EMAIL = re.compile(r"登録(?:いただいた|した)メールアドレス宛て?に当選(?:メール|通知)を(?:お送り|送信)します")
+DELIVERY = re.compile(r"(?:商品|賞品)の発送先[^。]{0,12}(?:返送|返信)ください。\s*返送を確認後[^。]{0,28}発送(?:させていただきます|します)")
+NEWSLETTER_CHOICE = re.compile(r"メールマガジンをお届け(?:いた)?します。\s*※?メールマガジンを希望されない方は、"
+                               r"応募(?:申込)?時に(?:チェックボックスから)?チェックを外してください")
+QUIZ_FORM = re.compile(r"クイズの正しい解答[^。]{0,15}応募フォームにメールアドレス、お住ま?いの地域を"
+                       r"[^。]{0,12}送信ボタン[^。]{0,16}登録ボタンを押して応募完了")
 # Catch paid-entry wording that the structured cost patterns miss, including
 # form-only requirements such as "応募に500円のお支払いが必要です。"
 PAID_ENTRY = re.compile(
@@ -305,6 +314,8 @@ def api_review(pages, token, send=editorial_response):
             "give a complete entry procedure with no purchase/payment, e.g. submit a free quiz form). "
             "free_quote must contain verbatim supporting words; do not treat missing or incomplete rules "
             "as proof of free entry. privacy_quote must confirm permitted data handling/purpose. "
+            "If there is no generic privacy clause, quote verbatim the full sentence explaining how "
+            "the registered email is used to notify winners. Include quiz requirements in entry_quote. "
             "eligibility_quote may be empty when no explicit residence/eligibility text exists. "
             "prize_category food|household|collectibles|digital|other. prize_ja is an exact short substring "
             "of prize_quote from the announcement or rules. Draw wording may appear nearby on the same page. prize_en translates that prize only. Other quotes are verbatim contiguous "
@@ -329,6 +340,22 @@ def api_review(pages, token, send=editorial_response):
 def quote_valid(quote, pages):
     return isinstance(quote, str) and 5 <= len(compact(quote)) <= 450 and any(
         compact(quote) in compact(p["text"]) for p in pages)
+
+
+def documented_quiz_purposes(result, pages, evidence):
+    if not evidence or evidence.get("campaign_platform") or not evidence.get("form_urls"):
+        return False
+    quote = compact(result["privacy_quote"])
+    if not WINNER_EMAIL.search(quote):
+        return False
+    for page in pages:
+        if page["url"] != evidence["official_url"]:
+            continue
+        text = compact(page["text"]).split("今までのプレゼント内容")[0]
+        if quote in text and all(pattern.search(text) for pattern in
+                                 (QUIZ_FORM, NEWSLETTER_CHOICE, DELIVERY, WINNER_EMAIL)):
+            return True
+    return False
 
 
 def check_review(result, pages, evidence=None):
@@ -367,7 +394,7 @@ def check_review(result, pages, evidence=None):
         return "prize-draw-evidence-unconfirmed"
     if not re.search(r"応募.{0,12}フォーム|フォーム.{0,20}応募|フォロー.{0,45}応募|応募.{0,45}(?:フォロー|リポスト)", result["entry_quote"]):
         return "entry-not-supported"
-    if not PRIVACY.search(compact(result["privacy_quote"])):
+    if not PRIVACY.search(compact(result["privacy_quote"])) and not documented_quiz_purposes(result, pages, evidence):
         return "privacy-not-supported"
     if result["free_basis"] == "explicit":
         if not re.search(r"無料|0円|購入.{0,12}(?:不要|必要.{0,5}(?:ありません|ございません)|せず|しなくても)", compact(result["free_quote"])):
@@ -432,7 +459,7 @@ def create_record(url, provider, evidence, review, now, previous=None, replaceme
     form = bool(evidence.get("form_urls"))
     operations = (["form"] if form else [])
     entry_quote = review["entry_quote"]
-    if "クイズ" in entry_quote:
+    if "クイズ" in entry_quote or evidence.get("quiz_purposes"):
         operations.append("quiz")
     if sns_required:
         if "フォロー" in entry_quote: operations.append("follow")
@@ -456,6 +483,11 @@ def create_record(url, provider, evidence, review, now, previous=None, replaceme
         steps_ja += " SNSは任意です。"; steps_en += " Social media is optional."
     if reg == "organizer":
         steps_ja += " 会員登録が必要です。"; steps_en += " Account registration is required."
+    if evidence.get("quiz_purposes"):
+        steps_ja += (" クイズ正解後、メールアドレスと居住地域を入力し、送信後に登録を完了してください。"
+                     "メルマガを希望しない場合は応募時にチェックを外してください。当選通知はメールで届き、発送先の返信が必要です。")
+        steps_en += (" Answer the quiz correctly, provide your email and region, then submit and confirm."
+                     " Uncheck the newsletter box to opt out. Winners must reply to the notification email with a shipping address.")
     title_ja = f"{prize} 抽選（掲載元：{provider}）" if platform else f"{provider} {prize} 抽選"
     title_en = f"{translated} giveaway (via {provider})" if platform else f"{provider}: {translated} giveaway"
     record = dict(id=rid, source_id=source_id, provider=provider, category="sweepstakes",
@@ -508,6 +540,9 @@ def create_record(url, provider, evidence, review, now, previous=None, replaceme
         if region:
             terms["regions"] = {"JP":{"scope":"limited","note":{"ja":region,"en":"Regional restrictions: see official rules"}}}
         record["regional_terms"] = terms
+    if evidence.get("quiz_purposes"):
+        record.setdefault("regional_terms", {})["newsletter"] = "optional"
+        record["giveaway_ja"]["card_notes"] = ["クイズ正解・居住地域の入力が必要", "メルマガは応募時に解除可"]
     if conditions.get("shipping", {}).get("value") == "JP":
         record["shipping_countries"] = ["JP"]
         record["geography_source_url"] = conditions["shipping"]["source_url"]
@@ -622,6 +657,7 @@ def review(report, previous, rows, sources, editorial, config, now, *, fetch=Non
             if reason:
                 result["reason"] = reason
                 continue
+            evidence["quiz_purposes"] = documented_quiz_purposes(reviewed, pages, evidence)
             if replacement and (canonical != replacement["official_url"] or not evidence.get("round_evidence") or
                                 evidence["conditions"]["deadline"]["value"] == (replacement.get("deadline_date") or
                                 (replacement.get("deadline_local_datetime") or "")[:10])):
@@ -789,6 +825,7 @@ def main():
         if not args.preview_diagnostics:
             for item in result["decisions"]:
                 if item["status"] == "approved" and (item["source"].get("campaign_verified") or
+                        not PRIVACY.search(compact(item["review"]["privacy_quote"])) or
                         not re.search("抽選|当選", item["review"]["prize_quote"])):
                     item.update(status="held", reason="pending-preview-audit")
         dump(args.result, result)
