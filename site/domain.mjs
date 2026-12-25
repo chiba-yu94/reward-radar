@@ -45,6 +45,7 @@ export function eligible(row, country) {
 // and broad worldwide eligibility never qualify a listing for that label.
 export function verifiedJapanGiveaway(row, now) {
   return row.category === 'sweepstakes' && row.required_expense.kind === 'free' &&
+    !(row.campaign_verified === true && row.organizer_verified === false) &&
     row.application?.sns_required === false && row.application.web_only === true &&
     Array.isArray(row.eligible_countries) && eligible(row, 'JP') &&
     freshness(row, now).state === 'fresh' && ['dated', 'ongoing'].includes(listingState(row, now));

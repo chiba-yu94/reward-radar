@@ -1,4 +1,4 @@
-import {conditionFields, matchesResidence} from './conditions.mjs';
+import {campaignNotice, campaignLinkLabel, conditionFields, matchesResidence} from './conditions.mjs';
 import {deadlineExpiry, deadlineLabel} from './deadlines.mjs';
 import {email} from './locales.mjs';
 
@@ -86,9 +86,10 @@ function countryCard(record, lang, now) {
   const deadlineText = deadlineLabel(record, lang, now) || t.noDeadline;
   return `<article class="card country-card" data-country-record="${escape(record.id)}" data-round-id="${escape(record.round_id)}" data-official-url="${escape(record.official_url)}"${Number.isFinite(cutoff) ? ` data-country-until="${cutoff}"` : ''}>
 <h3><a href="${detail}">${title}</a></h3><p class="card-summary">${escape(record['description_' + lang])}</p>
+${campaignNotice(record,lang) ? '<p class="notice" data-organizer-unverified>' + escape(campaignNotice(record,lang)) + '</p>' : ''}
 <p class="country-deadline"><strong>${t.deadline}</strong> · ${deadline ? `<time data-country-deadline${dayAttributes} datetime="${escape(deadline)}">${escape(deadlineText)}</time>` : `<span data-country-deadline>${escape(deadlineText)}</span>`}</p>
 ${eligibilityFacts(record, lang)}
-<div class="actions card-footer"><a class="button" href="${escape(record.official_url)}" target="_blank" rel="noopener noreferrer">${t.official}</a><a href="${detail}">${t.detail}</a></div></article>`;
+<div class="actions card-footer"><a class="button" href="${escape(record.official_url)}" target="_blank" rel="noopener noreferrer">${campaignLinkLabel(record,lang,t.official)}</a><a href="${detail}">${t.detail}</a></div></article>`;
 }
 
 export function reviewHub(scope, japanGiveaways = false) {

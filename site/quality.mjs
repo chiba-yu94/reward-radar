@@ -36,6 +36,15 @@ export function validatePublic(dataset, taxonomy, now) {
     for (const lang of ['ja','en']) for (const key of ['title','description','eligibility']) {
       if (typeof row[`${key}_${lang}`] !== 'string' || !row[`${key}_${lang}`].trim()) fail(`${row.id}: ${key}_${lang}`);
     }
+    if (row.campaign_verified === true && row.organizer_verified === false) {
+      const basis = row.campaign_verification_basis;
+      if (row.category !== 'sweepstakes' || row.required_expense?.kind !== 'free' || row.affiliate_url ||
+          basis?.kind !== 'reviewed-platform' || basis.source_url !== row.official_url ||
+          !row.description_ja.includes('主催者未確認') || !row.description_en.includes('Organizer unverified') ||
+          !row.eligibility_ja.includes('主催者未確認') || !row.eligibility_en.includes('Organizer unverified')) {
+        fail(`${row.id}: unverified organizer needs campaign evidence and notice`);
+      }
+    }
     if (row.affiliate_url && (!Number.isFinite(timestamp(row.affiliate_expires_at)) || row.affiliate_approval_status !== 'approved')) fail(`${row.id}: affiliate approval`);
     if (row.affiliate_banner != null) {
       const {src, width, height, href = row.affiliate_url} = row.affiliate_banner;

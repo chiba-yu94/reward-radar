@@ -95,11 +95,23 @@ function excludesJapan(record) {
     [record.shipping_countries, record.service_countries].some(countries => countries && !countries.includes('JP'));
 }
 
-// The review identifies a Japanese organizer running a Japanese-language
+export function campaignNotice(row, lang) {
+  if (row.campaign_verified !== true || row.organizer_verified !== false) return '';
+  return lang === 'ja' ? '主催者未確認｜応募前に掲載元・応募条件をご確認ください。' :
+    'Organizer unverified | Check the campaign source and entry terms before entering.';
+}
+
+export function campaignLinkLabel(row, lang, fallback) {
+  return campaignNotice(row, lang) ? (lang === 'ja' ? '掲載元で応募条件を確認' : 'Check the campaign source') : fallback;
+}
+
+// The review identifies a Japanese organizer or platform for a Japanese-language
 // campaign. Country pages continue to use the official residence terms.
 export function inferredJapanAudience(record) {
   const review = record.domestic_audience_ja;
-  return review?.organizer_country === 'JP' && review.basis && ['ja', 'multiple'].includes(record.language) &&
+  return (review?.organizer_country === 'JP' ||
+    (review?.platform_country === 'JP' && record.campaign_verified === true && record.organizer_verified === false)) &&
+    review.basis && ['ja', 'multiple'].includes(record.language) &&
     !excludesJapan(record) && (!record.promotion_countries || record.promotion_countries.includes('JP')) &&
     isFreeDraw(record) &&
     record.verification_status === 'verified' && record.published_status === 'approved' &&

@@ -78,6 +78,7 @@ async function savedStatus(page,id,status) {
 
 async function rounds() {
   const recent = Array.from({length:7},(_,i)=>listing('round-'+i,now-(i+1)*hour));
+  Object.assign(recent[0], {campaign_verified:true,organizer_verified:false});
   recent[0].giveaway_ja = {...recent[0].giveaway_ja, prize:'テスト賞品詰め合わせ', winners:'20名'};
   const skill = {...listing('different-category',now),category:'skill-bounty'};
   const overseas = listing('overseas',now);
@@ -94,6 +95,7 @@ async function rounds() {
   assert.match(await ui(page,'card').innerText(),/テスト賞品詰め合わせ/);
   assert.match(await ui(page,'card').innerText(),/20名/);
   assert.doesNotMatch(await ui(page,'card').innerText(),/居住国|条件未確認|州・地域の条件/);
+  assert.match(await ui(page,'card').locator('[data-organizer-unverified] ~ [data-review-official]').innerText(),/掲載元/);
   const popup = context.waitForEvent('page');
   await ui(page,'official').click();
   const official = await popup;
@@ -136,7 +138,7 @@ async function rounds() {
   await ui(page,'saved').click();
   let item = await savedStatus(page,'round-0','open');
   assert.match(await ui(page,'panel').innerText(),/保存しても応募は完了しません/);
-  assert.equal(await item.locator('[data-saved-official]').count(),1);
+  assert.equal(await item.locator('[data-organizer-unverified] ~ [data-saved-official]').count(),1);
   await ui(page,'close').click();
 
   live.records[1].title_ja += '（表記訂正）';
@@ -174,8 +176,9 @@ async function rounds() {
 }
 
 async function returningVisitor() {
-  const {page,live,finish} = await fixture([listing('original',now-hour)],{locale:'en-GB',path:'/en/jp/'});
+  const {page,live,finish} = await fixture([{...listing('original',now-hour),campaign_verified:true,organizer_verified:false}],{locale:'en-GB',path:'/en/jp/'});
   await open(page); await card(page,'original');
+  assert.match(await ui(page,'card').locator('[data-organizer-unverified]').innerText(),/Organizer unverified/);
   await ui(page,'skip').click(); await hiddenPanel(page);
   live.now += 2*hour;
   await page.clock.setFixedTime(new Date(live.now));

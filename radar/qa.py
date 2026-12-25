@@ -133,6 +133,8 @@ def audit(rows, sources, now, dataset=None, online=False, probe=head):
         })
         if missing:
             issue(rid, 'geography-unverified', ', '.join(missing))
+        if row.get('campaign_verified') and not row.get('organizer_verified'):
+            issue(rid, 'organizer-unverified', 'Campaign on reviewed platform; show warning before entry')
         if stamp(row['last_checked_at']) > now:
             issue(rid, 'future-verification', 'Future verification within accepted clock skew; review clock')
         if stamp(row['last_checked_at']) + STALE <= now:
