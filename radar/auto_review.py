@@ -47,6 +47,8 @@ QUIZ_FORM = re.compile(r"クイズの正しい解答[^。]{0,15}応募フォー�
 # form-only requirements such as "応募に500円のお支払いが必要です。"
 PAID_ENTRY = re.compile(
     r"購入(?:レシート|証明).{0,25}(?:必要|添付|登録)|有料(?:会員|登録|応募)|"
+    r"(?:有料|プレミアム)(?:の|プラン|サービス|プレミアム)?(?:会員|メンバー)?(?:[（(]有料[）)])?"
+    r"(?:の方|登録|への登録|であること)?(?:限定|のみ|が必要|必須|が条件|の方に限)|"
     r"送料.{0,12}(?:応募者|当選者|ご本人).{0,5}負担|"
     r"(?:応募|参加|エントリー).{0,24}[1-9][\d,]*\s*円.{0,16}(?:必要(?!は?(?:ありません|ございません)|なし|ない)|支払|お支払い|決済)|"
     r"(?:応募|参加|エントリー).{0,16}(?:お支払い|支払(?:い)?|決済).{0,8}必要(?!は?(?:ありません|ございません)|なし|ない)")
@@ -284,7 +286,7 @@ def evidence_gate(url, fetch, now, trusted, platform=None):
         return None, "japan-excluded"
     # Reject concrete paid-entry / prohibited purchase language missed by
     # structured parsing. Avoid matching a general privacy/terms link.
-    if PAID_ENTRY.search(contents):
+    if PAID_ENTRY.search(contents) or PAID_ENTRY.search(compact(contents).replace(" ", "")):
         return None, "paid-or-purchase-required"
     if provisional and re.search(
             r"(?:銀行口座|クレジットカード|マイナンバー|身分証).{0,24}(?:入力|提出|登録|送信|必要)",
