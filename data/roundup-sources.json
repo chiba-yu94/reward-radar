@@ -1,5 +1,15 @@
 {
   "article_hosts": ["note.com", "sikyohin-magazine.com", "jissoku.com"],
+  "campaign_platforms": [
+    {
+      "name": "@cosme",
+      "origin": "https://www.cosme.net",
+      "market": "JP",
+      "campaign_path_pattern": "/brands/[0-9]+/tieup/[0-9]+-[0-9]+/page\\.html",
+      "identity_evidence": "https://www.istyle.co.jp/business/b2c-services/",
+      "reviewed_on": "2026-12-25"
+    }
+  ],
   "organizers": [
     {"name": "でん六", "announcement": "https://denroku.co.jp/present_info/"},
     {"name": "ホテル1899東京", "announcement": "https://1899.jp/1899park/present-1/"},

@@ -138,8 +138,22 @@ def validate_entry(row, source):
             plain(value)
     if row["category"] != "sweepstakes" or not consumer_public(row) or row["published_status"] != "approved":
         return
+    platform = source.get("campaign_verification_basis")
+    provisional = (source.get("organizer_verified") is False and source.get("campaign_verified") is True
+                   and isinstance(platform, dict) and set(platform) == {"kind", "platform", "source_url", "identity_evidence", "reviewed_on"}
+                   and platform["kind"] == "reviewed-platform"
+                   and platform["source_url"] == row["official_url"]
+                   and platform["platform"] == source["provider"]
+                   and source.get("country") == "JP"
+                   and row["id"].startswith("auto-jp-") and row["affiliate_url"] is None
+                   and row["prize_category"] in {"food", "household", "collectibles", "digital", "other"}
+                   and row["reward_type"] == "prize" and not row.get("high_value"))
+    if provisional:
+        https_url(platform["identity_evidence"])
+        require(isinstance(platform["reviewed_on"], str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", platform["reviewed_on"]),
+                "Campaign platform review date required")
     require(row["prize_category"] in PRIZES and entry["steps"]
-            and source.get("organizer_verified") is True
+            and (source.get("organizer_verified") is True or provisional)
             and source.get("free_entry_reviewed") is True
             and source.get("privacy_reviewed") is True, "Giveaway requires a documented consumer review")
     if row["reward_type"] in {"cash", "gift-card"} or row["prize_category"] == "electronics" or row.get("high_value"):
@@ -270,8 +284,12 @@ def validate(row, source, now):
         review = row["domestic_audience_ja"]
         required = {"basis", "page_url", "checked_at"}
         require(isinstance(review, dict) and required <= review.keys()
-                and review.keys() <= required | {"organizer_country", "form_url"}, "Invalid Japanese audience review")
-        if "organizer_country" in review:
+                and review.keys() <= required | {"organizer_country", "form_url", "platform_country"}, "Invalid Japanese audience review")
+        if "platform_country" in review:
+            require(review["platform_country"] == "JP" and "organizer_country" not in review
+                    and source.get("campaign_verified") is True and source.get("organizer_verified") is False,
+                    "Domestic platform inference requires reviewed campaign source")
+        elif "organizer_country" in review:
             require(review["organizer_country"] == "JP", "Domestic inference requires a reviewed Japanese organizer")
         else:
             require("form_url" in review, "Legacy Japanese audience review requires the form URL")
@@ -459,6 +477,9 @@ def publish(rows, sources, observation, output, database, now):
                 public["regional_terms"] = row["regional_terms"]
             public["prize_category"] = row.get("prize_category")
             public["organizer_verified"] = source.get("organizer_verified") is True
+            if source.get("campaign_verified") is True and not public["organizer_verified"]:
+                public["campaign_verified"] = True
+                public["campaign_verification_basis"] = source["campaign_verification_basis"]
             public["stale_at"] = utc(stamp(row["last_checked_at"]) + STALE)
             public["reward_currencies"] = row.get("reward_currencies", [])
             public["supporting_urls"] = source.get("supporting_urls", [])

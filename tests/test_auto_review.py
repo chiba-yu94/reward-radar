@@ -31,10 +31,10 @@ def fixture():
             RULES: html('<p>参加費は無料。購入は不要です。SNSは不要。会員登録は不要。</p>'
                         '<p>日本国内に在住の方が対象です。</p><p>個人情報は賞品の発送に使用します。</p>'
                         '<p>応募フォームから応募してください。</p>'),
-            FORM: html('<p>必要事項を入力してください。</p>')}
+            FORM: html('<form><input type="email"><p>必要事項を入力してください。</p></form>')}
 
 class AutoReviewTests(unittest.TestCase):
-    def run_review(self, data=None, result=None, report=REPORT, previous=None, now=NOW, preview_diagnostics=False):
+    def run_review(self, data=None, result=None, report=REPORT, previous=None, now=NOW, preview_diagnostics=False, config=CONFIG):
         pages = data if data is not None else fixture()
         calls = []
         def fetch(u):
@@ -45,8 +45,124 @@ class AutoReviewTests(unittest.TestCase):
         def ask(pages):
             calls.append(pages)
             return copy.deepcopy(result if result is not None else REVIEW), {'input_tokens': 100, 'output_tokens': 20}
-        return review(report, previous or {}, [], {}, {'quests': []}, CONFIG, now, fetch=fetch, ask=ask, preview_diagnostics=preview_diagnostics), calls
+        return review(report, previous or {}, [], {}, {'quests': []}, config, now, fetch=fetch, ask=ask, preview_diagnostics=preview_diagnostics), calls
 
+
+    def test_unconfirmed_organizer_can_use_reviewed_campaign_platform(self):
+        platform = {'name': 'Fixture campaign platform', 'origin': 'https://example.org',
+                    'market': 'JP', 'campaign_path_pattern': '/present/winter',
+                    'identity_evidence': 'https://example.net/operator',
+                    'reviewed_on': '2026-12-23'}
+        config = {'organizers': [], 'campaign_platforms': [platform]}
+        result, calls = self.run_review(config=config)
+        self.assertEqual(len(calls), 1)
+        item = result['decisions'][0]
+        self.assertEqual(item['status'], 'approved', item)
+        self.assertFalse(item['source']['organizer_verified'])
+        self.assertTrue(item['source']['campaign_verified'])
+        self.assertIn('主催者未確認', item['record']['eligibility_ja'])
+        self.assertIn('Organizer unverified', item['record']['eligibility_en'])
+        self.assertEqual(item['source']['campaign_verification_basis']['identity_evidence'],
+                         platform['identity_evidence'])
+        with tempfile.TemporaryDirectory() as temp:
+            dest = Path(temp)
+            shutil.copytree(ROOT/'data', dest/'data')
+            (dest/'data'/'roundup-sources.json').write_text(json.dumps(config))
+            (dest/'site').symlink_to(ROOT/'site', target_is_directory=True)
+            evidence_url = 'https://github.com/chiba-yu94/reward-radar/actions/runs/1234567'
+            row = item['record']
+            self.assertEqual(apply_overlay(result, dest/'data', NOW, evidence_url), [row['id']])
+            from radar.pipeline import publish
+            rows, sources = inputs(dest/'data')
+            publish(rows, sources, {}, dest/'var/published.json', dest/'var/db.sqlite', NOW)
+            record = next(r for r in read(dest/'var/published.json')['records'] if r['id'] == row['id'])
+            self.assertFalse(record['organizer_verified'])
+            self.assertTrue(record['campaign_verified'])
+            subprocess.run(['node', 'site/build.mjs'], cwd=dest, check=True,
+                           env={'PATH': __import__('os').environ['PATH'], 'QA_NOW': utc(NOW)})
+            for lang, notice in [('ja', '主催者未確認'), ('en', 'Organizer unverified')]:
+                detail = (dest/'dist'/lang/'opportunities'/row['id']/'index.html').read_text()
+                self.assertIn(notice, detail)
+                self.assertLess(detail.index('data-organizer-unverified'), detail.index(f'href="{URL}"'))
+                for section in ('sweepstakes', 'jp'):
+                    listing = (dest/'dist'/lang/section/'index.html').read_text()
+                    card = next(c for c in listing.split('<article ') if row['id'] in c.split('</article>')[0] and 'data-organizer-unverified' in c.split('</article>')[0])
+                    self.assertIn(notice, card.split('</article>')[0])
+            public = next(r for r in read(dest/'dist/opportunities.json')['records'] if r['id'] == row['id'])
+            self.assertFalse(public['organizer_verified'])
+            self.assertTrue(public['campaign_verified'])
+            self.assertEqual(public['campaign_verification_basis'], item['source']['campaign_verification_basis'])
+            item['source']['campaign_verification_basis']['identity_evidence'] = 'https://example.net/forged'
+            with self.assertRaisesRegex(ValueError, 'platform evidence mismatch'):
+                apply_overlay(result, dest/'data', NOW, evidence_url)
+            self.assertEqual(public['email_only_entry']['status'], 'unconfirmed')
+
+    def test_platform_policy_does_not_approve_unreviewed_routes_or_cross_origin_form(self):
+        platform = {'name': 'Fixture platform', 'origin': 'https://example.org',
+                    'market': 'JP', 'campaign_path_pattern': '/present/another',
+                    'identity_evidence': 'https://example.net/operator', 'reviewed_on': '2026-12-23'}
+        config = {'organizers': [], 'campaign_platforms': [platform]}
+        result, calls = self.run_review(config=config)
+        self.assertEqual(result['decisions'][0]['status'], 'held')
+        self.assertFalse(calls)
+        platform['campaign_path_pattern'] = '/present/winter'
+        data = fixture()
+        external = 'https://unknown.example.net/apply-form'
+        data[URL] = data[URL].replace(FORM, external)
+        data[external] = data[FORM]
+        result, calls = self.run_review(config=config, data=data)
+        self.assertEqual(result['decisions'][0]['status'], 'held')
+        self.assertFalse(calls)
+
+    def test_platform_requires_individual_path_and_verified_form(self):
+        from radar.auto_review import reviewed_campaign_platform
+        config = read(ROOT/'data'/'roundup-sources.json')
+        canonical = 'https://www.cosme.net/brands/107958/tieup/107958202612-01/page.html'
+        self.assertEqual(reviewed_campaign_platform(canonical, config)['name'], '@cosme')
+        for url in (canonical.replace('www.', ''), canonical + '?redirect=other',
+                    canonical.replace('tieup', 'blog'), 'https://www.cosme.net/'):
+            self.assertIsNone(reviewed_campaign_platform(url, config))
+
+    def test_platform_safety_and_duplicate_gates(self):
+        config = {**CONFIG, 'campaign_platforms': [dict(name='Platform', market='JP',
+            origin='https://example.org', campaign_path_pattern='/present/(winter|other)',
+            identity_evidence='https://example.net/operator', reviewed_on='2026-12-23')]}
+        for change in ('有料会員が必要です。', 'クレジットカードの登録が必要です。',
+                       '<form action="https://unrelated.example.org/form"><input type="email"></form>'):
+            data = fixture()
+            data[FORM] = data[FORM].replace("</main>", change + "</main>")
+            outcome, calls = self.run_review(data=data, config=config)
+            self.assertEqual(outcome['decisions'][0]['status'], 'held', change)
+            self.assertFalse(calls)
+        for kwargs in (dict(now=NOW + timedelta(days=30)), dict(result={**REVIEW,'free_quote':'無料と偽造された根拠'}),
+                       dict(result={**REVIEW,'prize_category':'electronics'})):
+            outcome, _ = self.run_review(config=config, **kwargs)
+            self.assertEqual(outcome['decisions'][0]['status'], 'held')
+        report = copy.deepcopy(REPORT)
+        items = report['search_review']['items']
+        other = URL.replace('winter','other')
+        items.append({**items[0], 'url':other})
+        data = fixture()
+        data[other] = data[URL]
+        outcome, calls = self.run_review(data=data, config=config, report=report)
+        self.assertEqual(len(calls), 1)
+        self.assertFalse(outcome['decisions'][0]['source']['organizer_verified'])
+        self.assertEqual(outcome['decisions'][1]['reason'], 'duplicate-official-url')
+
+    def test_prize_and_draw_evidence_can_be_nearby_not_fabricated(self):
+        result = {**REVIEW, 'prize_quote': '賞品は果物セットです。'}
+        rest = ' '.join([REVIEW[k] for k in ('entry_quote','privacy_quote','eligibility_quote','free_quote')])
+        text = result['prize_quote'] + ' 参加者の中から抽選で5名様にプレゼント。 ' + rest
+        self.assertIsNone(check_review(result, [{'url': URL, 'text': text}]))
+        for gap in ('別のキャンペーン', 'あ' * 281, '第627回'):
+            unrelated = text.replace('参加者', gap + '参加者')
+            self.assertEqual(check_review(result, [{'url': URL, 'text': unrelated}]),
+                             'prize-draw-evidence-unconfirmed')
+        self.assertEqual(check_review(result, [{'url': URL, 'text': result['prize_quote'] + ' ' + rest},
+                                               {'url': FORM, 'text': '抽選で5名様。'}]),
+                         'prize-draw-evidence-unconfirmed')
+        self.assertEqual(check_review({**result, 'prize_ja': '別の賞品'}, [{'url': URL, 'text': text}]),
+                         'prize-summary-quote-mismatch')
 
     def test_api_payload_has_no_tools_and_handles_incomplete_response(self):
         def sender(body, token):

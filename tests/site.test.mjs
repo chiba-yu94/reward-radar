@@ -450,6 +450,10 @@ test('consumer filters do not turn unverified requirements into promises', () =>
       source_url:'https://example.org/rules',checked_at:'2026-11-05T00:00:00Z'}};
   assert.equal(matches(candidate,{emailOnly:'yes',organizer:'yes',prize_category:'food'},'en',now),true);
   assert.equal(confirmedEmailOnly(candidate,now),true);
+  const platform = {...candidate,campaign_verified:true,organizer_verified:false};
+  assert.equal(matches(platform,{},'ja',now),true);
+  assert.equal(matches(platform,{organizer:'yes'},'ja',now),false);
+  assert.equal(matches(platform,{emailOnly:'yes'},'en',now),false);
   assert.equal(matches(candidate,{q:'メールアドレスのみで応募'},'ja',now),true);
   for (const rejected of [
     {...candidate, entry:{...candidate.entry,steps:{ja:'メールアドレスと都道府県を入力。',en:'Enter email and prefecture.'}}},

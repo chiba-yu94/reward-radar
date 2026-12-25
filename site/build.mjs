@@ -5,7 +5,7 @@ import {byClosingDay, date, expiration, expired, money, ordered, stale, freshnes
 
 import {dateCopy} from './status.mjs';
 import {publicDeadline, deadlineLabel, deadlineDay, japanDeadlineLabel, japanDaysLeft} from './deadlines.mjs';
-import {domesticAudienceLabel, hasJapanAudience, inferredJapanAudience, isJapanGiveaway, japanExceptions} from './conditions.mjs';
+import {campaignNotice, campaignLinkLabel, domesticAudienceLabel, hasJapanAudience, inferredJapanAudience, isJapanGiveaway, japanExceptions} from './conditions.mjs';
 import {validatePublic} from './quality.mjs';
 import {catalogRecord, catalogVersion} from './catalog.mjs';
 import {countryCodes, countryNavigation, countryPage, dataLink, detailConditions, eligibilityFacts, organizerLink, organizerPage, reviewHub} from './countries.mjs';
@@ -366,12 +366,18 @@ function japanDeadline(row, detailPage = false) {
   return `<time datetime="${e(value)}">${e(label)}</time> <span class="days-left" data-remaining-day="${e(day)}" data-remaining-zone="${e(zone)}"${d.deadline_at ? ` data-remaining-at="${e(d.deadline_at)}"` : ''}${days ? '' : ' hidden'}>${e(days)}</span>${precision ? `<small class="deadline-precision">${e(precision)}</small>` : ''}`;
 }
 
+function organizerWarning(row, lang) {
+  const text = campaignNotice(row, lang);
+  return text ? `<p class="notice" data-organizer-unverified>${e(text)}</p>` : '';
+}
+
 function japanCard(row, initiallyHidden) {
   const info = row.giveaway_ja;
   const exceptions = japanExceptions(row);
   const link = detail('ja', row);
   return `<article class="card giveaway-card" data-record="${e(row.id)}" ${listingExpiry(row)}${initiallyHidden ? ' hidden' : ''}${analytics ? ` data-analytics-entry="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
 <h3><a href="${link}">${e(row.title_ja)}</a></h3><p class="card-summary">${e(info?.prize || row.description_ja)}</p>
+${organizerWarning(row,'ja')}
 ${fields([['当選人数', info?.winners && e(info.winners)], ['締切', japanDeadline(row)]])}
 ${confirmedEmailOnly(row,now) ? `<p class="small" data-expiring="${e(emailOnlyUntil(row))}">メールアドレスのみで応募</p>` : ''}
 ${exceptions.length ? `<ul class="entry-exceptions" aria-label="応募前に確認する条件">${exceptions.map(item => `<li>${e(item)}</li>`).join('')}</ul>` : ''}
@@ -400,6 +406,7 @@ function card(row, lang, guideSource = '', initiallyHidden = false) {
 <div class="labels"><span>${e(group)}</span>${affiliate ? `<span class="sponsored-label">${t.sponsoredLabel}</span>` : ''}</div>
 <${heading}><a href="${detail(lang,row)}">${e(title)}</a></${heading}>
 <p class="provider">${e(row.provider)}</p><p class="card-summary">${e(summary)}</p>
+${organizerWarning(row,lang)}
 ${fields([
   ...geography(row,lang,guideSource ? t.unknown : ''),
   [t.deadline,deadlineText(row,lang,guideSource ? t.noDeadline : '')],
@@ -413,7 +420,7 @@ ${isDraw && row.application?.sns_required === false ? `<p class="small">${t.appl
 ${freshnessNotice(row,lang)}
 ${affiliate ? `<p class="small">${t.affiliateDisclosure}</p>` : ''}
 <div class="card-footer"><p class="stamp">${t.checked} · ${time(row.last_checked_at,lang)} · ${elapsed(row,lang)}${guideSource ? ' · ' + guideSource : ''}</p>
-${guideSource ? '' : affiliate ? `<a class="text-link" href="${detail(lang,row)}">${t.details} →</a>` : external(row.official_url,isDraw ? t.officialNewTab : t.visitOfficial,row.commission ? null : 'application_click',title)}</div></article>`;
+${guideSource ? '' : affiliate ? `<a class="text-link" href="${detail(lang,row)}">${t.details} →</a>` : external(row.official_url,campaignLinkLabel(row,lang,isDraw ? t.officialNewTab : t.visitOfficial),row.commission ? null : 'application_click',title)}</div></article>`;
 }
 
 function residenceCountries(lang, available, onlyVerified = false) {
@@ -667,7 +674,8 @@ function japanDetail(row, calendar) {
   const delivery = info?.fulfillment || row.reward_conditions.ja;
   return `<article class="article detail giveaway-detail"${analytics ? ` data-analytics-opportunity="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
 ${breadcrumbs('ja','sweepstakes',row.title_ja)}
-<header class="detail-heading"><h1>${e(row.title_ja)}</h1><p class="provider">主催 · ${e(row.provider)}</p></header>
+<header class="detail-heading"><h1>${e(row.title_ja)}</h1><p class="provider">${row.campaign_verified === true && row.organizer_verified === false ? '掲載元' : '主催'} · ${e(row.provider)}</p></header>
+${organizerWarning(row,'ja')}
 ${freshnessNotice(row,'ja')}<p class="notice" data-ended data-closed-at="${e(expiryValue(row))}" hidden></p>
 <section class="detail-overview" aria-label="賞品と締切">${fields([
     ['賞品内容',e(info?.prize || row.description_ja)],
@@ -677,7 +685,7 @@ ${freshnessNotice(row,'ja')}<p class="notice" data-ended data-closed-at="${e(exp
 ${audience ? `<p class="domestic-audience"><strong>${e(domesticAudienceLabel)}</strong> ${e(audience.basis)}</p>` : ''}
 ${notes.length ? `<section class="entry-cautions" aria-labelledby="entry-cautions"><h2 id="entry-cautions">応募前の注意点</h2><ul>${items(notes)}</ul></section>` : ''}
 ${rules.length ? `<section class="entry-rules"><h2>応募条件</h2><ul>${items(rules)}</ul></section>` : ''}
-<div class="entry-action" data-expiring="${e(expiryValue(row))}"><div class="actions">${external(row.official_url,'公式の応募先を開く','application_click',row.title_ja)}</div></div>
+<div class="entry-action" data-expiring="${e(expiryValue(row))}"><div class="actions">${external(row.official_url,campaignLinkLabel(row,'ja','公式の応募先を開く'),'application_click',row.title_ja)}</div></div>
 ${steps.length ? `<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">応募方法</h2><ol>${items(steps)}</ol></section>` : ''}
 <section class="catalog-conditions" aria-labelledby="entry-facts-heading"><h2 id="entry-facts-heading">応募に必要な情報・手続き</h2>
 ${fields([
@@ -737,6 +745,7 @@ function details(lang, row, calendar) {
 ${breadcrumbs(lang,section,title)}
 <header class="detail-heading"><div class="labels"><span>${e(sponsored ? t.taskRewards : t.categories[row.category])}</span>${affiliate ? `<span class="sponsored-label">${t.sponsoredLabel}</span>` : ''}</div>
 <h1>${e(title)}</h1><p class="provider">${e(row.provider)}</p><p class="lead">${e(row['description_' + lang])}</p></header>
+${organizerWarning(row,lang)}
 ${freshnessNotice(row,lang)}<p class="notice" data-ended data-closed-at="${e(expiryValue(row))}" hidden></p>
 <section class="detail-overview" aria-label="${t.rewardSummary}">${fields([
     [t.expense,sponsored ? e(t.freecashCost) : knownLabel(t.expenses,row.required_expense.kind)],
@@ -746,7 +755,7 @@ ${freshnessNotice(row,lang)}<p class="notice" data-ended data-closed-at="${e(exp
 ])}${calendar}</section>
 ${stepsBeforeAction ? entrySteps : ''}
 <div class="entry-action${affiliate ? ' ad-action' : ''}" data-expiring="${e(expiryValue(row))}"${affiliate ? ` data-affiliate-expires="${e(row.affiliate_expires_at)}"` : ''}>
-${affiliate ? `<p class="ad-disclosure"><strong>${t.sponsoredLabel}</strong> · ${t.affiliateDisclosure}</p><div class="actions">${external(banner?.href ?? row.affiliate_url,banner ? title : sponsored ? t.sponsoredVisit : t.sponsored,'affiliate_click','',banner)}</div><p class="secondary-official"><a href="${e(row.official_url)}" target="_blank" rel="noopener noreferrer">${t.official}</a></p>` : `<div class="actions">${external(row.official_url,row.category === 'sweepstakes' ? t.officialNewTab : t.visitOfficial,row.commission ? null : 'application_click')}</div>`}
+${affiliate ? `<p class="ad-disclosure"><strong>${t.sponsoredLabel}</strong> · ${t.affiliateDisclosure}</p><div class="actions">${external(banner?.href ?? row.affiliate_url,banner ? title : sponsored ? t.sponsoredVisit : t.sponsored,'affiliate_click','',banner)}</div><p class="secondary-official"><a href="${e(row.official_url)}" target="_blank" rel="noopener noreferrer">${t.official}</a></p>` : `<div class="actions">${external(row.official_url,campaignLinkLabel(row,lang,row.category === 'sweepstakes' ? t.officialNewTab : t.visitOfficial),row.commission ? null : 'application_click')}</div>`}
 </div>
 ${stepsBeforeAction ? '' : entrySteps}
 <div class="detail-body"><section><h2>${t.entryRequirements}</h2>

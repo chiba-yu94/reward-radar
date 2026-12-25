@@ -1,6 +1,6 @@
 import {createReviewStore, japanGiveawayScope} from './review-state.mjs';
 import {createCardMotion} from './review-motion.mjs';
-import {conditionFields, isJapanGiveaway, japanExceptions, matchesResidence} from './conditions.mjs';
+import {campaignNotice, campaignLinkLabel, conditionFields, isJapanGiveaway, japanExceptions, matchesResidence} from './conditions.mjs';
 import {deadlineExpiry, deadlineLabel, japanDeadlineLabel, japanDaysLeft} from './deadlines.mjs';
 
 const copy = {
@@ -190,6 +190,8 @@ function startHub(hub) {
     const name = row['title_' + recordLang];
     const description = row['description_' + recordLang];
     container.append(element('h3',name,{lang:recordLang}));
+    const notice = campaignNotice(row,lang);
+    if (notice) container.append(element('p',notice,{class:'notice','data-organizer-unverified':''}));
     const conditions = row.eligibility_conditions;
     if (japanGiveaways && row.category === 'sweepstakes' && recordLang === 'ja') {
       const prize = row.giveaway_ja?.prize || description;
@@ -224,7 +226,8 @@ function startHub(hub) {
     }
     if (status !== 'open') container.append(element('p',t.status[status],{class:'notice','data-review-status':status}));
     if (status === 'open' || status === 'changed') {
-      const link = officialLink(row.official_url,t.official,marker);
+      const label = campaignLinkLabel(row,lang,t.official);
+      const link = officialLink(row.official_url,label,marker);
       if (link) container.append(link);
     }
   }

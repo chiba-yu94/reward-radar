@@ -65,6 +65,7 @@ class Document(HTMLParser):
         self.organizations = []
         self.schema = None
         self.inline_form = False
+        self.form_actions = []
         self.post_targets = []
         self.current_form = None
         self.title = ''
@@ -166,6 +167,7 @@ class Document(HTMLParser):
                     if tag == 'form' and self.current_form is not None:
                         form = self.current_form
                         if form['fields']:
+                            self.form_actions.append(form['action'])
                             self.inline_form = True
                         elif form['method'] == 'post' and form['apply'] and form['action']:
                             self.post_targets.append(form['action'])
@@ -389,7 +391,7 @@ def linked_form_destination(raw, final):
                                         and https_url(final).path.startswith('/forms/'))
 
 
-def inspect_entry(entry, fetch_page, now, official_hosts):
+def inspect_entry(entry, fetch_page, now, official_hosts, *, campaign_platform=False):
     """Private editorial triage only. A roundup never supplies the applicant's conditions."""
     origin = entry['url']
     result = dict(title=entry['title'], official_url=origin, organizer_verified=False, rules_url=None,
@@ -424,7 +426,7 @@ def inspect_entry(entry, fetch_page, now, official_hosts):
     result['article_title'] = entry['title']
     result['title'] = (doc.title or next((line for line, heading, _ in doc.lines if heading), entry['title']))[:200]
     links = official_links(doc, base)
-    if not trusted_host:
+    if not trusted_host and not campaign_platform:
         # Organization schema is a claim made by this site. Record corroborating on-page attribution
         # for the editor, without trusting its external forms or certifying its entry conditions.
         text = ' '.join(t for t, _, _ in doc.lines)
@@ -447,6 +449,9 @@ def inspect_entry(entry, fetch_page, now, official_hosts):
             if index >= 4:
                 problem = problem or 'multiple-links-need-review'
                 break
+            if campaign_platform and https_url(raw).netloc != https_url(base).netloc:
+                problem = problem or 'platform-external-entry-needs-review'
+                continue
             if urldefrag(raw).url in pages:
                 continue
             try:
@@ -456,7 +461,7 @@ def inspect_entry(entry, fetch_page, now, official_hosts):
             except FetchError as exc:
                 problem = problem or (kind + '-unavailable: ' + str(exc))
                 continue
-            if not linked_form_destination(raw, linked.url):
+            if not linked_form_destination(raw, linked.url) or (campaign_platform and linked.url != urldefrag(raw).url):
                 problem = problem or ('unverified-' + kind + '-redirect')
                 continue
             urls[index] = linked.url
@@ -472,6 +477,16 @@ def inspect_entry(entry, fetch_page, now, official_hosts):
                         links['form'].append(url)
     read_links('rules')
     read_links('form')
+    if campaign_platform:
+        for url in links['form']:
+            page = pages.get(urldefrag(url).url)
+            if not page or not page.inline_form:
+                problem = problem or 'platform-entry-path-needs-review'
+                continue
+            for action in page.form_actions:
+                target = checked_link(url, action) if action else url
+                if not target or https_url(target).netloc != https_url(base).netloc:
+                    problem = problem or 'platform-external-entry-needs-review'
     for action in doc.post_targets:
         target = checked_link(base, action)
         if target:
