@@ -185,6 +185,19 @@ class AutoReviewTests(unittest.TestCase):
                 self.assertEqual(item['record']['regional_terms']['newsletter'], 'optional')
                 self.assertIn('shipping address', item['record']['entry']['steps']['en'])
 
+    def test_manual_release_pins_the_audited_approvals(self):
+        from radar.auto_review import approval_digest, check_release
+        result, _ = self.run_review()
+        digest = approval_digest(result)
+        check_release(result, digest)
+        for change in (dict(status='held'), dict(evidence_sha256='0'*64)):
+            altered = copy.deepcopy(result)
+            altered['decisions'][0].update(change)
+            with self.assertRaisesRegex(ValueError, 'audited preview'):
+                check_release(altered, digest)
+        with self.assertRaisesRegex(ValueError, 'API review errors'):
+            check_release({**result, 'api_status':'partial', 'api_errors':[{'http_status':500}]}, None)
+
     def test_api_payload_has_no_tools_and_handles_incomplete_response(self):
         def sender(body, token):
             request = json.loads(body)

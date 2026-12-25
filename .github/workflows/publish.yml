@@ -12,6 +12,10 @@ on:
         description: Confirm existing API credit may be used for a preview
         type: boolean
         default: false
+      expected_approval_digest:
+        description: Optional audited preview approval digest for a manual release
+        type: string
+        default: ''
   workflow_run:
     workflows: ["Discover giveaway and skill-competition candidates"]
     types: [completed]
@@ -38,6 +42,9 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Require automatic review for a pinned release
+        if: inputs.expected_approval_digest != '' && (inputs.review_preview_only || vars.FREEBIE_AUTO_REVIEW_ENABLED != 'true')
+        run: exit 1
       - run: python3 -m radar.pipeline collect --observation var/observation.json
         env:
           REVIEWED_GITHUB_CONTENTS_TOKEN: ${{ github.token }}
@@ -92,6 +99,7 @@ jobs:
       - name: Review official evidence (bounded, no submissions)
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EXPECTED_APPROVAL_DIGEST: ${{ inputs.expected_approval_digest }}
           PREVIEW_ONLY: ${{ inputs.review_preview_only }}
         run: |
           test -n "$OPENAI_API_KEY"
