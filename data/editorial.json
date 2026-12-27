@@ -216,6 +216,79 @@
           "organizer": "Cognizant Technology Solutions Corporation, with entries handled on Devpost"
         }
       }
+    },
+    {
+      "id": "dubs-paper-football-open",
+      "status": "approved",
+      "type": "skill-bounty",
+      "deadline": null,
+      "registration_capacity": 16,
+      "last_checked_at": "2026-12-27T07:29:45Z",
+      "official_url": "https://dubs-paper-football-open.dubdi3sel.chatgpt.site/",
+      "regional_terms": {
+        "age": {
+          "ja": "18歳以上で居住地の成年年齢に達している方",
+          "en": "At least 18 and of legal age where you live"
+        },
+        "registration": "organizer"
+      },
+      "conditions": {
+        "free": true,
+        "sns": false,
+        "ai": null,
+        "entry_method": "Tournament registration form and online matches",
+        "eligible_countries": [
+          "JP",
+          "US",
+          "CA",
+          "NL",
+          "FI",
+          "DE"
+        ],
+        "payment_method": "Digital gift cards or locally redeemable prepaid digital equivalents",
+        "requirements": [
+          "Gamertag, email and country of residence",
+          "Age, residence, rules and contact consent",
+          "Eligibility and attendance confirmation"
+        ]
+      },
+      "review": {
+        "accepting": true,
+        "japan_eligible": true,
+        "no_upfront_cost": true,
+        "payment_verified": true,
+        "safe_non_security": true,
+        "evidence_url": "https://dubs-paper-football-open.dubdi3sel.chatgpt.site/",
+        "note": "Current rules and form accept requests from Japan subject to individual review. Official game https://dubs-classic-paper-football.pages.dev/ and developer page https://dubdi3sel.itch.io/paperfootballonline link to registration. No independent identity verification. Rules prohibit cheating and do not specify an AI policy."
+      },
+      "reward": {
+        "kind": "prize",
+        "amount": 30,
+        "currency": "USD",
+        "maximum": true
+      },
+      "copy": {
+        "ja": {
+          "title": "Dubs Paper Football Open（紙フットボール大会）",
+          "description": "日本から登録申請できます。日本を含む米国外からの参加と賞品の受け取りは個別審査のため、確約されません。ブラウザで紙フットボールの腕を競う無料大会です。",
+          "task": "ゲーマータグ、メールアドレス、居住国を入力し、年齢・居住条件を満たすことを確認して、規約と大会に関する連絡に同意します。申請は1人1件。定員後はキャンセル待ちに登録できます。参加資格を満たす16人が集まると主催者が日程を決め、メールで出欠を確認します。試合は勝ち抜き方式で、3位決定戦もあります。",
+          "eligibility": "日本、米国、カナダ（ケベック州を除く）、オランダ、フィンランド、ドイツの居住者で、18歳以上かつ居住地の成年年齢に達した方が申請できます。米国外では参加資格と、現地で利用できる賞品を届けられるかを主催者が個別に審査します。",
+          "expenses": "参加費、購入、賭け金は不要です。",
+          "reward_terms": "試合結果で順位が決まり、抽選はありません。1位は30米ドル、2位は15米ドル、3位は5米ドル相当で、総額は50米ドルです。",
+          "payment": "結果確定後、デジタルギフトカードまたは現地で使える同額のデジタルプリペイド商品が贈られます。受取方法はメールで案内され、受取手数料は不要です。",
+          "organizer": "Dubs Classic Game Studio（規約上の表記は Dubs Classic）"
+        },
+        "en": {
+          "title": "Dubs Paper Football Open",
+          "description": "Residents of Japan can apply. For applicants outside the US, including Japan, participation and prize delivery are subject to individual review and neither is guaranteed. This free browser tournament tests your paper football skills.",
+          "task": "Enter your gamertag, email address and country of residence. Confirm your age and residence, accept the rules and agree to tournament communications. Apply once per person. A waitlist opens after 16 requests. Once 16 eligible players register, the organizer will set a date and email entrants to confirm attendance. The tournament uses single elimination with a third-place playoff.",
+          "eligibility": "Residents of Japan, the US, Canada (excluding Quebec), the Netherlands, Finland and Germany may apply if they are at least 18 and have reached the age of majority where they live. For each international applicant the organizer checks eligibility and whether a locally redeemable prize can be delivered.",
+          "expenses": "No entry fee, purchase or wager is required.",
+          "reward_terms": "Match results determine the winners. There is no random draw. First place earns US$30, second US$15 and third US$5 in prize value, for a total of US$50.",
+          "payment": "After results are confirmed, winners receive digital gift cards or locally redeemable prepaid digital equivalents. The organizer confirms delivery by email. Winners pay no fee to receive a prize.",
+          "organizer": "Dubs Classic Game Studio (listed as Dubs Classic in the rules)"
+        }
+      }
     }
   ],
   "guides": [

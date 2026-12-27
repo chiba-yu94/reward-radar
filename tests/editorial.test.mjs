@@ -306,3 +306,19 @@ publish(rows, sources, {}, folder / 'published.json', folder / 'operations.sqlit
     rmSync(folder,{recursive:true,force:true});
   }
 });
+
+test('capacity-limited tournaments retain review and freshness checks without a calendar cutoff', () => {
+  const row = {...fixtureBounty, deadline:null, deadline_timezone:null, registration_capacity:16,
+    conditions:{...fixtureBounty.conditions, ai:null}};
+  const now = Date.parse(row.last_checked_at);
+  const select = (entry, at = now) => publicEditorial({quests:[entry],guides:[]},at).quests;
+  assert.equal(select(row).length,1);
+  assert.equal(select(row,now + 30 * 86_400_000).length,0);
+  for (const registration_capacity of [undefined,0,-1,1.5,'16']) {
+    assert.throws(() => select({...row,registration_capacity}),/open period/);
+  }
+  assert.throws(() => select({...fixtureBounty,registration_capacity:16}),/open period/);
+  assert.throws(() => select({...row,review:{...row.review,accepting:false}}),/open period/);
+  assert.throws(() => select({...row,review:{...row.review,safe_non_security:false}}),/skill bounty/);
+  assert.throws(() => select({...row,type:'design'}),/open period/);
+});

@@ -279,6 +279,9 @@ const freshnessNotice = (row, lang) => `<p class="notice" data-stale="${e(row.st
 const elapsed = (row, lang) => `<span data-age data-last-checked="${e(row.last_checked_at)}">${freshness(row,now).days === null ? '' : dateCopy[lang].age(freshness(row,now).days)}</span>`;
 const hasDeadline = row => Boolean(row.deadline || row.deadline_at || row.deadline_date || row.deadline_local_datetime);
 const deadlineText = (row,lang,fallback = '') => {
+  if (row.registration_capacity) return lang === 'ja'
+    ? '定員' + row.registration_capacity + '人まで'
+    : 'Until all ' + row.registration_capacity + ' places fill';
   const d = publicDeadline(row);
   const value = d.deadline_at || d.deadline_local_datetime || d.deadline_date;
   if (!value) return row.availability === 'ongoing' ? copy[lang].ongoing : fallback;
@@ -886,7 +889,7 @@ async function editorialPages(lang) {
       .sort((a,b) => Number(b.type === entry.type) - Number(a.type === entry.type)).slice(0,3);
     await page(lang,key,content.title,content.description,`<article class="article">
 ${breadcrumbs(lang,'opportunities',content.title)}<h1>${e(content.title)}</h1><p class="lead">${e(content.description)}</p>
-<p class="notice"${entry.closed ? '' : ` data-quest-ended-notice="${expiryValue(entry)}"`}${closed ? '' : ' hidden'}>${e(q.ended)}</p>
+<p class="notice"${entry.closed || entry.registration_capacity ? '' : ` data-quest-ended-notice="${expiryValue(entry)}"`}${closed ? '' : ' hidden'}>${e(q.ended)}</p>
 ${fields([
       [t.method,e(q.types[entry.type])], [q.task,e(content.task)],
       [t.eligibility,`${residencyNotice ? residencyNotice + '<br>' : ''}${e(content.eligibility)}${translated}`],
