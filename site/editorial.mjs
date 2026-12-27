@@ -61,7 +61,14 @@ export function publicEditorial(input, now, wasPublished = () => false) {
       Number.isFinite(quest.reward.amount) && quest.reward.amount > 0 && /^[A-Z]{3}$/.test(quest.reward.currency) &&
       (quest.reward.maximum === undefined || typeof quest.reward.maximum === 'boolean'),
     quest.id + ': task or reward');
-    requireEditorial(Number.isFinite(end) && (quest.deadline_date_only === undefined || typeof quest.deadline_date_only === 'boolean') &&
+    const capacity = quest.registration_capacity !== undefined;
+    const validWindow = capacity
+      ? quest.type === 'skill-bounty' && quest.reward.kind === 'prize' &&
+        Number.isSafeInteger(quest.registration_capacity) && quest.registration_capacity > 0 &&
+        quest.deadline === null && !quest.deadline_at && !quest.deadline_date && !quest.deadline_local_datetime &&
+        !quest.deadline_timezone && !quest.deadline_date_only && end === Infinity
+      : Number.isFinite(end);
+    requireEditorial(validWindow && (quest.deadline_date_only === undefined || typeof quest.deadline_date_only === 'boolean') &&
       Number.isFinite(timestamp(quest.last_checked_at)) &&
       (quest.closed || quest.review?.accepting === true) && (residence === true || residence === 'not-stated') &&
       quest.review?.no_upfront_cost === true && quest.review?.payment_verified === true &&
@@ -71,14 +78,14 @@ export function publicEditorial(input, now, wasPublished = () => false) {
       const terms = quest.conditions;
       const reviewedAt = timestamp(quest.last_checked_at);
       requireEditorial(residence === true && typeof terms?.sns === 'boolean' &&
-        ['allowed','required','prohibited'].includes(terms.ai) &&
+        (['allowed','required','prohibited'].includes(terms.ai) || (capacity && terms.ai === null)) &&
         terms.free === true && text(terms.entry_method) &&
         Array.isArray(terms.eligible_countries) && terms.eligible_countries.includes('JP') &&
         terms.eligible_countries.every(code => /^[A-Z]{2}$/.test(code)) &&
         text(terms.payment_method) && Array.isArray(terms.requirements) && terms.requirements.length > 0 &&
         terms.requirements.every(text) && quest.review?.no_upfront_cost === true &&
         quest.review?.safe_non_security === true &&
-        Boolean(quest.deadline_timezone) &&
+        (capacity || Boolean(quest.deadline_timezone)) &&
         Number.isFinite(reviewedAt) && reviewedAt < end,
       quest.id + ': skill bounty conditions or editorial review');
     }

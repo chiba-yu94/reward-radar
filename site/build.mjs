@@ -279,6 +279,9 @@ const freshnessNotice = (row, lang) => `<p class="notice" data-stale="${e(row.st
 const elapsed = (row, lang) => `<span data-age data-last-checked="${e(row.last_checked_at)}">${freshness(row,now).days === null ? '' : dateCopy[lang].age(freshness(row,now).days)}</span>`;
 const hasDeadline = row => Boolean(row.deadline || row.deadline_at || row.deadline_date || row.deadline_local_datetime);
 const deadlineText = (row,lang,fallback = '') => {
+  if (row.registration_capacity) return lang === 'ja'
+    ? '定員' + row.registration_capacity + '人まで'
+    : 'Until all ' + row.registration_capacity + ' places fill';
   const d = publicDeadline(row);
   const value = d.deadline_at || d.deadline_local_datetime || d.deadline_date;
   if (!value) return row.availability === 'ongoing' ? copy[lang].ongoing : fallback;
@@ -801,7 +804,10 @@ function editorialRecord(entry, lang) {
 
 function editorialReward(entry, lang) {
   const q = copy[lang].quest;
-  return e(`${q.rewardTypes[entry.reward.kind]} · ${entry.reward.maximum ? q.upTo + ' ' : ''}${format(entry.reward.amount,entry.reward.currency,lang)}`);
+  const label = entry.reward.form === 'gift-card'
+    ? (lang === 'ja' ? '入賞者のみギフトカード等' : 'Gift cards or equivalents for winners')
+    : q.rewardTypes[entry.reward.kind];
+  return e(`${label} · ${entry.reward.maximum ? q.upTo + ' ' : ''}${format(entry.reward.amount,entry.reward.currency,lang)}`);
 }
 
 function editorialCard(entry, lang, ended) {
@@ -886,7 +892,7 @@ async function editorialPages(lang) {
       .sort((a,b) => Number(b.type === entry.type) - Number(a.type === entry.type)).slice(0,3);
     await page(lang,key,content.title,content.description,`<article class="article">
 ${breadcrumbs(lang,'opportunities',content.title)}<h1>${e(content.title)}</h1><p class="lead">${e(content.description)}</p>
-<p class="notice"${entry.closed ? '' : ` data-quest-ended-notice="${expiryValue(entry)}"`}${closed ? '' : ' hidden'}>${e(q.ended)}</p>
+<p class="notice"${entry.closed || entry.registration_capacity ? '' : ` data-quest-ended-notice="${expiryValue(entry)}"`}${closed ? '' : ' hidden'}>${e(q.ended)}</p>
 ${fields([
       [t.method,e(q.types[entry.type])], [q.task,e(content.task)],
       [t.eligibility,`${residencyNotice ? residencyNotice + '<br>' : ''}${e(content.eligibility)}${translated}`],
