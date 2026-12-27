@@ -264,6 +264,7 @@
       "reward": {
         "kind": "prize",
         "amount": 30,
+        "form": "gift-card",
         "currency": "USD",
         "maximum": true
       },

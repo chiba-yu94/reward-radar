@@ -804,7 +804,10 @@ function editorialRecord(entry, lang) {
 
 function editorialReward(entry, lang) {
   const q = copy[lang].quest;
-  return e(`${q.rewardTypes[entry.reward.kind]} · ${entry.reward.maximum ? q.upTo + ' ' : ''}${format(entry.reward.amount,entry.reward.currency,lang)}`);
+  const label = entry.reward.form === 'gift-card'
+    ? (lang === 'ja' ? '入賞者のみギフトカード等' : 'Gift cards or equivalents for winners')
+    : q.rewardTypes[entry.reward.kind];
+  return e(`${label} · ${entry.reward.maximum ? q.upTo + ' ' : ''}${format(entry.reward.amount,entry.reward.currency,lang)}`);
 }
 
 function editorialCard(entry, lang, ended) {
