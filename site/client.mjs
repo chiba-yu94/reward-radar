@@ -104,6 +104,7 @@ if (form) {
     const parent = document.querySelector('.cards');
     const active = form.querySelector('.active-filters');
     const japanDirectory = form.hasAttribute('data-japan-filter');
+    const emailHint = document.querySelector('[data-email-hint]');
     const unfilteredGuide = document.querySelector('[data-unfiltered-guide]');
     const genreLinks = document.querySelectorAll('[data-genre-field]');
     const reset = form.querySelector('[type=reset]');
@@ -173,6 +174,7 @@ if (form) {
         return item;
       }));
       active.hidden = !selected.length;
+      if (emailHint) emailHint.hidden = !query.emailOnly;
       if (unfilteredGuide) unfilteredGuide.hidden = selected.length !== 0;
       for (const link of genreLinks) {
         if (query[link.dataset.genreField] === link.dataset.genreValue) link.setAttribute('aria-current','true');

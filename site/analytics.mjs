@@ -86,13 +86,16 @@ function start() {
     if (!link || link.closest('[hidden]')) return;
     const name = link.dataset.analyticsClick;
     const placement = link.closest('[data-analytics-affiliate]')?.dataset.analyticsAffiliate;
+    const card = link.closest('[data-analytics-entry]');
+    const organizer = (card || page)?.dataset.analyticsOrganizer;
+    const group = name === 'application_click' && /^org_[a-f0-9]{20}$/.test(organizer)
+      ? {organizer_id:organizer} : {};
     if (name === 'affiliate_click' && placement) {
       gtag('event', name, {...common, page_group:'affiliate-placement', opportunity_id:placement, send_to:id});
-    } else if ((name === 'application_click' || name === 'affiliate_click') && link.closest('[data-analytics-entry]')) {
-      const card = link.closest('[data-analytics-entry]');
-      gtag('event', name, {...common, page_group:card.dataset.analyticsCategory, opportunity_id:card.dataset.analyticsEntry, send_to:id});
+    } else if ((name === 'application_click' || name === 'affiliate_click') && card) {
+      gtag('event', name, {...common, ...group, page_group:card.dataset.analyticsCategory, opportunity_id:card.dataset.analyticsEntry, send_to:id});
     } else if (page && (name === 'application_click' || name === 'affiliate_click')) {
-      gtag('event', name, {...common, send_to:id});
+      gtag('event', name, {...common, ...group, send_to:id});
     }
   }
   document.addEventListener('click', outbound);
