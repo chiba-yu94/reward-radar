@@ -29,6 +29,7 @@ When changing tag startup, verify the first real collect request for a visit fro
 | Traffic group | `traffic_group` |
 | Page group | `page_group` |
 | Opportunity ID | `opportunity_id` |
+| Verified organizer ID | `organizer_id` |
 
 4. Once data has arrived, allow 24–48 hours for reporting. In **Explore → Free form**, import the custom dimensions and **Event name**. Add **Event count**, put the dimensions in Rows, and filter by the relevant event name. Use **Total users** for language comparisons. The definitions are created in GA4 by the property operator. [Google Analytics instructions](https://support.google.com/analytics/answer/14239696)
 
@@ -40,10 +41,18 @@ When changing tag startup, verify the first real collect request for a visit fro
 | Traffic sources | `page_view` | `traffic_group` (search, social, other referral, internal, direct/unknown) |
 | Japanese and English traffic | `page_view` | `site_language` (`ja` or `en`), the page language |
 | Popular giveaways | `page_view` | `page_group=sweepstakes`, grouped by `opportunity_id` |
-| Official application links | `application_click` | `opportunity_id`, `site_language` |
+| Official application links | `application_click` | `opportunity_id`, `organizer_id`, `site_language` |
 | Approved affiliate links | `affiliate_click` | `opportunity_id`, `site_language` |
 
 Traffic groups are based on the browser's available referrer information. The existing `page_referrer` value points to the site's own origin and `ignore_referrer` stays enabled because Google uses that field to calculate traffic sources. Visits with UTM values count as visits under the clean page path. Use Search Console for Google organic clicks and impressions, and `traffic_group` for broad referral categories among consenting visitors. A visitor who uses both site languages may be counted in both language groups. Official application links open a new tab so the listing stays loaded while GA4 dispatches the click. Clicks are directional measurements and may be lost to browser restrictions. Partner dashboards supply verified conversions. [Google tag configuration](https://developers.google.com/analytics/devguides/collection/ga4/reference/config#page_referrer)
+
+### Reviewing the December 2026 release
+
+Use the event count for `application_click`. The existing listing ID groups both languages. Only these clicks can carry `organizer_id`, and only when the catalog marks the organizer as verified. The build uses `org_` plus the first 20 hexadecimal characters of SHA-256 over the public provider label (NFKC, trimmed, lowercase, whitespace collapsed). The card and detail use the same key. Grouping follows names, so spelling changes can split a group and identical names can merge groups. Review the listing IDs alongside it. Leave missing values unattributed and include them in total clicks. The parameter identifies no visitor. Existing untagged links, including editorial competition links, stay outside the count.
+
+Compare the first 30 full days after release (2026-12-30 through 2027-01-28 inclusive) with the saved pre-release windows for Search Console (2026-11-30 through 2026-12-27) and GA4 (2026-12-01 through 2026-12-28). Use each source's reporting dates and wait for complete data. Retain the original totals and compare daily rates to account for the 28-day baselines. In Search Console use web search clicks across the site and inspect the Japanese directory separately. In GA4 use event count across both languages and annotate when each dimension was registered. Keep the internal targets and private exports outside this public repository.
+
+Consent choices, browser blocking, available listings and seasonality affect the comparison. Do not divide GA4 events by Search Console clicks to estimate conversion or infer completed entries, revenue or ad eligibility. Historical events may lack the new grouping. Test with local intercepted requests only.
 
 ## Affiliate approval and private ledger
 

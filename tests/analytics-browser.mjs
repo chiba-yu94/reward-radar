@@ -7,6 +7,7 @@ const fixtureNow = new Date('2026-11-08T12:00:00Z');
 const tag = 'https://www.googletagmanager.com/gtag/js';
 const google = /https:\/\/[^/]*(?:googletagmanager|google-analytics|analytics\.google|doubleclick|googlesyndication)\./;
 const browser = await chromium.launch({channel:'chrome', executablePath:process.env.CHROME_BIN || undefined});
+let organizerId;
 try {
   for (const lang of ['ja', 'en']) {
     const pageUrl = origin + '/' + lang + '/opportunities/prolific/';
@@ -154,6 +155,27 @@ try {
     const cardEvent = (await queued()).find(args => args[0] === 'event' && args[1] === 'application_click');
     assert.equal(cardEvent[2].opportunity_id,'prolific');
     assert.doesNotMatch(JSON.stringify(cardEvent),/prolific\.com|private@example|Prolific/);
+
+    assert.equal(cardEvent[2].organizer_id,undefined);
+    const listing = 'ja-wakayama-rice-2026-11';
+    await page.goto(directory + listing + '/?q=private@example.invalid');
+    await page.waitForFunction(() => window.analyticsTestTagLoaded === true);
+    await page.locator('[data-analytics-opportunity] .entry-action [data-analytics-click="application_click"]').click();
+    const measured = (await queued()).filter(args => args[1] === 'application_click');
+    assert.equal(measured.length,1);
+    const params = measured[0][2];
+    assert.equal(params.opportunity_id,listing);
+    assert.match(params.organizer_id,/^org_[a-f0-9]{20}$/);
+    organizerId ??= params.organizer_id;
+    assert.equal(params.organizer_id,organizerId);
+    assert.doesNotMatch(JSON.stringify(measured),/ja-town|Wakayama Marketplace|private@example/);
+    assert.equal((await queued()).find(args => args[1] === 'page_view')[2].organizer_id,undefined);
+    if (lang === 'en') {
+      await page.goto(directory);
+      await page.locator('#filters[aria-busy=false]').waitFor();
+      await page.locator(`[data-record="${listing}"] [data-analytics-click="application_click"]`).click();
+      assert.equal((await queued()).find(args => args[1] === 'application_click')[2].organizer_id,organizerId);
+    }
 
     const guide = origin + '/' + lang + '/sweepstakes/';
     await page.goto(guide + '?utm_source=review#no-sns-giveaways');

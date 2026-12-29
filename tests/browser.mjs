@@ -58,6 +58,14 @@ import assert from 'node:assert/strict';
       await page.waitForFunction(() => !new URL(location.href).searchParams.has('country'));
       assert.equal(await country.inputValue(),'');
       assert.equal(new URL(page.url()).searchParams.has('country'),false);
+      const email = page.locator('.quick-filters [name=emailOnly]');
+      await email.check();
+      assert.equal(new URL(page.url()).searchParams.get('emailOnly'),'yes');
+      assert.ok(await page.locator('[data-email-hint]').isVisible());
+      assert.equal(await page.locator('[data-record]:visible, [data-editorial]:visible').count(),0);
+      assert.ok(await page.locator('[data-empty]').isVisible());
+      await email.uncheck();
+      assert.ok(await page.locator('[data-email-hint]').isHidden());
       const options = page.locator('.filter-options summary');
       if (await options.count()) {
         await options.focus();

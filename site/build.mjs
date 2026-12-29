@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {readFile, mkdir, writeFile, copyFile, rm, cp, readdir, mkdtemp} from 'node:fs/promises';
 import {resolve, relative} from 'node:path';
 import {copy, email, languages, verifyLocales} from './locales.mjs';
@@ -122,6 +123,16 @@ export const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
 }[char]));
 const e = escape;
+
+// Derive a shared key from reviewed public organizations only, never from a destination or visitor.
+function analyticsAttributes(row, scope) {
+  if (!analytics) return '';
+  const attributes = ` data-analytics-${scope}="${e(row.id)}" data-analytics-category="${e(row.category)}"`;
+  if (row.organizer_verified !== true || !row.provider?.trim()) return attributes;
+  const organization = row.provider.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+  const key = createHash('sha256').update(organization).digest('hex').slice(0,20);
+  return attributes + ` data-analytics-organizer="org_${key}"`;
+}
 const url = (lang, page = '') => '/' + lang + '/' + (page ? page + '/' : '');
 for (const lang of languages) {
   redirectPage(url(lang,'quests'),url(lang,'opportunities'));
@@ -332,7 +343,7 @@ function sponsoredServiceCard(row, lang) {
   const disclosure = freecash ? t.freecashCardDisclosure : t.affiliateDisclosure;
   const visit = freecash ? t.sponsoredVisit : t.visitOfficial;
   const banner = row.affiliate_banner;
-  return `<article class="card sponsored-card task-card" data-record="${e(row.id)}" data-expiring="${e(expiryValue(row))}" data-affiliate-expires="${e(row.affiliate_expires_at)}"${analytics ? ` data-analytics-entry="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
+  return `<article class="card sponsored-card task-card" data-record="${e(row.id)}" data-expiring="${e(expiryValue(row))}" data-affiliate-expires="${e(row.affiliate_expires_at)}"${analyticsAttributes(row,'entry')}>
 <div class="labels"><span>${e(taskService(row) ? t.taskRewards : t.categories[row.category])}</span><span class="sponsored-label">${t.sponsoredLabel}</span></div>
 <h3>${e(title)}</h3><p class="card-summary">${e(summary)}</p>
 <p class="small card-conditions">${conditions}</p>
@@ -378,7 +389,7 @@ function japanCard(row, initiallyHidden) {
   const info = row.giveaway_ja;
   const exceptions = japanExceptions(row);
   const link = detail('ja', row);
-  return `<article class="card giveaway-card" data-record="${e(row.id)}" ${listingExpiry(row)}${initiallyHidden ? ' hidden' : ''}${analytics ? ` data-analytics-entry="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
+  return `<article class="card giveaway-card" data-record="${e(row.id)}" ${listingExpiry(row)}${initiallyHidden ? ' hidden' : ''}${analyticsAttributes(row,'entry')}>
 <h3><a href="${link}">${e(row.title_ja)}</a></h3><p class="card-summary">${e(info?.prize || row.description_ja)}</p>
 ${organizerWarning(row,'ja')}
 ${fields([['当選人数', info?.winners && e(info.winners)], ['締切', japanDeadline(row)]])}
@@ -405,7 +416,7 @@ function card(row, lang, guideSource = '', initiallyHidden = false) {
   const registration = guideSource ? t.registration : lang === 'ja' ? '登録' : 'Account';
   const entryFact = isDraw ? [registration,e(t.registrations[row.entry.registration])]
     : [t.expense,sponsored ? e(t.freecashCost) : knownLabel(t.expenses,row.required_expense.kind)];
-  return `<article class="card${sponsored ? ' sponsored-card' : ''}"${directoryRecord}${initiallyHidden ? ' hidden' : ''}${affiliate ? ` data-affiliate-expires="${e(row.affiliate_expires_at)}"` : ''}${analytics ? ` data-analytics-entry="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
+  return `<article class="card${sponsored ? ' sponsored-card' : ''}"${directoryRecord}${initiallyHidden ? ' hidden' : ''}${affiliate ? ` data-affiliate-expires="${e(row.affiliate_expires_at)}"` : ''}${analyticsAttributes(row,'entry')}>
 <div class="labels"><span>${e(group)}</span>${affiliate ? `<span class="sponsored-label">${t.sponsoredLabel}</span>` : ''}</div>
 <${heading}><a href="${detail(lang,row)}">${e(title)}</a></${heading}>
 <p class="provider">${e(row.provider)}</p><p class="card-summary">${e(summary)}</p>
@@ -455,7 +466,7 @@ function filters(lang, available, sweepstakes, merged, count) {
 <div class="search-row${sweepstakes ? ' search-row--no-residence' : ''}">${keyword}${country}
 
 ${options('sort',t.sort,{'':t.recommended,deadline:t.deadlineSort,newest:t.newest},false)}</div>
-<div class="quick-filters">${[['noSns',t.application.noSns],['freeEntry',t.freeEntry],['closingSoon',t.closingSoon],['easyApply',t.application.easyApply]].map(([key,label]) => `<label class="filter-chip"><input type="checkbox" name="${key}" value="yes"><span>${label}</span></label>`).join('')}</div>
+<div class="quick-filters">${[...(merged || sweepstakes ? [['emailOnly',t.emailOnly]] : []),['noSns',t.application.noSns],['freeEntry',t.freeEntry],['closingSoon',t.closingSoon],['easyApply',t.application.easyApply]].map(([key,label]) => `<label class="filter-chip"><input type="checkbox" name="${key}" value="yes"><span>${label}</span></label>`).join('')}</div>
 <div class="filter-toolbar"><p class="result-status" role="status" aria-live="polite" aria-atomic="true"><span id="result-count">${count}</span>${t.count}</p><button type="reset" disabled>${t.reset}</button></div>
 <details class="filter-options"><summary>${t.advanced}</summary><div class="advanced-scroll"><div class="filter-grid">
 ${options('category',t.category,categories)}${options('prize_category',t.prizeCategory,t.prizes)}
@@ -464,7 +475,7 @@ ${options('reward_type',t.reward,t.rewards)}${options('expense',t.expense,t.expe
 ${options('participation_method',t.method,t.methods)}${options('deadline',t.deadline,{any:t.hasDeadline,7:t.within7,30:t.within30})}
 </div><div class="filter-checks">
 <label class="checkbox"><input type="checkbox" name="explicitJapan" value="yes">${t.japan}</label>
-<label class="checkbox"><input type="checkbox" name="emailOnly" value="yes">${t.emailOnly}</label>
+${merged || sweepstakes ? '' : `<label class="checkbox"><input type="checkbox" name="emailOnly" value="yes">${t.emailOnly}</label>`}
 <label class="checkbox"><input type="checkbox" name="webOnly" value="yes">${t.application.webOnly}</label>
 </div>${merged ? `<div class="filter-grid">
 ${options('status',browse.status,{open:t.quest.open,ended:t.quest.ended,all:browse.any},false)}
@@ -480,6 +491,12 @@ function homeScreenHelp(t) {
   return `<details class="home-screen-help"><summary>${e(t.addToHome)}</summary><p>${e(t.addToHomeSafari)}</p></details>`;
 }
 
+function emailHint(lang) {
+  return `<p class="small" data-email-hint hidden>${lang === 'ja'
+    ? '応募時にメールアドレス以外の必須入力、会員登録、SNS操作、クイズなどがないと確認できた無料懸賞だけを表示します。当選後に住所などが必要な場合があります。条件を広げるにはメールの条件を外して「SNS不要」を選んでください。'
+    : 'Only verified free draws that require just an email address to enter are shown. Winners may need to provide a delivery address. For more options, clear the email-only filter and select “No social account needed”.'}</p>`;
+}
+
 // The static list is the initial and fallback view. Search enhances these same records.
 function japanDirectory(available) {
   return `<form class="filter japan-filter" id="filters" role="search" aria-label="懸賞を絞り込む" aria-busy="true" data-japan-filter hidden><fieldset disabled>
@@ -490,6 +507,7 @@ function japanDirectory(available) {
 <p class="result-status" role="status" aria-live="polite" aria-atomic="true"><span id="result-count">${available.length}</span>件</p>
 <div class="active-filters sr-only" hidden><span>選択中の条件</span><ul></ul></div></fieldset></form>
 <p class="notice" data-filter-error hidden>検索を読み込めませんでした。下の一覧から選べます。</p>
+${emailHint('ja')}
 <p class="notice" data-empty${available.length ? ' hidden' : ''}>${available.length ? '条件に合う懸賞がありません。' : '現在、受付中の懸賞はありません。'}</p>
 <section class="cards" aria-labelledby="listing-results"><h2 class="sr-only" id="listing-results" tabindex="-1">懸賞の検索結果</h2>${available.map(row => card(row,'ja')).join('')}</section>`;
 }
@@ -517,6 +535,7 @@ function directory(lang, available, sweepstakes, merged = false) {
   const count = available.length + entries.length;
   const filtered = all.length ? filters(lang,all,sweepstakes,merged,count) : '';
   return `${filtered}${all.length ? '' : `<p class="stamp" role="status"><span id="result-count">0</span>${t.count}</p>`}
+${merged || sweepstakes ? emailHint(lang) : ''}
 <p class="notice" data-empty ${count ? 'hidden' : ''}>${t.empty} <a href="${url(lang,'rewards')}">${t.relatedRewards}</a></p>
 <section class="cards" aria-labelledby="listing-results"><h2 class="sr-only" id="listing-results" tabindex="-1">${e(t.results)}</h2>${available.map(row => card(row,lang)).join('')}${entries.map(entry => editorialCard(entry,lang,false)).join('')}</section>
 ${merged ? `<details data-archive${archive.length ? '' : ' hidden'}><summary>${e(t.quest.ended)}</summary><div class="cards" data-archive-list>${archive.map(entry => editorialCard(entry,lang,true)).join('')}</div></details>` : ''}`;
@@ -675,7 +694,7 @@ function japanDetail(row, calendar) {
   const items = lines => lines.map(line => `<li>${e(line)}</li>`).join('');
   const related = relatedListings(row).filter(candidate => isJapanGiveaway(catalogById.get(candidate.id)));
   const delivery = info?.fulfillment || row.reward_conditions.ja;
-  return `<article class="article detail giveaway-detail"${analytics ? ` data-analytics-opportunity="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
+  return `<article class="article detail giveaway-detail"${analyticsAttributes(row,'opportunity')}>
 ${breadcrumbs('ja','sweepstakes',row.title_ja)}
 <header class="detail-heading"><h1>${e(row.title_ja)}</h1><p class="provider">${row.campaign_verified === true && row.organizer_verified === false ? '掲載元' : '主催'} · ${e(row.provider)}</p></header>
 ${organizerWarning(row,'ja')}
@@ -744,7 +763,7 @@ function details(lang, row, calendar) {
     ? `<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">${e(t.drawEntrySteps)}</h2><p>${e(row.entry.steps[lang])}</p></section>` : '';
   const stepsBeforeAction = row.category === 'sweepstakes';
   const risks = sponsored ? [] : row.risk_flags.filter(flag => !['account','variable'].includes(flag));
-  return `<article class="article detail"${analytics ? ` data-analytics-opportunity="${e(row.id)}" data-analytics-category="${e(row.category)}"` : ''}>
+  return `<article class="article detail"${analyticsAttributes(row,'opportunity')}>
 ${breadcrumbs(lang,section,title)}
 <header class="detail-heading"><div class="labels"><span>${e(sponsored ? t.taskRewards : t.categories[row.category])}</span>${affiliate ? `<span class="sponsored-label">${t.sponsoredLabel}</span>` : ''}</div>
 <h1>${e(title)}</h1><p class="provider">${e(row.provider)}</p><p class="lead">${e(row['description_' + lang])}</p></header>
