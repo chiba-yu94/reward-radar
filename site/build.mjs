@@ -396,7 +396,7 @@ function trackerControl(row) {
     unverified:row.organizer_verified === false,
     deadline:deadline.deadline_at ? localDay(Date.parse(deadline.deadline_at),'Asia/Tokyo') : deadlineDay(row) || '',
   };
-  return `<div class="actions"><button type="button" data-tracker-add="${e(JSON.stringify(data))}" hidden>締切管理に追加</button>
+  return `<div class="actions" data-expiring="${e(expiryValue(row))}"><button type="button" data-tracker-add="${e(JSON.stringify(data))}" hidden>締切管理に追加</button>
 <a href="/ja/${trackerPath}/">管理ツールを開く</a><span role="status"></span></div>`;
 }
 
@@ -722,7 +722,8 @@ ${freshnessNotice(row,'ja')}<p class="notice" data-ended data-closed-at="${e(exp
 ${audience ? `<p class="domestic-audience"><strong>${e(domesticAudienceLabel)}</strong> ${e(audience.basis)}</p>` : ''}
 ${notes.length ? `<section class="entry-cautions" aria-labelledby="entry-cautions"><h2 id="entry-cautions">応募前の注意点</h2><ul>${items(notes)}</ul></section>` : ''}
 ${rules.length ? `<section class="entry-rules"><h2>応募条件</h2><ul>${items(rules)}</ul></section>` : ''}
-<div class="entry-action" data-expiring="${e(expiryValue(row))}"><div class="actions">${external(row.official_url,campaignLinkLabel(row,'ja','公式の応募先を開く'),'application_click',row.title_ja)}</div>${trackerControl(row)}</div>
+<div class="entry-action" data-expiring="${e(expiryValue(row))}"><div class="actions">${external(row.official_url,campaignLinkLabel(row,'ja','公式の応募先を開く'),'application_click',row.title_ja)}</div></div>
+${trackerControl(row)}
 ${steps.length ? `<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">応募方法</h2><ol>${items(steps)}</ol></section>` : ''}
 <section class="catalog-conditions" aria-labelledby="entry-facts-heading"><h2 id="entry-facts-heading">応募に必要な情報・手続き</h2>
 ${fields([
