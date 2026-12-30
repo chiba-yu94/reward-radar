@@ -1,11 +1,12 @@
 import {createHash} from 'node:crypto';
+import {trackerPage, trackerPath} from './tracker-page.mjs';
 import {readFile, mkdir, writeFile, copyFile, rm, cp, readdir, mkdtemp} from 'node:fs/promises';
 import {resolve, relative} from 'node:path';
 import {copy, email, languages, verifyLocales} from './locales.mjs';
 import {byClosingDay, date, expiration, expired, money, ordered, stale, freshness, verifiedJapanGiveaway, confirmedEmailOnly, emailOnlyEvidence} from './domain.mjs';
 
 import {dateCopy} from './status.mjs';
-import {publicDeadline, deadlineLabel, deadlineDay, japanDeadlineLabel, japanDaysLeft} from './deadlines.mjs';
+import {localDay, publicDeadline, deadlineLabel, deadlineDay, japanDeadlineLabel, japanDaysLeft} from './deadlines.mjs';
 import {campaignNotice, campaignLinkLabel, domesticAudienceLabel, hasJapanAudience, inferredJapanAudience, isJapanGiveaway, japanExceptions} from './conditions.mjs';
 import {validatePublic} from './quality.mjs';
 import {catalogRecord, catalogVersion} from './catalog.mjs';
@@ -89,7 +90,7 @@ const iconVersion = '5cf2e8207d44';
 const versionedIcon = path => path.replace(/\.([^.]+)$/, `-${iconVersion}.$1`);
 const iconAssets = ['favicon.ico', 'apple-touch-icon.png', 'assets/mark.svg'];
 
-for (const asset of ['style.css', 'client.mjs', 'review.mjs', 'review-motion.mjs', 'review-state.mjs', 'conditions.mjs', 'gestures.mjs', 'domain.mjs', 'deadlines.mjs', 'status.mjs', 'mark.svg', 'social.png', 'chevron.svg']) {
+for (const asset of ['style.css', 'tracker.css', 'tracker-data.mjs', 'tracker.mjs', 'client.mjs', 'review.mjs', 'review-motion.mjs', 'review-state.mjs', 'conditions.mjs', 'gestures.mjs', 'domain.mjs', 'deadlines.mjs', 'status.mjs', 'mark.svg', 'social.png', 'chevron.svg']) {
   await copyFile('site/' + asset, dist + '/assets/' + asset);
 }
 for (const asset of ['favicon.ico', 'apple-touch-icon.png']) {
@@ -229,7 +230,7 @@ function layout(lang, page, title, description, content, indexable, mastheadCont
   const t = copy[lang];
   const other = lang === 'ja' ? 'en' : 'ja';
   const current = url(lang, page);
-  const consent = analytics ? consentControls(t,lang) : null;
+  const consent = analytics && page !== trackerPath ? consentControls(t,lang) : null;
   const contact = t.quest.organizerContact;
   const organizerContact = page === 'opportunities'
     ? `<p class="muted"><a href="mailto:${email}?subject=${encodeURIComponent(contact.subject)}&amp;body=${encodeURIComponent(contact.fields.map(field => field + ': ').join('\r\n'))}">${e(contact.link)}</a><br>${e(contact.note)}</p>`
@@ -261,6 +262,8 @@ ${page === 'sweepstakes' || page === 'opportunities' ? '<link rel="alternate" ty
 <meta property="og:image" content="${origin.origin}/assets/social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 ${iconLinks}<link rel="stylesheet" href="/assets/style.css">
 <script type="module" src="/assets/client.mjs"></script>
+${page === trackerPath ? '<link rel="stylesheet" href="/assets/tracker.css">' : ''}
+${page === trackerPath || content.includes('data-tracker-add=') ? '<script type="module" src="/assets/tracker.mjs"></script>' : ''}
 ${showReview ? '<script type="module" src="/assets/review.mjs"></script>' : ''}
 ${consent ? '<script type="module" src="/assets/analytics.mjs"></script>' : ''}</head>
 <body><a class="skip" href="#main">${t.skip}</a><header class="masthead"><div class="wrap header-inner${mastheadControl ? ' header-inner--residence' : ''}">
@@ -383,6 +386,18 @@ function japanDeadline(row, detailPage = false) {
 function organizerWarning(row, lang) {
   const text = campaignNotice(row, lang);
   return text ? `<p class="notice" data-organizer-unverified>${e(text)}</p>` : '';
+}
+
+function trackerControl(row) {
+  const deadline = publicDeadline(row);
+  const data = {
+    title:row.title_ja, source:row.round_id || row.id, url:row.official_url,
+    prize:row.giveaway_ja?.prize || '', organizer:row.organizer_verified ? row.provider : '',
+    unverified:row.organizer_verified === false,
+    deadline:deadline.deadline_at ? localDay(Date.parse(deadline.deadline_at),'Asia/Tokyo') : deadlineDay(row) || '',
+  };
+  return `<div class="actions"><button type="button" data-tracker-add="${e(JSON.stringify(data))}" hidden>締切管理に追加</button>
+<a href="/ja/${trackerPath}/">管理ツールを開く</a><span role="status"></span></div>`;
 }
 
 function japanCard(row, initiallyHidden) {
@@ -707,7 +722,7 @@ ${freshnessNotice(row,'ja')}<p class="notice" data-ended data-closed-at="${e(exp
 ${audience ? `<p class="domestic-audience"><strong>${e(domesticAudienceLabel)}</strong> ${e(audience.basis)}</p>` : ''}
 ${notes.length ? `<section class="entry-cautions" aria-labelledby="entry-cautions"><h2 id="entry-cautions">応募前の注意点</h2><ul>${items(notes)}</ul></section>` : ''}
 ${rules.length ? `<section class="entry-rules"><h2>応募条件</h2><ul>${items(rules)}</ul></section>` : ''}
-<div class="entry-action" data-expiring="${e(expiryValue(row))}"><div class="actions">${external(row.official_url,campaignLinkLabel(row,'ja','公式の応募先を開く'),'application_click',row.title_ja)}</div></div>
+<div class="entry-action" data-expiring="${e(expiryValue(row))}"><div class="actions">${external(row.official_url,campaignLinkLabel(row,'ja','公式の応募先を開く'),'application_click',row.title_ja)}</div>${trackerControl(row)}</div>
 ${steps.length ? `<section class="detail-entry-steps" aria-labelledby="entry-steps"><h2 id="entry-steps">応募方法</h2><ol>${items(steps)}</ol></section>` : ''}
 <section class="catalog-conditions" aria-labelledby="entry-facts-heading"><h2 id="entry-facts-heading">応募に必要な情報・手続き</h2>
 ${fields([
@@ -976,6 +991,9 @@ const japanRecent = japanGiveaways.filter(row => {
   return added >= now - 30 * 86_400_000 && added <= now;
 })
   .sort((a,b) => Date.parse(addedDate(b)) - Date.parse(addedDate(a)) || a.id.localeCompare(b.id));
+await page('ja',trackerPath,'懸賞の締切・応募管理ツール｜無料・登録不要',
+  '懸賞の締切や応募状況、当選結果をブラウザで管理。毎日・毎週の未応募や締切までの日数を確認し、記録をJSONやCSVで保存できます。',
+  trackerPage(),true,'',['ja']);
 const featuredLimit = 3;
 const featuredCutoff = now + 72 * 60 * 60 * 1000;
 const featured = [
@@ -1005,7 +1023,7 @@ ${external(hapitasUrl,t.hapitas.cta,'affiliate_click')}
     const title = '無料で応募できる懸賞';
     const description = '日本から無料で応募できる懸賞を、賞品と締切から探せます。';
     const home = `<header class="japan-home-heading"><h1>${title}</h1>
-<div class="home-shortcuts"><a class="button" href="/ja/sweepstakes/">懸賞一覧をみる</a><a href="#new-giveaways">新着の懸賞へ ↓</a><a href="/ja/sweepstakes/#email-only-giveaways">メールアドレスのみで応募</a>${reviewShortcut}</div></header>
+<div class="home-shortcuts"><a class="button" href="/ja/sweepstakes/">懸賞一覧をみる</a><a href="#new-giveaways">新着の懸賞へ ↓</a><a href="/ja/${trackerPath}/">締切・応募管理ツール</a><a href="/ja/sweepstakes/#email-only-giveaways">メールアドレスのみで応募</a>${reviewShortcut}</div></header>
 ${section('closing-giveaways', t.closing, japanClosing, '/ja/sweepstakes/', '締切順にみる', '現在、締切日が分かっている懸賞はありません。')}
 ${section('new-giveaways', '新着の懸賞', japanRecent, '/ja/recent/', '新着をもっとみる', t.recentEmpty)}
 ${!japanClosing.length && !japanRecent.length && japanGiveaways.length ? section('open-giveaways', '受付中の懸賞', japanGiveaways, '/ja/sweepstakes/', '一覧をみる', '') : ''}
@@ -1045,7 +1063,7 @@ ${lang === 'ja' ? `<div class="cards japan-recent-cards" data-expiry-list${recen
       const description = '無料で応募できる日本向け懸賞を、賞品名・締切・SNS不要・メールアドレスのみの応募条件から探せます。公式の確認元と未確認条件を明記しています。';
       const guides = guidesFor(lang).length ? '<p class="section"><a href="/ja/guides/">応募ガイドを読む</a></p>' : '';
       await page(lang,key,title,description,`<header class="japan-list-heading"><h1>${title}</h1>${reviewShortcut}</header>
-<p class="small">公式の応募条件を確認できた掲載です。居住条件など未確認の項目は明記します。<a href="#email-only-giveaways">メールアドレスのみで応募できる懸賞</a></p>
+<p class="small"><a href="/ja/${trackerPath}/">締切・応募管理ツール</a>　公式の応募条件を確認できた掲載です。居住条件など未確認の項目は明記します。<a href="#email-only-giveaways">メールアドレスのみで応募できる懸賞</a></p>
 ${japanDirectory(japanGiveaways)}${japanEmailOnlyGuide(japanGiveaways)}${reviewHub('JP',true)}${guides}
 <p class="small">確認できていない条件は不要とは限りません。応募はご本人が公式ページで行ってください。</p>`);
       continue;
@@ -1063,7 +1081,8 @@ ${key === 'opportunities' && guideLocales.includes(lang) ? `<a href="${url(lang,
     const [title, description] = t.pages[key];
     const sections = t.articles[key].map(([heading, body]) => `<h2>${e(heading)}</h2><p>${e(body)}</p>`).join('');
     await page(lang,key,title,description,`<article class="article"><h1>${e(title)}</h1><p class="lead">${e(description)}</p>
-${sections}${key === 'privacy' ? `<p><a href="https://policies.google.com/technologies/partner-sites?hl=${lang}" rel="noopener noreferrer">${t.analytics.googlePolicy}</a></p>` : ''}
+${sections}${key === 'privacy' && lang === 'ja' ? `<h2>懸賞の締切・応募管理ツール</h2><p>記録はお使いのブラウザ内のローカルストレージに保存されます。入力内容を当サイトのサーバーやアクセス解析サービスに送信することはありません。ブラウザのサイトデータを消去すると記録も消えます。書き出したファイルはご自身で管理してください。</p>` : ''}
+${key === 'privacy' ? `<p><a href="https://policies.google.com/technologies/partner-sites?hl=${lang}" rel="noopener noreferrer">${t.analytics.googlePolicy}</a></p>` : ''}
 ${key === 'privacy' && analytics ? `<p><button type="button" data-analytics-settings>${t.analytics.settings}</button></p>` : ''}${['contact','privacy','disclosure'].includes(key) ? `<p>${t.legalContact} · ${address}</p>` : ''}</article>`);
   }
   if (twinkii && !rows.some(row => row.id === twinkiiId)) {

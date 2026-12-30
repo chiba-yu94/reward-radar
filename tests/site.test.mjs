@@ -144,7 +144,10 @@ test('canonical, hreflang, language switching and internal links', () => {
     if (/^(ja|en)\//.test(file)) {
       const alternate = file.startsWith('ja') ? 'en' : 'ja';
       const counterpart = '/' + alternate + path.slice(3);
-      assert.ok(html.includes(`hreflang="${alternate}" href="${origin}${counterpart}"`));
+      if (file === 'ja/sweepstakes-tracker/index.html') {
+        assert.doesNotMatch(html,/hreflang="en"/);
+        assert.match(html,/class="language"[^>]*href="\/en\/"/);
+      } else assert.ok(html.includes(`hreflang="${alternate}" href="${origin}${counterpart}"`));
       if (file.startsWith('ja/')) assert.doesNotMatch(html.match(/<header class="masthead">.*?<\/header>/s)[0],/class="language"/);
       else assert.equal((html.match(new RegExp(`class="language"[^>]*href="${counterpart}"`,"g")) || []).length,2);
     }
