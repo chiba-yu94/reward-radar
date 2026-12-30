@@ -31,6 +31,22 @@ try {
         await page.screenshot({path:`${process.env.TRACKER_SHOTS}/${width}-${name}.png`,fullPage:name !== 'editor'});
       }
     };
+    const invite = page.getByRole('complementary',{name:'運営者のX'});
+    const dismiss = invite.getByRole('button',{name:'このまま使う'});
+    assert.ok(await invite.getByRole('link',{name:'運営者のXをフォローする'}).isVisible());
+    assert.ok(await dismiss.isVisible());
+    await screenshot('invite');
+    assert.deepEqual(external,[]);
+    await page.click('#add-entry');
+    await page.keyboard.press('Escape');
+    assert.ok(await dismiss.isVisible());
+    if (width === 375) await dismiss.tap();
+    else {
+      await dismiss.focus();
+      await page.keyboard.press('Enter');
+    }
+    assert.ok(await dismiss.isHidden());
+    assert.ok(await page.locator('.tracker-storage:focus').count());
     await screenshot('empty');
     assert.equal(await page.locator('script[src*="analytics"]').count(),0);
     assert.equal(await page.locator('.tracker-follow a').getAttribute('href'),'https://x.com/intent/follow?screen_name=BehindSpecs');
@@ -38,6 +54,8 @@ try {
     await page.reload();
     assert.equal(await page.locator('script[src*="analytics"]').count(),0);
     await page.waitForLoadState('networkidle');
+    assert.ok(await dismiss.isHidden());
+    assert.ok(await invite.getByRole('link',{name:'フォローする'}).isVisible());
     const requests = [];
     page.on('request',r=>requests.push(r.url()));
     await page.click('#add-entry');
@@ -129,6 +147,27 @@ try {
     await page.getByText('管理ツールを開く').click();
     await page.waitForSelector('.tracker-row');
     assert.deepEqual(errors,[]);
+    // First view is remembered even without dismissal.
+    await page.evaluate(()=>localStorage.removeItem('reward-radar-tracker-follow-seen'));
+    await page.reload();
+    assert.ok(await dismiss.isVisible());
+    await page.reload();
+    assert.ok(await dismiss.isHidden());
+    await page.evaluate(()=>localStorage.removeItem('reward-radar-tracker-follow-seen'));
+    const beforeFailure = await raw();
+    await page.addInitScript(()=>{
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(k,v) {
+        if (k === 'reward-radar-tracker-follow-seen') throw new DOMException('blocked');
+        return write.call(this,k,v);
+      };
+    });
+    await page.reload();
+    assert.ok(await dismiss.isHidden());
+    assert.ok(await page.isEnabled('#add-entry'));
+    assert.equal(await raw(),beforeFailure);
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(external,[]);
     await context.close();
     console.log(width,'tracker flow passed');
   }

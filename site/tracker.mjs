@@ -40,7 +40,31 @@ function connectListing(button) {
 }
 document.querySelectorAll('[data-tracker-add]').forEach(connectListing);
 
+function showFollowInvite() {
+  const dismiss = $('#follow-dismiss');
+  if (!dismiss) return;
+  const seen = 'reward-radar-tracker-follow-seen';
+  try {
+    if (localStorage.getItem(seen)) return;
+    localStorage.setItem(seen,'1');
+  } catch {
+    // Keep the standard link when a one-time invitation cannot be remembered.
+    return;
+  }
+  const link = $('.tracker-follow a');
+  const label = link.textContent;
+  link.textContent = '運営者のXを' + label;
+  const parts = [$('#follow-note'),dismiss];
+  for (const part of parts) part.hidden = false;
+  dismiss.onclick = () => {
+    link.textContent = label;
+    for (const part of parts) part.hidden = true;
+    $('.tracker-storage').focus({preventScroll:true});
+  };
+}
+
 function start() {
+  showFollowInvite();
   const dialog = $('#entry-dialog'), form = dialog.querySelector('form');
   const fields = form.elements, filter = $('#tracker-filter'), order = $('#tracker-order');
   const message = $('#tracker-message'), backup = $('#backup-status'), error = $('#tracker-error');
