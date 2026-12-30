@@ -1,4 +1,4 @@
-import {today,state,stats,key,load,save,entry,encode,decode,csv,labels} from './tracker-data.mjs';
+import {today,state,stats,key,load,save,entry,hasListing,encode,decode,csv,labels} from './tracker-data.mjs';
 const $ = selector => document.querySelector(selector);
 const id = () => crypto.randomUUID();
 const failure = err => err instanceof DOMException ? '保存できません。ブラウザの保存設定と空き容量をご確認ください。' : err.message;
@@ -26,7 +26,7 @@ function connectListing(button) {
   button.onclick = () => {
     try {
       const {rows,raw} = load();
-      if (rows.some(r => r.source === data.source)) {
+      if (hasListing(rows,data)) {
         message.textContent = '追加済みです。';
       } else {
         const row = entry({...data,id:id(),frequency:'1回のみ',status:'未応募',result:'未発表'});

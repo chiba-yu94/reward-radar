@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {today,daysLeft,state,entry,stats,encode,decode,csv} from '../site/tracker-data.mjs';
+import {today,daysLeft,state,entry,trackerSource,hasListing,stats,encode,decode,csv} from '../site/tracker-data.mjs';
 
 const date = '2025-01-06'; // Monday
 const make = (values={}) => entry({id:'one',title:'試し',status:'未応募',result:'未発表',frequency:'1回のみ',...values});
@@ -53,4 +53,27 @@ test('CSV uses UTF-8 BOM and CRLF, quotes commas, newlines and quotes, and neutr
     assert.ok(output.includes("\r\n\"'"));
     assert.ok(output.endsWith('"日本語,""\n続き"\r\n'));
   }
+});
+
+test('tracker identifies a campaign within a round across clicks and JSON restores', () => {
+  const listing = (id,round_id) => make({id,source:trackerSource({id,round_id}),url:'https://example.org/'+id});
+  const first = listing('moranbong','december-2026');
+  const second = listing('yamagata','december-2026');
+  const next = {...listing('moranbong','january-2027'),id:'record-3'};
+  assert.equal(hasListing([first],second),false);
+  assert.equal(hasListing([first],next),false);
+  const saved = decode(encode([first,second,next]));
+  assert.deepEqual(saved,[first,second,next]);
+  assert.equal(hasListing(saved,{...first,url:'https://example.org/changed'}),true);
+  assert.throws(()=>decode(encode([...saved,{...first,id:'another'}])),/重複/);
+  assert.equal(trackerSource({id:'single'}),'single:single');
+  for (const source of ['a:',':b','a:b:c']) assert.throws(()=>make({source}));
+});
+
+test('legacy round-only backups require the same URL to match a new listing', () => {
+  const old = make({source:'december-2026',url:'https://example.org/a'});
+  const saved = decode(encode([old]));
+  assert.equal(hasListing(saved,{source:'a:december-2026',url:old.url}),true);
+  assert.equal(hasListing(saved,{source:'b:december-2026',url:'https://example.org/b'}),false);
+  assert.equal(hasListing(saved,{source:'a:january-2027',url:old.url}),false);
 });

@@ -40,6 +40,18 @@ export function stats(rows, date) {
 function check(valid, message = 'データ形式が正しくありません。') {
   if (!valid) throw new Error(message);
 }
+// Both catalog identifiers are slugs. A colon cannot occur in either part.
+export function trackerSource(row) {
+  return row.id + ':' + (row.round_id || row.id);
+}
+
+export function hasListing(rows, listing) {
+  const [,round] = listing.source.split(':');
+  return rows.some(row => row.source === listing.source ||
+    // Pre-release v1 backups stored only the round. Never match it alone.
+    (round && row.source === round && row.url === listing.url));
+}
+
 export function entry(input) {
   check(input && typeof input === 'object' && !Array.isArray(input));
   const row = {};
@@ -50,7 +62,7 @@ export function entry(input) {
     check(v.length <= max,`${labels[field] || '項目'}は${max}文字以内で入力してください。`);
     row[field] = v.trim();
   }
-  check(/^[\w-]{1,100}$/.test(row.id) && /^[\w-]{0,500}$/.test(row.source));
+  check(/^[\w-]{1,100}$/.test(row.id) && /^(?:[\w-]+(?::[\w-]+)?)?$/.test(row.source));
   check(row.title,'懸賞名を入力してください。');
   for (const [field, choices] of Object.entries({method:['',...methods],status:statuses,frequency:frequencies,
     result:results,received:['','未受取','受取済み']})) {

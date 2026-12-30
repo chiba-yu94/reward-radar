@@ -120,7 +120,12 @@ try {
     await page.locator('main .giveaway-card:visible h3 a').first().click();
     await page.click('[data-tracker-add]');
     await page.click('[data-tracker-add]');
-    assert.equal(JSON.parse(await raw()).entries.length,1);
+    const saved = JSON.parse(await raw()).entries;
+    assert.equal(saved.length,1);
+    const campaign = new URL(page.url()).pathname.split('/')[3];
+    const catalog = await (await context.request.get(origin + 'opportunities.json')).json();
+    const record = catalog.records.find(r => r.id === campaign);
+    assert.equal(saved[0].source, campaign + ':' + record.round_id);
     await page.getByText('管理ツールを開く').click();
     await page.waitForSelector('.tracker-row');
     assert.deepEqual(errors,[]);

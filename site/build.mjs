@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {trackerSource} from './tracker-data.mjs';
 import {trackerPage, trackerPath} from './tracker-page.mjs';
 import {readFile, mkdir, writeFile, copyFile, rm, cp, readdir, mkdtemp} from 'node:fs/promises';
 import {resolve, relative} from 'node:path';
@@ -391,7 +392,7 @@ function organizerWarning(row, lang) {
 function trackerControl(row) {
   const deadline = publicDeadline(row);
   const data = {
-    title:row.title_ja, source:row.round_id || row.id, url:row.official_url,
+    title:row.title_ja, source:trackerSource(row), url:row.official_url,
     prize:row.giveaway_ja?.prize || '', organizer:row.organizer_verified ? row.provider : '',
     unverified:row.organizer_verified === false,
     deadline:deadline.deadline_at ? localDay(Date.parse(deadline.deadline_at),'Asia/Tokyo') : deadlineDay(row) || '',
