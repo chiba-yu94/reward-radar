@@ -32,6 +32,10 @@
 .tracker-actions { flex:none; font-size:.9rem; gap:.55rem; }
 .tracker-actions a { display:inline-flex; align-items:center; min-height:44px; padding-inline:.35rem; }
 .tracker-mark { color:#106754; border-color:#8ccaba; background:#f1fbf7; }
+#follow-note { display:block; }
+.tracker-follow button { font-size:inherit; border-radius:2rem; }
+.tracker-follow:has(#follow-note:not([hidden])) { flex-wrap:wrap; gap:.5rem; padding-block:.85rem; }
+.tracker-follow div { margin-right:auto; }
 .tracker-follow { margin:0; background:#f4f8f4; padding:.45rem 1.65rem; font-size:.85rem; border-radius:0 0 1rem 1rem; }
 .tracker-follow .button { background:#202733; border:0; border-radius:2rem; flex:none; }
 .tracker summary { color:var(--ink); cursor:pointer; min-height:44px; padding:.65rem 0; font-weight:650; }

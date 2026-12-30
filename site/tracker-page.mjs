@@ -21,8 +21,12 @@ export function trackerPage() {
   return `<div class="tracker">
 <header class="tracker-head"><div><p class="tracker-date">登録不要・無料</p><h1>懸賞の締切・応募管理ツール</h1>
 <p>気になる懸賞をまとめて、今日の応募をチェック。</p></div>${calendar}</header>
-<aside class="tracker-follow"><span>運営者のX <b>@${operator}</b></span><a class="button" target="_blank" rel="noopener noreferrer" href="https://x.com/intent/follow?screen_name=${operator}">フォローする</a></aside>
-<p class="tracker-storage">記録はこのブラウザだけに保存します。Xなどのアプリ内ブラウザでは引き継げない場合があります。<a href="#backup">バックアップ</a></p>
+<aside class="tracker-follow" aria-label="運営者のX">
+<div>運営者のX <b>@${operator}</b><span id="follow-note" hidden>フォローは任意です。Xで確認してから決められます。</span></div>
+<a class="button" target="_blank" rel="noopener noreferrer" href="https://x.com/intent/follow?screen_name=${operator}">フォローする</a>
+<button type="button" id="follow-dismiss" hidden>このまま使う</button>
+</aside>
+<p class="tracker-storage" tabindex="-1">記録はこのブラウザだけに保存します。Xなどのアプリ内ブラウザでは引き継げない場合があります。<a href="#backup">バックアップ</a></p>
 <noscript>記録するには JavaScript をオンにしてください。</noscript>
 <div id="tracker-error" role="alert" hidden></div>
 <section aria-label="応募の集計" class="tracker-numbers">
