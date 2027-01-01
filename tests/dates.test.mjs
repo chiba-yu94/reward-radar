@@ -112,3 +112,67 @@ test('public deadlines preserve precision and keep local wall clocks distinct fr
   assert.equal(legacy.deadline_date,'2026-11-30');
   assert.doesNotMatch(JSON.stringify(legacy),/14:59|23:59/);
 });
+
+const domestic = {category:'sweepstakes',deadline_date:'2026-12-31',eligible_countries:['JP'],eligibility_verified:true};
+const midnight = Date.parse('2026-12-31T15:00:00Z');
+
+test('Japan-only date rollover and localized labels agree at midnight JST', async () => {
+  const {publicDeadline,deadlineLabel} = await import('../site/deadlines.mjs');
+  for (const row of [domestic, {category:'sweepstakes',deadline_date:domestic.deadline_date,
+    eligibility_conditions:{residence:{status:'verified',countries:['JP']}}}]) {
+    const d = publicDeadline(row);
+    assert.equal(d.deadline_calendar_timezone,'Asia/Tokyo');
+    assert.equal(d.deadline_at,null);
+    assert.equal(d.deadline_timezone_status,'unconfirmed');
+    assert.equal(expiration(row),midnight);
+    assert.equal(expired(row,midnight-1000),false);
+    assert.equal(expired(row,midnight),true);
+    assert.equal(japanDaysLeft(row,midnight-DAY-1),'あと1日');
+    assert.equal(japanDaysLeft(row,midnight-1),'本日締切');
+    assert.equal(japanDaysLeft(row,midnight),'');
+    for (const [lang,phrase] of [['ja',/本日締切/],['en',/closes today/]]) {
+      assert.match(deadlineLabel(row,lang,midnight-1),phrase);
+      assert.doesNotMatch(deadlineLabel(row,lang,midnight),phrase);
+    }
+  }
+});
+
+test('other scopes retain UTC-12 and explicit zones and instants take priority', () => {
+  const last = Date.parse('2027-01-01T12:00:00Z');
+  for (const countries of [null,['US'],['JP','US'],'worldwide']) {
+    const row = {...domestic,eligible_countries:countries,eligibility_verified:!!countries};
+    assert.equal(expiration(row),last);
+    assert.equal(expired(row,last-1),false);
+    assert.equal(expired(row,last),true);
+  }
+  assert.equal(expiration({...domestic,deadline_calendar_timezone:'America/New_York'}),Date.parse('2027-01-01T05:00:00Z'));
+  assert.equal(expiration({...domestic,deadline_date:null,deadline_at:'2026-12-31T08:00:00Z',deadline_timezone:'Asia/Tokyo'}),midnight-7*3600000);
+});
+
+test('reviewed domestic wall clocks retire by calendar without inventing an instant', async () => {
+  const {publicDeadline} = await import('../site/deadlines.mjs');
+  const row = {...domestic,deadline_date:null,deadline_local_datetime:'2026-12-31T17:00',
+    required_expense:{kind:'free'},language:'ja',eligible_countries:null,eligibility_verified:false,
+    verification_status:'verified',published_status:'approved',domestic_audience_ja:{organizer_country:'JP',basis:'国内向け'}};
+  assert.equal(expiration(row),midnight);
+  assert.equal(publicDeadline(row).deadline_at,null);
+  assert.equal(publicDeadline(row).deadline_timezone,null);
+  assert.equal(publicDeadline(row).deadline_local_datetime,row.deadline_local_datetime);
+  assert.equal(expiration({...row,deadline_local_datetime:null,deadline_date:domestic.deadline_date}),midnight);
+  for (const override of [{domestic_audience_ja:null},{excluded_countries:['JP']},{published_status:'pending'}]) {
+    assert.equal(expiration({...row,...override}),Date.parse('2027-01-01T12:00:00Z'));
+  }
+});
+
+test('Worker retires the domestic round at midnight even when serving a previous build', async () => {
+  const {default:worker} = await import('../site/worker.mjs');
+  const records = [{...domestic,id:'jp',round_id:'winter'},{...domestic,id:'us',eligible_countries:['US']}];
+  for (const at of [midnight-1000,midnight]) {
+    const response = await worker.fetch(new Request('http://localhost/opportunities.json'), {
+      LOCAL_QA_NOW:new Date(at).toISOString(), ASSETS:{fetch:()=>Response.json({records})},
+    });
+    const data = await response.json();
+    assert.deepEqual(data.records.map(r=>r.id),at < midnight ? ['jp','us'] : ['us']);
+    assert.deepEqual(data.ended_rounds,at < midnight ? [] : [{id:'jp',round_id:'winter'}]);
+  }
+});

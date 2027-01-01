@@ -819,3 +819,30 @@ test('render failure retains the complete previous build', () => {
     assert.equal(read('ja/index.html'),previous);
   } finally {build();}
 });
+
+test('a Japan-only draw without a calendar zone emits the same cutoff on both sites and in saved rounds', () => {
+  const dataset = JSON.parse(readFileSync('var/published.json','utf8'));
+  const record = dataset.records.find(row => row.id === 'ja-wakayama-rice-2026-11');
+  Object.assign(record,{deadline:null,deadline_timezone:null,deadline_date:'2026-12-31',deadline_calendar_timezone:null});
+  const render = time => execFileSync(process.execPath,['site/build.mjs'],{env:{...process.env,
+    SITE_ORIGIN:origin,QA_NOW:time,QA_LEGACY_AFFILIATE_FIXTURES:'1'}});
+  try {
+    writeFileSync('var/published.json',JSON.stringify(dataset));
+    render('2026-12-31T14:59:59Z');
+    const current = JSON.parse(read('opportunities.json')).records.find(row=>row.id===record.id);
+    assert.equal(current.deadline_calendar_timezone,'Asia/Tokyo');
+    for (const lang of ['ja','en']) {
+      const html = read(lang+'/opportunities/'+record.id+'/index.html');
+      assert.match(html,/data-deadline-zone="Asia\/Tokyo"/);
+      assert.match(html,/data-closed-at="2026-12-31T15:00:00.000Z"/);
+      assert.match(html,lang==='ja' ? /本日締切/ : /closes today/);
+    }
+    render('2026-12-31T15:00:00Z');
+    const after = JSON.parse(read('opportunities.json'));
+    assert.ok(!after.records.some(row=>row.id===record.id));
+    assert.ok(after.ended_rounds.some(row=>row.id===record.id && row.round_id===current.round_id));
+    assert.ok(!read('ja/index.html').includes(record.id));
+  } finally {
+    build();
+  }
+});

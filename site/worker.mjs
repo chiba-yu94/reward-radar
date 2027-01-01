@@ -1,4 +1,4 @@
-import {deadlineLabel, deadlineExpiry} from './deadlines.mjs';
+import {deadlineLabel, deadlineExpiry, japanDaysLeft} from './deadlines.mjs';
 
 const canonical = 'https://freebietrail.com';
 const aliases = new Set(['www.freebietrail.com', 'reward-radar.rewardradar42.workers.dev']);
@@ -53,6 +53,16 @@ function liveAsset(response, path, lang, now) {
       const end = el.getAttribute('data-expiring') || el.getAttribute('data-deadline') || el.getAttribute('data-open-until');
       if (end && Date.parse(end) <= now) el.remove();
     }})
+    .on('[data-remaining-day]',{element(el) {
+      const at = el.getAttribute('data-remaining-at');
+      const zone = el.getAttribute('data-remaining-zone');
+      const spec = at ? {deadline_at:at,deadline_timezone:zone}
+        : {deadline_date:el.getAttribute('data-remaining-day'),deadline_calendar_timezone:zone};
+      const label = japanDaysLeft(spec,now);
+      el.setInnerContent(label);
+      if (label) el.removeAttribute('hidden');
+      else el.setAttribute('hidden','');
+    }})
     .on('[data-deadline-date]',{element(el) {
       const spec = {deadline_date:el.getAttribute('data-deadline-date'),deadline_calendar_timezone:el.getAttribute('data-deadline-zone')};
       el.setInnerContent(deadlineLabel(spec,lang,now));
@@ -81,7 +91,7 @@ export default {
       url.pathname += '/';
       return Response.redirect(url.href,308);
     }
-    const lang = /^\/(ja|en)\/(?:[^.]*\/)?$/.exec(url.pathname)?.[1];
+    const lang = url.pathname === '/' ? 'ja' : /^\/(ja|en)\/(?:[^.]*\/)?$/.exec(url.pathname)?.[1];
     const isLive = request.method === 'GET' && (lang || url.pathname === '/opportunities.json');
     let input = request;
     if (isLive && (request.headers.has('if-none-match') || request.headers.has('if-modified-since'))) {

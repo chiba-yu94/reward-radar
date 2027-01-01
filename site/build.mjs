@@ -116,6 +116,8 @@ await write('_headers', analytics ? withImages
 const catalogRecords = [...rows,...editorial.quests].map(row => catalogRecord(row,rssDates,now));
 const catalogById = new Map(catalogRecords.map(row => [row.id,row]));
 const endedRounds = [
+  ...dataset.records.filter(row => row.category === 'sweepstakes' && expired(row,now))
+    .map(row => ({id:row.id, round_id:row.round_id || row.id})),
   ...(dataset.ended_rounds || []).filter(row => !retiredAffiliateIds.includes(row.id)),
   ...editorial.endedQuests.map(row => ({id:row.id, round_id:row.round_id || row.id})),
 ];
@@ -381,7 +383,8 @@ function japanDeadline(row, detailPage = false) {
   if (detailPage && !d.deadline_at) {
     precision = local ? '公式記載の時刻です。タイムゾーンは未確認です。' : '公式要項で確認できたのは日付までです。';
   }
-  return `<time datetime="${e(value)}">${e(label)}</time> <span class="days-left" data-remaining-day="${e(day)}" data-remaining-zone="${e(zone)}"${d.deadline_at ? ` data-remaining-at="${e(d.deadline_at)}"` : ''}${days ? '' : ' hidden'}>${e(days)}</span>${precision ? `<small class="deadline-precision">${e(precision)}</small>` : ''}`;
+  const calendar = d.deadline_calendar_timezone ? ` data-deadline-zone="${e(d.deadline_calendar_timezone)}"` : '';
+  return `<time datetime="${e(value)}"${calendar}>${e(label)}</time> <span class="days-left" data-remaining-day="${e(day)}" data-remaining-zone="${e(zone)}"${d.deadline_at ? ` data-remaining-at="${e(d.deadline_at)}"` : ''}${days ? '' : ' hidden'}>${e(days)}</span>${precision ? `<small class="deadline-precision">${e(precision)}</small>` : ''}`;
 }
 
 function organizerWarning(row, lang) {

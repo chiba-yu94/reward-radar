@@ -1,3 +1,5 @@
+import {inferredJapanAudience, listingConditions} from './conditions.mjs';
+
 // A wall clock without an official zone is never parsed as an instant.
 const dayFormatters = new Map();
 const dayBoundaries = new Map();
@@ -6,6 +8,21 @@ export function localDay(at,zone) {
     timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',
   }));
   return dayFormatters.get(zone).format(at);
+}
+
+function japanCalendar(row) {
+  if (row.category !== 'sweepstakes') return null;
+  const residence = row.eligibility_conditions?.residence;
+  const countries = residence ? residence.countries : row.eligible_countries;
+  if (countries != null) {
+    const verified = residence ? residence.status === 'verified' : row.eligibility_verified;
+    return verified && Array.isArray(countries) && countries.length === 1 && countries[0] === 'JP'
+      ? 'Asia/Tokyo' : null;
+  }
+  if (!row.domestic_audience_ja) return null;
+  // The build filters raw rows before the catalog adds structured residence terms.
+  const record = residence ? row : {...row, eligibility_conditions:listingConditions(row)};
+  return inferredJapanAudience(record) ? 'Asia/Tokyo' : null;
 }
 
 export function publicDeadline(row) {
@@ -19,7 +36,7 @@ export function publicDeadline(row) {
   const officialZone = row.deadline_date_only && legacy && !row.deadline_date ? null : zone;
   return {
     deadline_at:at, deadline_date:day, deadline_local_datetime:local, deadline_timezone:officialZone,
-    deadline_calendar_timezone:day ? row.deadline_calendar_timezone || zone : null,
+    deadline_calendar_timezone:day || local ? row.deadline_calendar_timezone || zone || japanCalendar(row) : null,
     deadline_time_status:at || local ? 'confirmed' : 'unconfirmed',
     deadline_timezone_status:officialZone ? 'confirmed' : 'unconfirmed',
   };
@@ -32,7 +49,7 @@ export function deadlineDay(row) {
 }
 
 // Find the first instant after the source's calendar day, including DST transitions.
-// With an unconfirmed zone we can establish only the day has passed everywhere (UTC-12).
+// Without a rollover calendar we can establish only the day has passed everywhere (UTC-12).
 export function deadlineExpiry(row) {
   const d = publicDeadline(row);
   const day = d.deadline_date || d.deadline_local_datetime?.slice(0,10);

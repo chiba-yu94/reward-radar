@@ -81,7 +81,17 @@ function checkDates() {
 }
 checkDates();
 window.addEventListener('pageshow',checkDates);
-window.setInterval(checkDates,60_000);
+// Align refreshes with minute boundaries, including midnight in Japan.
+function scheduleDateCheck() {
+  window.setTimeout(() => {
+    checkDates();
+    scheduleDateCheck();
+  },60_000 - Date.now() % 60_000);
+}
+scheduleDateCheck();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) checkDates();
+});
 if (form) {
   try {
     const response = await fetch('/opportunities.json', {credentials:'omit'});
