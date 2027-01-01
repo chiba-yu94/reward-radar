@@ -36,7 +36,10 @@ test('calendar omits unknown, expired, stale or unzoned deadlines; foreign timed
   assert.equal(make({...rice,deadline_date:null,deadline:null},'opportunities'),null);
   assert.equal(make({...rice,availability:'ended'},'opportunities'),null);
   assert.equal(make({...rice,last_checked_at:'2026-10-01T00:00:00Z'},'opportunities'),null);
-  assert.equal(make({...rice,deadline_calendar_timezone:null,deadline_timezone:null},'opportunities'),null);
+  const unzoned = {...rice,deadline_calendar_timezone:null,deadline_timezone:null};
+  assert.equal(make({...unzoned,eligible_countries:['US']},'opportunities'),null);
+  assert.equal(make(unzoned,'opportunities'),make(rice,'opportunities'));
+  assert.equal(make({...unzoned,deadline_date:null,deadline_local_datetime:'2026-11-30T17:00'},'opportunities'),null);
   const london = opportunities.find(row => row.id === 'penguin-white-company-calendar-2026');
   const event = make(london,'opportunities','en');
   assert.match(event,/DTSTART:20261128T235900Z/);

@@ -11,6 +11,19 @@ try {
   const context = await browser.newContext();
   await context.route(/google-analytics|googletagmanager/, route=>route.abort());
   const data = await (await context.request.get(origin+'/opportunities.json')).json();
+  // Keep the tab open across midnight in Japan. No reload or pageshow event.
+  const tab = await browser.newPage({timezoneId:'America/Los_Angeles'});
+  await tab.clock.install({time:new Date('2026-11-30T14:58:00Z')});
+  await tab.clock.pauseAt(new Date('2026-11-30T14:59:59Z'));
+  await tab.goto(origin+'/ja/sweepstakes/');
+  const rice = tab.locator('[data-record="ja-wakayama-rice-2026-11"]');
+  assert.equal(await rice.locator('time[data-deadline-zone="Asia/Tokyo"]').count(),1);
+  assert.equal(await rice.locator('[data-remaining-day]').innerText(),'本日締切');
+  assert.ok(await rice.isVisible());
+  await tab.clock.runFor(1000);
+  assert.ok(await rice.isHidden());
+  await tab.close();
+  checks += 4;
   for(const lang of ['ja','en']) {
     const page = await context.newPage();
     await page.clock.install({time:now});
