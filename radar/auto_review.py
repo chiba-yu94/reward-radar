@@ -556,6 +556,40 @@ def create_record(url, provider, evidence, review, now, previous=None, replaceme
     return record, source
 
 
+def monthly_fetch(fetch, origin):
+    """Do not follow a changed monthly form to a different origin or accept redirects."""
+    def checked(url):
+        if https_url(url).netloc != origin:
+            raise FetchError("monthly-external-link")
+        page = fetch(url)
+        if page.url != urldefrag(url).url:
+            raise FetchError("monthly-redirect")
+        return page
+    return checked
+
+
+def monthly_source(url, rows, sources, publishers, now):
+    """Resolve only an independently reviewed announcement/destination pair."""
+    candidates = [r for r in rows if r["source_url"] == url and r["official_url"] != url]
+    if len(candidates) != 1:
+        return None
+    row, = candidates
+    src = sources[row["source_id"]]
+    dest = row["official_url"]
+    entries = [x for x in publishers if x.get("endpoint") == url and x.get("mode") == "monthly"]
+    if len(entries) != 1:
+        return None
+    cfg = entries[0]
+    if (src.get("country") != "JP" or src["official_url"] != url or src["approved_destination"] != dest
+            or cfg["provider"] != src["provider"] or row["provider"] != src["provider"]
+            or not cfg.get("reviewed_on") or not cfg.get("terms_url")
+            or datetime.fromisoformat(cfg["reviewed_on"]).date() > now.astimezone(JST).date()
+            or len({https_url(x).netloc for x in (url, dest, cfg["terms_url"])}) != 1
+            or ended_replacement(dest, rows, sources, now) is not row):
+        return None
+    return row, cfg
+
+
 def ended_replacement(url, rows, sources, now):
     matches = [r for r in rows if url_key(r["official_url"]) == url_key(url)]
     if len(matches) != 1:
@@ -588,15 +622,32 @@ def review(report, previous, rows, sources, editorial, config, now, *, fetch=Non
     api_unavailable = False
     api_errors = []
     queue = candidate_urls(report, previous, now)
+    routes = {}
+    for lane in ("search_review", "roundup_review", "publisher_watch", "candidates"):
+        for candidate in candidate_urls({lane: report.get(lane, [] if lane == "candidates" else {})}, {}, now):
+            routes.setdefault(url_key(candidate), []).append(lane)
+    denied, robots_failed = Counter(), set()
+    publisher_urls = {i["url"] for i in report.get("publisher_watch", {}).get("candidates", [])
+                      if i.get("genre_hint") == "giveaway" and i.get("url")}
+    registry = Counter()
+    fetched = 0
     for url in queue:
         key = url_key(url)
         prior = old.get(key, {})
         # Preserve the private last approved record for retries, never apply it
         # unless fresh checks approve this run.
         result = {k: prior[k] for k in ("record", "source", "review", "evidence_sha256", "first_published_at") if k in prior}
-        result.update(url=url, status="held")
+        result.update(url=url, status="held", routes=routes.get(key, []),
+                      prior_status=prior.get("status"))
         decisions.append(result)
         replacement = ended_replacement(url, rows, sources, now) if key in known else None
+        split = None
+        if replacement and replacement["official_url"] != replacement["source_url"]:
+            replacement = None
+        if key in known and replacement is None and url in publisher_urls:
+            split = monthly_source(url, rows, sources, config.get("reviewed_publishers", []), now)
+            if split:
+                replacement = split[0]
         if key in known and replacement is None:
             result["reason"] = "already-reviewed"
             continue
@@ -609,7 +660,27 @@ def review(report, previous, rows, sources, editorial, config, now, *, fetch=Non
                 current_fetch.robots = shared_robots
                 current_fetch.last_request = shared_last
             platform = reviewed_campaign_platform(url, config) if host(url) not in trusted else None
+            origin = https_url(url).netloc
+            scope = (origin, platform["campaign_path_pattern"]) if platform else None
+            if platform and denied[scope] >= 3:
+                result["reason"] = "deferred-platform-403"
+                continue
+            if (platform or host(url) in trusted) and origin in robots_failed:
+                result["reason"] = "deferred-robots-unavailable"
+                continue
+            if platform or host(url) in trusted:
+                fetched += 1
+            if split:
+                current_fetch = monthly_fetch(current_fetch, origin)
             checked, reason = evidence_gate(url, current_fetch, now, trusted, platform)
+            if platform:
+                denied[scope] = denied[scope] + 1 if reason == "announcement-unavailable: http-403" else 0
+            if reason in {"announcement-unavailable: robots-unverified",
+                          "announcement-unavailable: robots-http-502",
+                          "announcement-unavailable: robots-http-503"}:
+                robots_failed.add(origin)
+            if reason == "organizer-not-in-reviewed-registry":
+                registry[origin] += 1
             if reason:
                 result["reason"] = reason
                 result["gate_reason"] = reason
@@ -620,7 +691,7 @@ def review(report, previous, rows, sources, editorial, config, now, *, fetch=Non
                              "deadline-unconfirmed", "unverified-form-relationship",
                              "third-party-rules", "not-an-individual-announcement",
                              "closing-time-unconfirmed-or-ended", "post-only-form", "multiple-links-need-review"}
-                if (preview_diagnostics and host(url) in trusted and not api_unavailable and
+                if (not split and preview_diagnostics and host(url) in trusted and not api_unavailable and
                         (reason in ambiguous or reason.startswith("form-unavailable")
                         or reason.startswith("rules-unavailable"))):
                     page = current_fetch(url)
@@ -640,14 +711,33 @@ def review(report, previous, rows, sources, editorial, config, now, *, fetch=Non
             evidence, pages = checked
             canonical = evidence["official_url"]
             aliases = {url_key(u) for u in [canonical, *evidence["rules_urls"], *evidence["form_urls"]]}
+            if split:
+                start = evidence["conditions"].get("opens_on", {}).get("value")
+                dest = replacement["official_url"]
+                form = Document(current_fetch(dest).text) if evidence["form_urls"] == [dest] else None
+                if (canonical != url or not form or not form.inline_form
+                        or any(not (target := checked_link(dest, action)) or https_url(target).netloc != origin
+                               for action in form.form_actions if action)
+                        or not start or datetime.fromisoformat(start).replace(tzinfo=JST) < deadline_end(replacement)
+                        or not any(p["url"] == dest for p in pages)):
+                    result["reason"] = "monthly-evidence-unconfirmed"
+                    continue
             if aliases & (other | accepted):
                 result["reason"] = "duplicate-official-url"
                 continue
             # Reuse an approved extraction only with byte-identical current
             # official text and the current deterministic gates re-run.
             digest = hashlib.sha256(json.dumps(pages, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
-            if prior.get("evidence_sha256") == digest and isinstance(prior.get("review"), dict) and set(prior["review"]) == FIELDS:
+            if not split and prior.get("evidence_sha256") == digest and isinstance(prior.get("review"), dict) and set(prior["review"]) == FIELDS:
                 reviewed = prior["review"]
+            elif split:
+                # A newly admitted route must not generate additional billable calls.
+                # Only local editorial data bound to all current pages may supply the extraction.
+                manual = split[1].get("reviewed_extraction", {})
+                if manual.get("evidence_sha256") != digest:
+                    result.update(reason="monthly-editorial-review-required", pending_evidence_sha256=digest)
+                    continue
+                reviewed = manual.get("review")
             elif not api_unavailable:
                 spent += 1
                 reviewed, usage = ask(pages)
@@ -656,17 +746,29 @@ def review(report, previous, rows, sources, editorial, config, now, *, fetch=Non
                 result["reason"] = "api-unavailable"
                 continue
             reason = check_review(reviewed, pages, evidence)
+            if reason == "api-held-or-invalid":
+                result["diagnostic"] = ("editorial-hold" if isinstance(reviewed, dict)
+                                        and set(reviewed) == FIELDS and reviewed.get("decision") == "hold"
+                                        else "invalid-response")
+            if reason == "invalid-prize-summary":
+                result["diagnostic"] = {k: ("type" if not isinstance(reviewed[k], str)
+                    else "length" if not 2 <= len(reviewed[k]) <= 120 else "characters")
+                    for k in ("prize_ja", "prize_en") if not isinstance(reviewed[k], str)
+                    or not 2 <= len(reviewed[k]) <= 120 or re.search(r"[<>\x00-\x1f]|https?://", reviewed[k])}
             if reason:
                 result["reason"] = reason
                 continue
             evidence["quiz_purposes"] = documented_quiz_purposes(reviewed, pages, evidence)
-            if replacement and (canonical != replacement["official_url"] or not evidence.get("round_evidence") or
+            if replacement and ((not split and canonical != replacement["official_url"]) or not evidence.get("round_evidence") or
                                 evidence["conditions"]["deadline"]["value"] == (replacement.get("deadline_date") or
                                 (replacement.get("deadline_local_datetime") or "")[:10])):
                 result["reason"] = "replacement-round-unconfirmed"
                 continue
             provider = evidence["campaign_platform"]["name"] if evidence.get("campaign_platform") else trusted[host(canonical)]
             record, source = create_record(canonical, provider, evidence, reviewed, now, prior, replacement)
+            if split:
+                record["official_url"] = source["approved_destination"] = dest
+                validate(record, source, now)
             if deadline_end(record) <= now:
                 result["reason"] = "expired"
                 continue
@@ -727,6 +829,8 @@ def review(report, previous, rows, sources, editorial, config, now, *, fetch=Non
                            reason=item["reason"] if item else "separate-genre-or-market-review"))
     return dict(version=1, checked_at=utc(now), discovery_candidates=len(report.get("candidates", [])), triage=triage,
                 jp_queue=len(queue), attempted=len(queue),
+                evidence_attempts=fetched, unregistered_hosts=dict(registry.most_common()),
+                deferred=sum(d["reason"].startswith("deferred-") for d in decisions),
                 api_model=EDITORIAL_MODEL, api_status="blocked" if api_unavailable else "partial" if api_errors else "ok" if spent else "not-needed",
                 api_errors=api_errors, api_calls=spent, usage=dict(tokens), decisions=decisions)
 
@@ -745,6 +849,20 @@ def apply_overlay(result, directory, now, evidence_url):
             continue
         row, source = item["record"], item["source"]
         replacement = ended_replacement(row["official_url"], rows, sources, now) if item.get("replace_ended_round") else None
+        if row["source_url"] != row["official_url"]:
+            require(replacement is not None and replacement["source_url"] != replacement["official_url"],
+                    "Unexpected split destination")
+        if replacement and replacement["source_url"] != replacement["official_url"]:
+            pair = monthly_source(row["source_url"], rows, sources, read(directory / "publisher-watch.json"), now)
+            require(pair and pair[0] is replacement and item["url"] == row["source_url"]
+                    and row["provider"] == replacement["provider"] and source.get("organizer_verified") is True
+                    and row["official_url"] in item["identity_urls"]
+                    and row["source_url"] in item["identity_urls"]
+                    and row["round_id"] == row["id"] + "-" + (row.get("deadline_date") or
+                        row.get("deadline_local_datetime", "")[:10]).replace("-", "")
+                    and pair[1].get("reviewed_extraction", {}).get("evidence_sha256") == item["evidence_sha256"]
+                    and pair[1]["reviewed_extraction"]["review"] == item["review"],
+                    "Monthly source or approved evidence changed")
         platform = reviewed_campaign_platform(row["official_url"], read(directory / "roundup-sources.json"))
         if platform or source.get("campaign_verified") is True:
             basis = source.get("campaign_verification_basis") or {}
@@ -777,7 +895,7 @@ def apply_overlay(result, directory, now, evidence_url):
                 and set(regions) <= set(countries)), "Regional terms require verified residence")
         validate(row, source, now)
         identities = item.get("identity_urls", [row["official_url"], *source["supporting_urls"]])
-        require(row["official_url"] in identities and set(identities) <= {row["official_url"], *source["supporting_urls"]},
+        require(row["official_url"] in identities and set(identities) <= {row["official_url"], row["source_url"], *source["supporting_urls"]},
                 "Automatic identity evidence mismatch")
         aliases = {url_key(u) for u in identities}
         other = other_known(rows, sources, editorial, replacement) if replacement else known
@@ -860,6 +978,7 @@ def main():
               "API calls:", result["api_calls"], "tokens:", result["usage"])
         reasons = Counter(d["reason"] for d in result["decisions"] if d["status"] == "held")
         print("Hold reasons:", reasons)
+        print("Evidence attempts:", result["evidence_attempts"], "Deferred:", result["deferred"])
         if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(summary, "a", encoding="utf-8") as out:
                 print("## Automatic editorial review", file=out)

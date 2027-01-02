@@ -33,3 +33,15 @@ GitHub Actions repository variable `FREEBIE_AUTO_REVIEW_ENABLED=true` で動作�
 ## 検証
 
 `python3 -m unittest discover -s tests -p test_auto_review.py` は、模擬公式ページとAPI応答による承認、未知の主催者、根拠捏造、必須費用・資格、未確認条件の明示、応募フォーム変更時の再審査、地域居住条件と公開条件の整合、6件を超える全件審査、再確認、期限終了後の月例更新、通常の公開パイプラインと日英HTMLへの到達を検査する。実API課金や本番の応募・デプロイは実行しない。実環境における承認件数・API費用・検索順位は有効化後の観測が必要。
+
+## 月次告知と応募フォームが別URLのとき
+
+確認済みの monthly 監視先と、終了した手動掲載の告知・応募先・主催者が一意に対応する場合、告知から同一オリジンの応募フォームを再確認する。公式に年を含む新しい期間が必要。監視側の推定年のみでは承認しない。
+
+追加の有料 API 呼出は行わない。根拠がそろった段階で monthly-editorial-review-required と pending_evidence_sha256 を記録する。担当者が該当回の公式告知、規約、応募フォーム、個人情報の扱いを確認した後、該当する data/publisher-watch.json の項目に reviewed_extraction（evidence_sha256 と review）を設定できる。review は radar/auto_review.py の EDITORIAL_SCHEMA に従う。公開リポジトリのため、公開可能な最小限の根拠だけを使用する。今回の全文ハッシュと一致し、引用・無料条件・安全確認を通過した場合に限り、同じIDの新しい回を掲載する。変更があれば再び保留する。
+
+## 実行結果の読み方
+
+- attempted は従来のキュー件数。evidence_attempts は取得検査に入った候補数で、キャッシュを含む。deferred は取得を抑制した件数。routes に流入経路、prior_status に前回結果、unregistered_hosts に未登録ホスト別件数を記録する。
+- 確認済み掲載元の同じパス規則で告知が連続3件403なら、その実行内に限り以降を保留する。robots 解析不能、502、503も同一実行・同一オリジンで再取得を抑える。抑制は実測の失敗と区別する。
+- build ログの pipeline は検証データ、listings は通常掲載行、catalog は別管理企画を含む件数。国内向け懸賞の japanGiveaways を confirmedJapanCount と residenceUnknown に分けて確認する。

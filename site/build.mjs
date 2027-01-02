@@ -988,6 +988,9 @@ const recent = [...consumer,...recentQuests].filter(row => {
   .sort((a,b) => b.first_seen_at.localeCompare(a.first_seen_at) || a.id.localeCompare(b.id));
 const giveaways = consumer.filter(row => row.category === 'sweepstakes');
 const japanGiveaways = catalogRecords.filter(isJapanGiveaway).sort(byClosingDay);
+const confirmedJapanCount = japanGiveaways.filter(row => !inferredJapanAudience(row)).length;
+console.log(JSON.stringify({pipeline:dataset.records.length, listings:rows.length, catalog:catalogRecords.length,
+  japanGiveaways:japanGiveaways.length, confirmedJapanCount, residenceUnknown:japanGiveaways.length-confirmedJapanCount}));
 const addedDate = row => row.added_at || row.first_seen_at;
 const reviewShortcut = '<a class="review-shortcut" href="#new-cards">新着カード・保存済み</a>';
 const japanClosing = japanGiveaways.filter(row => deadlineDay(row));

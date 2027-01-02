@@ -495,3 +495,72 @@ class AutoReviewTests(unittest.TestCase):
             self.assertEqual(listed['eligibility_conditions']['residence']['status'], 'verified')
             self.assertEqual(listed['eligibility_conditions']['residence']['regions']['JP']['note']['ja'],
                              '東京都内にお住まいの方')
+
+    def test_monthly_separate_entry_requires_current_reviewed_pair(self):
+        from radar.pipeline import dump, validate
+        base, _ = self.run_review()
+        old = base['decisions'][0]['record']
+        source = base['decisions'][0]['source']
+        old.update(id='monthly-pair', source_id='monthly-pair', official_url=FORM,
+                   deadline_date='2026-11-30', round_id='monthly-pair-nov',
+                   first_seen_at='2026-11-01T01:00:00Z')
+        source.update(id=old['id'], approved_destination=FORM)
+        publisher = dict(mode='monthly', provider=old['provider'], endpoint=URL,
+                         reviewed_on='2026-11-01', terms_url=RULES)
+        config = {**CONFIG, 'reviewed_publishers': [publisher]}
+        report = {'publisher_watch': {'candidates': [{'url': URL, 'genre_hint':'giveaway'}]}}
+        pages = fixture()
+        def run():
+            return review(report, {}, [old], {source['id']:source}, {'quests':[]}, config, NOW,
+                          fetch=lambda u: Page(u, pages[u]), ask=lambda _: self.fail('paid request'))
+        held = run()['decisions'][0]
+        self.assertEqual(held['reason'], 'monthly-editorial-review-required', held)
+        publisher['reviewed_extraction'] = dict(evidence_sha256=held['pending_evidence_sha256'], review=REVIEW)
+        got = run()
+        item = got['decisions'][0]
+        self.assertEqual(item['status'], 'approved', item)
+        self.assertEqual(got['api_calls'], 0)
+        self.assertEqual(item['record']['official_url'], FORM)
+        self.assertEqual(item['record']['source_url'], URL)
+        self.assertEqual(item['record']['first_seen_at'], old['first_seen_at'])
+        validate(item['record'], item['source'], NOW)
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)/'data'
+            shutil.copytree(ROOT/'data', data)
+            rows, sources = inputs(data)
+            dump(data/'opportunities.json', [*rows, old])
+            dump(data/'sources.json', [*sources.values(), source])
+            dump(data/'publisher-watch.json', [publisher])
+            link = 'https://github.com/chiba-yu94/reward-radar/actions/runs/123'
+            bad = copy.deepcopy(got)
+            bad['decisions'][0]['identity_urls'].remove(FORM)
+            with self.assertRaises(ValueError):
+                apply_overlay(bad, data, NOW, link)
+            self.assertEqual(apply_overlay(got, data, NOW, link), [old['id']])
+            with self.assertRaises(ValueError):
+                apply_overlay(got, data, NOW, link)
+        pages[FORM] = pages[FORM].replace('必要事項','氏名')
+        self.assertEqual(run()['decisions'][0]['status'], 'held')
+        pages[URL] = pages[URL].replace('2026年','').replace('2027年','')
+        self.assertEqual(run()['decisions'][0]['reason'], 'deadline-unconfirmed')
+        publisher['mode'] = 'review-needed'
+        self.assertEqual(run()['decisions'][0]['reason'], 'already-reviewed')
+
+    def test_denied_requests_are_scoped_and_counted_per_run(self):
+        cfg = {'organizers': [], 'campaign_platforms': [dict(name='Platform', market='JP',
+            origin='https://example.org', campaign_path_pattern=r'/ad/[0-9]+',
+            reviewed_on='2026-12-01', identity_evidence='https://example.org/about')]}
+        for error, size, expected in [('http-403',49,3), ('robots-unverified',8,1)]:
+            report = {'candidates': [dict(url=f'https://example.org/ad/{i}', market='JP',
+                                          lane='giveaway') for i in range(size)]}
+            for _ in range(2):
+                calls = []
+                def fetch(u):
+                    calls.append(u)
+                    raise FetchError(error)
+                got = review(report, {}, [], {}, {'quests':[]}, cfg, NOW,
+                             fetch=fetch, ask=lambda _:self.fail('unexpected API'))
+                self.assertEqual(len(calls), expected)
+                self.assertEqual(got['deferred'], size-expected)
+                self.assertEqual(got['attempted'], size)
+                self.assertTrue(all(d['status']=='held' for d in got['decisions']))
